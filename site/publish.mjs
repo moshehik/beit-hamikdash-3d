@@ -26,7 +26,7 @@ if (!process.env.DATABASE_URL && !process.argv.includes('--out')) { console.erro
 // so repeat visits and small updates download almost nothing. index.html stays tiny and shows the loader at once.
 const si = process.argv.indexOf('--stage');
 const STAGE = process.argv.includes('--safe') ? 0 : (si > 0 ? +process.argv[si + 1] : 3);   // 0 = like before 20.11 PM, 1 = + clicker, 2 = + zoom-out/route, 3 = + voice
-const tmp = path.join(os.tmpdir(), 'bh-chunks.json');
+const tmp = process.env.BH_CHUNKS || path.join(os.tmpdir(), 'bh-chunks.json');   // BH_CHUNKS: build/publish a branch without touching the shared 'last build' file
 if (!process.argv.includes('--no-build')) {
   execFileSync(process.execPath, [path.join(here, '..', 'build.js')], { env: { ...process.env, CHUNKS_OUT: tmp, STAGE: String(STAGE) }, stdio: 'inherit' });
 }
@@ -37,6 +37,12 @@ const etag = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 2
 const CHUNKED = process.argv.includes('--chunks');   // external <script src> chunks: OFF by default (see below)
 const INLINE = process.argv.includes('--inline');     // old behaviour: everything inline in index.html (also written as full.html, the boot loader's fallback)
 const BOOT = !INLINE && !CHUNKED;                      // default: tiny index.html + site/boot.js fetching opaque gzip payloads (p/*.bin)
+// --preview <name>: publish this build as a PRIVATE test copy at /x/<name>-<code>.html (and .full.html) WITHOUT touching the live index.html/full.html:
+// no visit tracker, noindex, no cleanup of old files. The hashed p/*.bin payloads are shared and immutable, so uploading them changes nothing live.
+const pvI = process.argv.indexOf('--preview'), PREVIEW = pvI > 0 ? process.argv[pvI + 1] : null;
+if (PREVIEW && !/^[a-z0-9][a-z0-9-]{0,40}$/.test(PREVIEW)) { console.error('--preview needs a name like fixes-1 (lowercase, digits, dashes)'); process.exit(1); }
+const pvCode = PREVIEW ? crypto.createHmac('sha256', process.env.DATABASE_URL || '').update('x-page:' + PREVIEW).digest('base64url').replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase() : '';
+const pvBase = PREVIEW ? `x/${PREVIEW}-${pvCode}` : '';
 const NL = String.fromCharCode(10), SEP = NL + '/*@@BHPART@@*/' + NL;
 const codes = {}, inlineTags = [], extTags = [];   // extTags: on-demand data pointers (ERETZ), injected in every mode
 const tags = [], lazy = [];   // lazy chunks (map images) are fetched in the background after the page has loaded
@@ -90,7 +96,10 @@ let html = built.shell;
 // visit tracker (only in the published site, not in the offline/local build)
 const tracker = fs.readFileSync(path.join(here, 'tracker.js'), 'utf8');
 if (!html.includes('</head>') || !html.includes('<!--@CHUNKS@-->')) { console.error('no </head> or chunk marker in built html'); process.exit(1); }
-html = html.replace('</head>', () => '<script>' + tracker + '</script>' + extTags.join('') + '</head>');
+// SEO tags for Google (22.11.2026, the site is indexable now). A one-time patch of the live row used the same text (site/seo-head.html).
+const seoHead = fs.readFileSync(path.join(here, 'seo-head.html'), 'utf8');
+html = html.replace('</title>', () => '</title>' + (PREVIEW ? '<meta name="robots" content="noindex,nofollow">' : seoHead));
+html = html.replace('</head>', () => (PREVIEW ? '' : '<script>' + tracker + '</script>') + extTags.join('') + '</head>');
 // installable app (opt-in: --pwa): manifest + service worker + icons + install/full-screen buttons. Hashed file names, because serve.js
 // gives every non-HTML file a 1-year immutable cache (also at the Vercel edge), so a fixed /sw.js could never be updated.
 if (process.argv.includes('--pwa')) {
@@ -120,14 +129,14 @@ if (BOOT) {
   };
   const J = (names) => names.filter((n) => codes[n]).map((n) => codes[n]).join(SEP);
   const manifest = { sep: SEP, crit: [pack('base', J(['vendor', 'img', 'data'])), pack('app', J(['app']) + NL + ';window.__bhOK=1;')], lazy: ['icons2', 'mapimg'].filter((n) => codes[n]).map((n) => pack(n, codes[n])) };
-  const boot = fs.readFileSync(path.join(here, 'boot.js'), 'utf8').replace('__MANIFEST__', () => JSON.stringify(manifest));
+  const boot = fs.readFileSync(path.join(here, 'boot.js'), 'utf8').replace('__MANIFEST__', () => JSON.stringify(manifest)).replace("var FB = '/full.html'", () => PREVIEW ? `var FB = '/${pvBase}.full.html'` : "var FB = '/full.html'");
   html = html.replace('<!--@BOOT@-->', () => '<script>' + boot + '</script>').replace('<!--@CHUNKS@-->', '');
 } else {
   html = html.replace('<!--@BOOT@-->', '').replace('<!--@CHUNKS@-->', () => tags.join(NL));
 }
 const gz = zlib.gzipSync(Buffer.from(html), { level: 9 });
-files.set('index.html', { type: 'text/html; charset=utf-8', gzip: true, body: gz });
-if (fullHtml) files.set('full.html', { type: 'text/html; charset=utf-8', gzip: true, body: zlib.gzipSync(Buffer.from(fullHtml), { level: 9 }) });
+files.set(PREVIEW ? pvBase + '.html' : 'index.html', { type: 'text/html; charset=utf-8', gzip: true, body: gz });
+if (fullHtml) files.set(PREVIEW ? pvBase + '.full.html' : 'full.html', { type: 'text/html; charset=utf-8', gzip: true, body: zlib.gzipSync(Buffer.from(fullHtml), { level: 9 }) });
 
 const outIdx = process.argv.indexOf('--out');   // local test: write the files to a directory instead of Neon
 if (outIdx > 0) {
@@ -150,7 +159,7 @@ try {
       [p, f.type, f.gzip, f.body, etag(f.body)]);
   }
   const keep = [...files.keys()];
-  const del = await c.query("delete from temple_site_files where path <> all($1::text[]) and updated_at < now() - interval '1 day'", [keep]);
+  const del = PREVIEW ? { rowCount: 0 } : await c.query("delete from temple_site_files where path <> all($1::text[]) and path not like 'x/%' and updated_at < now() - interval '1 day'", [keep]);
   await c.query('commit');
   console.log(`published: index.html ${(gz.length / 1e3).toFixed(0)}KB gzip, ${[...files.keys()].filter((k) => k.startsWith('p/') || k.startsWith('j/')).length + tags.length} code parts, ${[...files.keys()].filter((k) => k.startsWith('a/')).length} audio clips, ${del.rowCount} old files removed (older than 1 day)`);
 } catch (e) {

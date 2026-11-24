@@ -21,6 +21,8 @@ OUT=/path/t.html node build.js  # בנייה לקובץ אחר בלבד
 - **עדכון האתר:** `cd site && node publish.mjs` (בונה, מוציא את ההקראות לקבצי mp3, דוחס, מעלה לנאון; מופיע חי תוך כדקה). `--no-build` מעלה את הקובץ האחרון שנבנה.
 - `site/.env` = `DATABASE_URL` של הבעלים (להעלאה ולהגדרות), `site/.env.app` = משתמש `temple_site_app` שמוגדר בוורסל (קריאת הדגם + כתיבת לוגים בלבד), `site/.env.stats` = מפתח דף הסטטיסטיקות. שלושתם לא ב-git.
 - פריסה נוספת בוורסל נחוצה רק אם משנים את `site/api/serve.js` או `vercel.json`: מ-PowerShell עם `NODE_OPTIONS=--require C:/Users/moshe/hostshim.js` ואז `npx vercel deploy --prod --yes --archive=tgz --token <.vercel-token-new> --scope moshehiks-projects` מתיקיית `site`.
+- **דפי פריסה/סקיצה חיצוניים (23.11.2026, כמו `/x/` ב-print-center):** `cd site && node publish-page.mjs sketch/<קובץ>.html --name <שם>` מעלה דף HTML עצמאי לנאון (`x/<שם>-<קוד>.html`) ומדפיס קישור פרטי, חי תוך כדקה, בלי build ובלי פריסה. `--list` מציג, `--delete <שם>` מוחק. הקישור בלתי־ניחוש (קוד מ-HMAC של `DATABASE_URL`, קבוע לאותו שם) ובדף מוזרק `noindex`. `publish.mjs` לא מוחק `x/*`. תבנית: `site/sketch/_template.html`.
+- **תצוגה מקדימה של כל האתר בלי לגעת בחי:** `BH_CHUNKS=<קובץ.json> CHUNKS_OUT=<אותו קובץ> node build.js` (מתוך worktree של ענף) ואז `cd site && BH_CHUNKS=<קובץ.json> node publish.mjs --no-build --preview <שם>` – מעלה עותק פרטי ב-`x/<שם>-<קוד>.html` (בלי tracker, noindex, בלי ניקוי קבצים). `node publish-page.mjs --list` מדפיס את הקישור.
 - הצ'אט עם הדמויות פונה ל-print-center; המקור הזה מאושר ב-`EXTRA_ALLOWED_ORIGINS` ב-`lib/templeChat.js` שם.
 
 ### לוגים וסטטיסטיקות (19.11.2026)

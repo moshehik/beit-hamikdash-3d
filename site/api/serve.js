@@ -20,7 +20,8 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type', f.content_type);
     res.setHeader('ETag', `"${f.etag}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    // 22.11.2026: the main page is indexable now (Moshe asked); audio clips/assets stay noindex.
+    if (!isHtml) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Vary', 'Accept-Encoding');
     res.setHeader('Cache-Control', isHtml ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600' : 'public, max-age=31536000, immutable');
     if (f.gzip) {
