@@ -376,7 +376,7 @@ const SV=(()=>{
   $('svX').onclick=()=>show(false);
   $('svMin').onclick=()=>{const m=p.classList.toggle('min');$('svMin').textContent=m?'▢':'▁'};
   const L=$('svList'),cats=['תמידין','קרבנות','מנחות','אחר'];
-  cats.forEach(cat=>{const xs=SERVICES.filter(s=>(s.cat||'אחר')==cat);if(!xs.length)return;const h=document.createElement('div');h.className='svc-cat';h.textContent=cat;L.appendChild(h);
+  cats.forEach(cat=>{const xs=SERVICES.filter(s=>!s.hidden&&(s.cat||'אחר')==cat);if(!xs.length)return;const h=document.createElement('div');h.className='svc-cat';h.textContent=cat;L.appendChild(h);
    xs.forEach(s=>{const b=document.createElement('button');b.className='svc-it';b.innerHTML='<span>'+s.name+'</span><small>'+(s.src||'')+'</small>';b.onclick=()=>open(s.id);L.appendChild(b)})});
   if(!SERVICES.length)L.textContent='אין תסריטים';
   const pl=$('svPlay');pl.innerHTML='<button class="svb" id="svBack">← כל הסדרים</button><h3 id="svT"></h3><div class="svsrc" id="svSrc"></div>'+
@@ -409,7 +409,7 @@ const SV=(()=>{
  function kBuild(){const p=ui.panel,B=document.body;B.classList.add('ksvl');
   /* מסך כרטיסים */
   const L=kmk('div',null);L.id='svKList';L.innerHTML='<div class="kh"><b>בחרו סדר</b><button id="svKX" class="kx" aria-label="סגירה" title="סגירה">✕</button></div><div class="kgrid" id="svKGrid"></div>';p.appendChild(L);
-  const G=$('svKGrid'),ids=Object.keys(KN),list=ids.map(id=>SERVICES.find(s=>s.id==id)).filter(Boolean).concat(SERVICES.filter(s=>!KN[s.id]));
+  const G=$('svKGrid'),ids=Object.keys(KN),list=ids.map(id=>SERVICES.find(s=>s.id==id)).filter(sc=>sc&&!sc.hidden).concat(SERVICES.filter(s=>!KN[s.id]&&!s.hidden));   /* s.hidden: תסריט שמוסתר מהתפריט (קוד ונתונים נשארים; ראש השנה הוסתר 24.11.2026) */
   list.forEach(sc=>{const[nm,em]=kinfo(sc),b=kmk('button','kcard');b.dataset.id=sc.id;b.setAttribute('aria-label',nm);
    b.innerHTML='<span class="kic"></span><b>'+nm+'</b><span class="kdt">'+'<i></i>'.repeat(sc.steps.length)+'</span>';kIcon(b.firstChild,sc.id,em);b.onclick=()=>open(sc.id);G.appendChild(b)});
   $('svKX').onclick=()=>show(false);

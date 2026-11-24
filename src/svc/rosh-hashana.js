@@ -140,4 +140,4 @@
   const cam=Object.assign({},sp.c||{});if(cam.at||cam.pos){cam.fixed=true;cam.still=true}
   steps.push({text:d[1]+': '+d[2]+(d[3]?' — "'+d[3]+'"':''),title:d[1],src:d[0],cam,actions:clr.concat(sp.a),rh:(Object.keys(rhs).length?rhs:undefined),hold:land?1.2:undefined});TIMES.push(d[7]||10)});
  window.RH_TIMES=TIMES;
- SERVICES.push({id:'rosh-hashana',name:'מסכת ראש השנה',cat:'אחר',src:'משנה ראש השנה א–ד · ירושלים, ארץ ישראל ויבנה',actors:ACTORS,main:'j1',start:START,items:[],steps})}
+ SERVICES.push({id:'rosh-hashana',hidden:true,name:'מסכת ראש השנה',cat:'אחר',src:'משנה ראש השנה א–ד · ירושלים, ארץ ישראל ויבנה',actors:ACTORS,main:'j1',start:START,items:[],steps})}

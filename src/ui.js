@@ -187,12 +187,13 @@ function setPeriod(i){curPer=+i;PGS.forEach(g=>{const u=g.userData;g.visible=cur
 $('per').onchange=e=>setPeriod(e.target.value);
 /* דף כניסה: בחירת מסלול */
 {const L=$('landing'),hide=()=>{L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out'))L.style.display='none'},650)};
- const act={model:()=>{},tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>openMap(true),kids:()=>openKids(true),about:()=>{$('about').style.display='flex'},
+ const act={model:()=>{},top:()=>{const i=P.findIndex(p=>p[0]!='sec'&&p[0].indexOf('מבט על')==0);if(i>=0)goto(P[i]);if(typeof window.startTopTour=='function')window.startTopTour()},   /* "סיור מלמעלה": מבט־על על הר הבית; אם קיים window.startTopTour (סיור מצלמה אוטומטי) – מופעל */
+  tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>openMap(true),kids:()=>openKids(true),about:()=>{$('about').style.display='flex'},
   ark:()=>{const c=$('lArk');c.checked=true;c.onchange();const i=P.findIndex(p=>p[0]=='קודש הקדשים');if(i>=0)goto(P[i])}};
  {const toBlob=u=>{try{const i=u.indexOf(','),s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))}catch(e){return null}};   /* תמונה מ-blob: ולא data-URI (נטפרי: blob מקומי עובר) */
   const svgFb=(ic,k)=>{if(typeof LAND_SVG!='undefined'&&LAND_SVG[k]){ic.innerHTML=LAND_SVG[k];ic.classList.add('im')}};   /* נפילה: SVG וקטורי */
   let pend=0;const done=()=>{if(--pend<=0)L.classList.add('icons')};   /* האיורים מוסתרים עד שהוחלפו – בלי הבהוב של האימוג'י */
-  L.querySelectorAll('[data-go]').forEach(b=>{const k=b.dataset.go,ic=b.querySelector('.ic');if(!ic)return;pend++;const u=typeof LAND_ICONS!='undefined'&&LAND_ICONS[k],bu=u&&toBlob(u);
+  L.querySelectorAll('[data-go]').forEach(b=>{const k=b.dataset.ic||b.dataset.go,ic=b.querySelector('.ic');if(!ic)return;pend++;const u=typeof LAND_ICONS!='undefined'&&LAND_ICONS[k],bu=u&&toBlob(u);
    if(!bu){svgFb(ic,k);done();return}
    const im=new Image();im.alt='';im.draggable=false;im.onload=()=>{ic.textContent='';ic.classList.add('im');ic.appendChild(im);done()};im.onerror=()=>{svgFb(ic,k);done()};im.src=bu});
   setTimeout(()=>L.classList.add('icons'),1500)}

@@ -27,14 +27,13 @@ if(window.KTAG_RH)TAG['rosh-hashana']=window.KTAG_RH;window.KTAG=TAG;   /* נג�
 /* ---------- סרגל עליון: כפתורי תמונה ---------- */
 const top=document.createElement('div');top.id='ktop';
 const mk=(key,emo,lb,fn,id)=>{const b=document.createElement('button');if(id)b.id=id;const s=document.createElement('span');s.textContent=lb;b.appendChild(ico(key,emo));b.appendChild(s);b.onclick=fn;top.appendChild(b);return b};
-/* התפריט הראשי: רק קישורים לדפים + ללכת + סיורים (המוזיקה ובחירת היום – ליד השעון) */
+/* התפריט העליון (24.11.2026, בקשת משה): רק בית · סיור · מתג מצב (ללכת / מלמעלה) · מוזיקה · בחירת יום. הכפתורים הדגם/מפות/שבטים הוסרו מהשורה (המפות נפתחות מדף הבית) */
 mk('home','🏠','בית',()=>$('bHome').click());
-mk('har','🕍','הדגם',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}const c=document.querySelector('#landing [data-go=model]');if(c)c.click()},'kModel');
-mk('tours','🕎','סיורים',()=>$('bSvc').click());
-mk('walk','🚶','ללכת',()=>$('bWalk').click(),'kWalk');
-mk('map','🗺️','מפות',()=>$('bMap').click());
-mk('kids','🧒','שבטים',()=>$('bKids').click());
-/* כפתור "על הדגם" הוסר מהסרגל העליון (משה, 20.11.2026: מיותר); הכרטיס עדיין קיים בדף הבית */
+mk('tours','🕎','סיור',()=>$('bSvc').click(),'kTour');
+const inWalk=()=>{const l=$('lookb');return !!l&&getComputedStyle(l).display!=='none'};
+const modeBox=document.createElement('div');modeBox.id='kmode';modeBox.setAttribute('role','group');modeBox.setAttribute('aria-label','מצב תצוגה');top.appendChild(modeBox);
+modeBox.appendChild(mk('walk','🚶','ללכת',()=>{if(!inWalk())$('bWalk').click()},'kWalk'));
+modeBox.appendChild(mk('har','🕍','מלמעלה',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}if(inWalk())$('bWalk').click()},'kModel'));
 const mkMus=mk('music','🎵','מוזיקה',()=>$('bMus').click(),'kMus');
 /* ---------- איזה יום? (בחירת סוג היום לפעילות בעזרה; בא במקום הבורר מהפאנל הישן) ---------- */
 const DAYS=[['chol','🗓️','יום חול'],['shabbat','🕯️','שבת'],['rc','🌙','ראש חודש'],['erev-pesach','🐑','ערב פסח'],['pesach','🍞','פסח'],['shavuot','🌾','שבועות'],['rh','📯','ראש השנה'],['yk','🤍','יום כיפור'],['sukkot','🌿','סוכות']];
@@ -43,7 +42,6 @@ DAYS.forEach(([v,e,l])=>{const b=document.createElement('button');b.dataset.v=v;
  b.onclick=()=>{const d=$('dayType');if(d){d.value=v;d.dispatchEvent(new Event('change'))}dayPop.classList.remove('on');const kb=$('kDay');if(kb){kb.querySelector('i').textContent=e;kb.querySelector('span').textContent=l}};dayPop.appendChild(b)});
 body.appendChild(dayPop);
 const dayBtn=mk('','🗓️','יום',()=>dayPop.classList.toggle('on'),'kDay');
-const side=document.createElement('div');side.id='kidbar';side.appendChild(mkMus);side.appendChild(dayBtn);body.appendChild(side);
 body.appendChild(top);
 
 /* ---------- שעון מכני עגול + תצוגה דיגיטלית במרכז: לחיצה עוצרת/ממשיכה את הזמן; גרירה סביב השעון מסובבת את הזמן ---------- */
@@ -139,12 +137,27 @@ ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0)
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);
+/* ---------- באנר המקומות: מופיע רק בריחוף ליד הקצה התחתון (ובמגע: ידית; במקלדת: פוקוס) ---------- */
+{const zone=document.createElement('div');zone.id='kdockz';const hb=document.createElement('button');hb.id='kdockh';hb.type='button';hb.setAttribute('aria-label','הצג מקומות (מקש P)');hb.setAttribute('aria-expanded','false');hb.textContent='▲ מקומות';zone.appendChild(hb);body.appendChild(zone);
+ let hov=false,ht=null;
+ const dk=on=>{dock.classList.toggle('show',on);body.classList.toggle('kdk',on);hb.setAttribute('aria-expanded',on?'true':'false')};
+ const enter=e=>{if(e&&e.pointerType&&e.pointerType=='touch')return;hov=true;clearTimeout(ht);dk(true)};
+ const leave=e=>{if(e&&e.pointerType&&e.pointerType=='touch')return;hov=false;clearTimeout(ht);ht=setTimeout(()=>{if(!hov&&!dock.contains(document.activeElement))dk(false)},450)};
+ [zone,dock].forEach(el=>{el.addEventListener('pointerenter',enter);el.addEventListener('pointerleave',leave)});
+ dock.addEventListener('focusin',()=>{clearTimeout(ht);dk(true)});dock.addEventListener('focusout',()=>{ht=setTimeout(()=>{if(!hov&&!dock.contains(document.activeElement))dk(false)},250)});
+ hb.onclick=()=>{const on=!dock.classList.contains('show');dk(on);if(on){const f=dock.querySelector('button');if(f&&!matchMedia('(hover:none)').matches)try{f.focus({preventScroll:true})}catch(e){}}};
+ dock.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches){hov=false;dk(false)}});   /* מגע: אחרי בחירת מקום הבאנר נסגר */
+ document.addEventListener('pointerdown',e=>{if(dock.classList.contains('show')&&e.pointerType=='touch'&&!dock.contains(e.target)&&!zone.contains(e.target))dk(false)},true);
+ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&dock.classList.contains('show')){hov=false;dk(false);try{document.activeElement.blur()}catch(x){}return}
+  if(e.code=='KeyP'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable))return;if(getComputedStyle(zone).display=='none')return;hov=false;dk(!dock.classList.contains('show'))}},true)}   /* מקלדת: P מציג/מסתיר (Tab/Enter תפוסים ב-remote.js) */
 
 /* ---------- כרטיס מידע קצר + "עוד" ---------- */
 const card=$('card'),more=document.createElement('button');more.id='kmore';more.textContent='📖 עוד';card.appendChild(more);
 const short=d=>{d=(d||'').replace(/\s+/g,' ').trim();let s=d.split(/(?<=[.!?])\s/)[0]||d;if(s.length>105){const c=s.slice(0,105),i=Math.max(c.lastIndexOf(', '),c.lastIndexOf(' – '),c.lastIndexOf(': '));s=(i>40?c.slice(0,i):c.replace(/\s\S*$/,''))+'…'}return s};
+/* כרטיס המידע על המקום מופיע רק בזמן סיור (24.11.2026): בטיול חופשי/מלמעלה/ברגל הוא לא מוצג. סיור = נגן הסיורים פתוח עם סשן פעיל, או window.TOUR_ACTIVE===true (סיורי מצלמה אחרים מדליקים את הדגל) */
+const tourOn=()=>{try{return !!(SV&&SV.isOpen&&SV.S)||window.TOUR_ACTIVE===true}catch(e){return false}};window.tourOn=tourOn;
 const _showCard=window.showCard;
-window.showCard=function(t,d,s){_showCard(t,d,s);if(adult)return;card.dataset.full=d;card.dataset.src=$('cS').textContent;$('cD').textContent=short(d);$('cS').style.display='none';card.classList.remove('open');more.style.display=(short(d)===d.trim()?'none':'inline-block');more.textContent='📖 עוד'};
+window.showCard=function(t,d,s){const to=tourOn();body.classList.toggle('ktour',to);if(!to){card.style.display='none';return}_showCard(t,d,s);if(adult)return;card.dataset.full=d;card.dataset.src=$('cS').textContent;$('cD').textContent=short(d);$('cS').style.display='none';card.classList.remove('open');more.style.display=(short(d)===d.trim()?'none':'inline-block');more.textContent='📖 עוד'};
 more.onclick=()=>{const o=card.classList.toggle('open');$('cD').textContent=o?card.dataset.full:short(card.dataset.full);$('cS').style.display=o?'block':'none';more.textContent=o?'🔼 פחות':'📖 עוד'};
 
 /* ---------- כתוביות הסיור: תגית פעולה + משפט אחד + "עוד" ---------- */
@@ -176,6 +189,7 @@ function setAdult(on){adult=on;LS.set('bh_adult',on?'1':'0');body.classList.togg
  const nh=$('ncHint');if(nh)nh.textContent='💬 לחצו על כהן ושאלו אותו';
  if(!on&&card.style.display=='block'){const d=card.dataset.full||$('cD').textContent;if(d)window.showCard($('cT').textContent,d,(card.dataset.src||$('cS').textContent||'').replace(/^מקור: /,''))}}
 setAdult(adult);
+let wasTour=false;if(!tourOn())card.style.display='none';
 
 /* ---------- חזרה לדף הבית: סיור/מפות/שבטים שנפתחו מדף הבית – בסגירה חוזרים אליו (ולא לדגם התלת־ממדי) ---------- */
 let fromHome=null,ovWas=false;
@@ -186,6 +200,7 @@ setInterval(()=>{const o=ovOpen();if(ovWas&&!o&&fromHome){const k=fromHome;fromH
 const busy=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'};const L=$('landing');return (L&&L.style.display!=='none'&&!L.classList.contains('out'))||v('mapov')||v('kidov')||v('about')};
 setInterval(()=>{const hide=busy(),sv=$('svc')&&getComputedStyle($('svc')).display!=='none',walk=!!$('lookb')&&getComputedStyle($('lookb')).display!=='none';
  body.classList.toggle('kbusy',hide);body.classList.toggle('ksv',!!sv);body.classList.toggle('kwalk',walk);
- const w=$('kWalk');if(w)w.querySelector('span').textContent=walk?'למעלה':'ללכת';
+ const w=$('kWalk'),u=$('kModel');if(w){w.classList.toggle('on',walk);w.setAttribute('aria-pressed',walk?'true':'false')}if(u){u.classList.toggle('on',!walk);u.setAttribute('aria-pressed',walk?'false':'true')}
+ {const t=tourOn();body.classList.toggle('ktour',t);if(t!==wasTour){wasTour=t;if(!t)card.style.display='none'}}
  const m=$('kMus'),bm=$('bMus');if(m&&bm){m.classList.toggle('off',/כבוי|הפעל/.test(bm.textContent)&&!/פועלת/.test(bm.textContent))}},300);
 })();
