@@ -98,7 +98,7 @@ function walkTo(x,z,yd,fl){const f1=fl===undefined?floorY(x,z):floorY(x,z,fl),d=
 function teleport(x,z,yd,fl){wt=null;px=x;pz=z;yaw=yd*Math.PI/180;pitch=0;pfl=fl===undefined?floorY(x,z):floorY(x,z,fl);py=pfl+EYE}
 function stopTour(){try{if(typeof SV!='undefined'&&SV.isOpen)SV.stop()}catch(e){}}   /* מעבר למצב אחר באתר עוצר את הסיור וההקראה */
 function setWalk(on){if(on)stopTour();walk=on;controls.enabled=!on;$('bWalk').textContent=on?'🛰️ חזרה למבט־על':'🚶 טיול ברגל';$('lookb').style.display='none';$('hint').style.display=on?'block':'none';
- if(on){$('hint').textContent='חיצים: ↑↓ קדימה/אחורה, ←→ סיבוב · Shift+↑↓ מבט למעלה/למטה · רווח עצירה · גרירה ↕ קדימה/אחורה, ↔ סיבוב · לחיצה על נקודה בקרקע – הולכים אליה · W A S D · כפתור ימני / Shift+גרירה – הסתכלות · Z ישר · Esc ליציאה · שלט: PageUp/PageDown פנייה, כפתור ריבוע הליכה/עצירה · 🎤 פקודות קול: קדימה, אחורה, ימינה, שמאלה, עצור';
+ if(on){$('hint').textContent='חיצים: ↑↓ קדימה/אחורה, ←→ סיבוב · Shift+↑↓ מבט למעלה/למטה · רווח עצירה · גרירה ↕ קדימה/אחורה, החלקה צידה בשתי אצבעות – סיבוב · לחיצה על נקודה בקרקע – הולכים אליה · W A S D · כפתור ימני / Shift+גרירה – הסתכלות · Z ישר · Esc ליציאה · שלט: PageUp/PageDown פנייה, כפתור ריבוע הליכה/עצירה · 🎤 פקודות קול: קדימה, אחורה, ימינה, שמאלה, עצור';
   const pw=(pendingWalk&&pendingTg&&Math.hypot(controls.target.x-pendingTg[0],controls.target.z-pendingTg[2])<40)?pendingWalk:null;pendingWalk=null;   /* נקודת ההליכה של תחנה תקפה רק אם עדיין מסתכלים עליה */
   const w=pw||(()=>{const t=controls.target,c=camera.position,dx=t.x-c.x,dz=t.z-c.z;return[t.x,t.z,Math.hypot(dx,dz)>1?Math.atan2(dx,-dz)*180/Math.PI:0,t.y>8?t.y:undefined]})();   /* מעבר ממבט־על לטיול: נשארים באותו מקום (מרכז המבט) ובאותו כיוון מבט */let[x,z,y,fl]=w;teleport(x,z,y,fl);camera.rotation.order='YXZ'}
  else{const f=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));camera.rotation.set(0,0,0);const fy=(Math.abs(px)<252&&Math.abs(pz)<252&&pfl<0)?0:floorY(px,pz,pfl>0&&floorY(px,pz)<-5?pfl:undefined);controls.target.set(px,fy,pz);camera.position.set(px-f.x*60,fy+45,pz-f.z*60);controls.update()}}
@@ -107,7 +107,7 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Escape'){if(mapOpen)op
 addEventListener('keyup',e=>keys[e.code]=0);
 /* ===== ניווט אחיד במבט־על ובטיול (משה, 24.11.2026) – כמו "גוגל ארת'" =====
    חיצים: ↑ קדימה · ↓ אחורה · ←/→ סיבוב · Shift+↑/↓ למעלה/למטה (בטיול: מבט למעלה/למטה) · רווח = עצירה.
-   עכבר (כפתור שמאלי): גרירה ↕ קדימה/אחורה, גרירה ↔ סיבוב (Shift+גרירה: גם הזזה הצידה). כפתור ימני: סיבוב והטיה (כמו קודם). גלגלת: זום.
+   עכבר (כפתור שמאלי): גרירה ↕ קדימה/אחורה (גרירה למטה = קדימה); סיבוב – החלקה צידה בשתי אצבעות בלוח המגע (גלגלת אופקית); Shift+גרירה: הזזה הצידה. כפתור ימני: סיבוב והטיה (כמו קודם). גלגלת: זום.
    חיצי המסך (בצד שמאל, 'הגה'): עלייה וירידה – keys.NavUp / keys.NavDown. */
 const userTook=()=>{try{if(typeof SV!='undefined'&&SV.S){SV.S.camTw=null;SV.S.ut=performance.now()}}catch(e){}tw=null};
 function orbitRot(a){const t=controls.target,c=camera.position,v=c.clone().sub(t),cs=Math.cos(a),sn=Math.sin(a);c.set(t.x+v.x*cs-v.z*sn,c.y,t.z+v.x*sn+v.z*cs)}
@@ -126,13 +126,13 @@ addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.ta
 let drag=false,lx=0,ly=0,dragLook=false,odrag=false;const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{if(!walk&&controls.enabled&&e.pointerType=='mouse'&&e.button==0){odrag=true;lx=e.clientX;ly=e.clientY;userTook();cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('pointermove',e=>{if(odrag&&!walk){const ddx=e.clientX-lx,ddy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const dist=camera.position.distanceTo(controls.target),k=Math.max(.05,dist*.0025);
-  if(e.shiftKey)orbitMove(-ddy*k,ddx*k,0);else{orbitRot(ddx*.005);orbitMove(-ddy*k,0,0)}}});
+  if(e.shiftKey)orbitMove(ddy*k,-ddx*k,0);else orbitMove(ddy*k,0,0)}});
 ['pointerup','pointercancel'].forEach(ev=>cvs.addEventListener(ev,()=>odrag=false));
 cvs.addEventListener('pointerdown',e=>{if(walk){drag=true;dragLook=e.button==2||e.shiftKey;lx=e.clientX;ly=e.clientY;cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('contextmenu',e=>{if(walk)e.preventDefault()});
 cvs.addEventListener('pointermove',e=>{if(walk&&drag){const ddx=e.clientX-lx,ddy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
   if(dragLook){yaw+=ddx*.0042;pitch=Math.max(-1.3,Math.min(1.3,pitch-ddy*.0042))}
-  else if(ddx||ddy){/* גרירה: למטה/למעלה – קדימה/אחורה, ימינה/שמאלה – סיבוב (משה 24.11) */wt=null;yaw+=ddx*.0042;const k=.05*(e.shiftKey?3:1),fw=-ddy*k,sd=0,mx=Math.sin(yaw)*fw+Math.cos(yaw)*sd,mz=-Math.cos(yaw)*fw+Math.sin(yaw)*sd,f0=floorY(px,pz,pfl);
+  else if(ddx||ddy){/* גרירה: למטה/למעלה – קדימה/אחורה, ימינה/שמאלה – סיבוב (משה 24.11) */wt=null;const k=.05*(e.shiftKey?3:1),fw=ddy*k,sd=0,mx=Math.sin(yaw)*fw+Math.cos(yaw)*sd,mz=-Math.cos(yaw)*fw+Math.sin(yaw)*sd,f0=floorY(px,pz,pfl);
    const bad=(x,z,f)=>{const nf=floorY(x,z,f);return blocked(x,z,f)||!inBounds(x,z)||nf-f>3.5||f-nf>6};let nx=px+mx;if(!bad(nx,pz,f0))px=nx;const nz=pz+mz;if(!bad(px,nz,floorY(px,pz,f0)))pz=nz}}});
 cvs.addEventListener('pointerup',()=>drag=false);
 /* בטיול ברגל: לחיצה (בלי גרירה) על נקודה בקרקע – הולכים אליה; עוצרים לפני מכשול. מקשי ההליכה מבטלים. */
@@ -146,7 +146,7 @@ function clickWalk(e){camera.updateMatrixWorld();const r=cvs.getBoundingClientRe
  const n=Math.ceil(D/1.5);let f=floorY(px,pz,pfl),ex=px,ez=pz,ef=f,stopped=false;for(let i=1;i<=n;i++){const x=px+dx*i/n,z=pz+dz*i/n;if(!inBounds(x,z)||blocked(x,z,f)){stopped=true;break}const nf=floorY(x,z,f);if(Math.abs(nf-f)>3.5){stopped=true;break}f=nf;ex=x;ez=z;ef=nf}
  const L=Math.hypot(ex-px,ez-pz);if(L<1.5){wMark(hx,hz,false);return}wMark(ex,ez,!stopped);
  let da=Math.atan2(dx,-dz)-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));wt={t:0,dur:Math.min(14,Math.max(.6,L/20)),x0:px,z0:pz,a0:yaw,da,x1:ex,z1:ez,fl:ef}}
-cvs.addEventListener('wheel',e=>{if(walk){e.preventDefault();pitch=Math.max(-1.5,Math.min(1.5,pitch-Math.sign(e.deltaY)*.12))}},{passive:false});
+cvs.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&!mapOpen&&!kidOpen){e.preventDefault();e.stopImmediatePropagation();userTook();const a=Math.max(-60,Math.min(60,e.deltaX))*.004;if(walk)yaw+=a;else orbitRot(a);return}if(walk){e.preventDefault();pitch=Math.max(-1.5,Math.min(1.5,pitch-Math.sign(e.deltaY)*.12))}},{passive:false,capture:true});
 [['lkU','KeyR'],['lkD','KeyF']].forEach(([i,k])=>{const b=$(i);['pointerdown'].forEach(ev=>b.addEventListener(ev,e=>{keys[k]=1;e.preventDefault()}));['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
 const blocked=(x,z,f)=>{for(const c of COL)if(!(c[6]&&!c[6].visible)&&f+1<c[5]&&f+4>c[4]&&x>c[0]-RAD&&x<c[1]+RAD&&z>c[2]-RAD&&z<c[3]+RAD)return true;return false};
 const inBounds=(x,z)=>Math.abs(x)<3200&&Math.abs(z)<3200;
