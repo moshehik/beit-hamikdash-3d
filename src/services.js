@@ -291,7 +291,7 @@ const SV=(()=>{
   S={sc,actors:{},items:{},idx:0,t:0,playing:true,speed:1,run:null,camMode:'follow',follow:sc.main||Object.keys(sc.actors)[0],camTw:null,phase:'run',hold:0,err:null,fr:0};
   Object.keys(sc.actors).forEach(k=>{S.actors[k]=makeActor(k,sc.actors[k],[...poses[k]])});
   uiOpenScript();goTo(0)}
- function close(keepUI){try{typeof WORLD!='undefined'&&WORLD.hook(null)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(null)}catch(e){}AUD.stop();if(S){for(const k in S.items)killItem(k);for(const k in S.actors){const A=S.actors[k];if(A.skins&&typeof REALP!='undefined')A.skins.forEach(q=>REALP.unskin(q));root.remove(A.root)}S=null}if(!keepUI)uiBack()}
+ function close(keepUI){window.TOUR_ACTIVE=false;try{typeof WORLD!='undefined'&&WORLD.hook(null)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(null)}catch(e){}AUD.stop();if(S){for(const k in S.items)killItem(k);for(const k in S.actors){const A=S.actors[k];if(A.skins&&typeof REALP!='undefined')A.skins.forEach(q=>REALP.unskin(q));root.remove(A.root)}S=null}if(!keepUI)uiBack()}
  function resetState(){for(const k in S.items)killItem(k);const st=S.sc.start||{};
   for(const k in S.actors){const A=S.actors[k],s=st[k]||{at:[0,0]};A.lean=A.dip=A.roll=A.speed=0;A.hand.R.rotation.set(0,0,0);A.hand.L.rotation.set(0,0,0);['R','L'].forEach(h=>A.held[h]=null);A.explicit=s.at[2]!=null;
    A.x=s.at[0];A.z=s.at[1];A.y=ptY(s.at);A.yaw=dirYaw(s.face!=null?s.face:0);setPose(A,s.pose||'idle');A.root.visible=!s.hidden}
@@ -306,7 +306,8 @@ const SV=(()=>{
  function leadActor(actions){const sc={},visit=a=>{if(Array.isArray(a)){a.forEach(visit);return}if(!a||typeof a!='object')return;if(a.seq)visit(a.seq);
    if(a.who&&S.actors[a.who]){let w=0;if(a.walk){let p=null,L=0;for(const q of a.walk){if(p)L+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}w=3+L*.05}else if(a.anim||a.take||a.give||a.drop||a.pose)w=1;else if(a.face||a.vis)w=.1;sc[a.who]=(sc[a.who]||0)+w}};
   visit(actions);let best=null,bs=0;for(const k in sc){const A=S.actors[k];if(sc[k]>bs&&A&&A.root&&A.root.visible!==false){bs=sc[k];best=k}}return best}
- function startStep(jump){const st=S.sc.steps[S.idx];S.t=0;S.phase='run';S.hold=0;try{typeof WORLD!='undefined'&&WORLD.hook(st)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(st)}catch(e){}
+ function startStep(jump){window.TOUR_ACTIVE=true;const st=S.sc.steps[S.idx];   /* TOUR_ACTIVE: כרטיס המידע על המקום מוצג רק בזמן סיור (ui/kidui) */
+  S.t=0;S.phase='run';S.hold=0;try{typeof WORLD!='undefined'&&WORLD.hook(st)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(st)}catch(e){}
   try{S.run=top(st.actions||[]);S.run.init()}catch(e){fail(e)}
   const chars=stText(st).length;S.minT=S.txtMinT=1.4+chars*.03;S.holdT=st.hold!=null?st.hold:.8;narrStart();
   if(S.camMode=='follow'&&!(st.cam&&st.cam.follow)){const L=leadActor(st.actions||[]);if(L&&L!==S.follow){S.follow=L;S.fboost=1.6}}   /* מצלמת מעקב: עוברת אל הדמות הפעילה בשלב (לא נשארת על main) */
@@ -316,7 +317,7 @@ const SV=(()=>{
  function narrStart(){const key=S.sc.id+'-'+S.idx;S.auDone=true;if(!AUD.narrOn||!AUD.has(key)||S.speed>2){AUD.stop();return}AUD.stop(true);
   S.auDone=false;S.minT=.3;const idx=S.idx,sc=S.sc;AUD.narr(key,S.speed,err=>{if(S&&S.sc===sc&&S.idx===idx){S.auDone=true;if(err)S.minT=S.txtMinT}});if(!S.playing)AUD.pause();for(let j=1;j<=2;j++){const nk=sc.id+'-'+(idx+j);AUD.has(nk)&&AUD.prefetch&&AUD.prefetch(nk)}}
  function fail(e){console.error(e);S.err=e;S.playing=false;ui.act&&(ui.act.style.display='none');ui.cap&&(ui.capT.textContent='שגיאה בתסריט: '+e.message)}
- function nextStep(){if(S.idx>=S.sc.steps.length-1){S.playing=false;S.phase='end';uiState();return}S.idx++;startStep(false)}
+ function nextStep(){if(S.idx>=S.sc.steps.length-1){S.playing=false;S.phase='end';window.TOUR_ACTIVE=false;uiState();return}S.idx++;startStep(false)}
  /* ---------- מצלמה ---------- */
  function camFrom(c){if(c.pos)return[V3(...c.pos),V3(...c.tgt)];const t=V3(...c.at),az=dirYaw(c.az!=null?c.az:0),d=c.d||30;return[t.clone().add(V3(Math.sin(az)*d,c.h!=null?c.h:d*.4,Math.cos(az)*d)),t]}
  /* מצלמה חכמה (תיקון 24.11): המצלמה אף פעם לא בתוך קיר ולא מאחוריו. מכשולים = תיבות ההתנגשות COL (אלה של הטיול ברגל) + תיבות הגגות/התקרות הגלויים.
@@ -334,7 +335,7 @@ const SV=(()=>{
     if(L<1||t.x>c[0]&&t.x<c[1]&&t.z>c[2]&&t.z<c[3]&&t.y>c[4]&&t.y<c[5])continue;   // המטרה עצמה בתוך הקופסה (כהן על המזבח)
     let a=0,b=1,ok=true;const lo=[c[0],c[4],c[2]],hi=[c[1],c[5],c[3]];
     for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i]){ok=false;break}}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}if(u>a)a=u;if(v<b)b=v;if(a>b){ok=false;break}}}
-    if(ok&&a*L<L-.3&&a*L<best&&(a*L>1.2||(Math.min(b,1)-a)*L>2))best=a*L}}   // חוסם: הקיר מתחיל מעבר ל-1.2 מהמטרה, או שהקו עובר בתוכו לאורך יותר מ-2
+    if(ok&&b<1&&a*L<best&&(a*L>1.2||(b-a)*L>2))best=a*L}}   // חוסם: הקו יוצא מהקיר לפני שהוא מגיע למצלמה (מצלמה שקועה בקיר נבדקת בנפרד), והקיר מתחיל מעבר ל-1.2 מהמטרה או שהקו עובר בתוכו לאורך יותר מ-2
   return best}
  let _lifted=false;
  function clearCam(p,t,maxL,rot){_lifted=false;
@@ -342,7 +343,7 @@ const SV=(()=>{
   const h=camHit(t,p);if(h>1e8)return p;
   const hh=Math.hypot(ex,ez);
   if(hh>.5){const e0=Math.atan2(ey,hh),ux=ex/hh,uz=ez/hh;   // 1) מבט גבוה: אותו כיוון ומרחק, זווית תצפית גבוהה יותר
-   for(const e of[.8,1,1.2,1.38]){if(e<e0+.08)continue;const q=V3(t.x+ux*Math.cos(e)*L,t.y+Math.sin(e)*L,t.z+uz*Math.cos(e)*L);if(camHit(t,q)>1e8){_lifted=true;return q}}}
+   for(const m of[1,1.7,2.8])for(const e of[.8,1,1.2,1.38]){if(e<e0+.08)continue;const R=L*m,q=V3(t.x+ux*Math.cos(e)*R,t.y+Math.sin(e)*R,t.z+uz*Math.cos(e)*R);if(camHit(t,q)>1e8){_lifted=true;return q}}}
   if(rot&&hh>.5){const e0=Math.atan2(ey,hh),a0=Math.atan2(ex,ez);   // 2) מצלמה קבועה: מסתכלים על אותה נקודה מצד אחר (קודם בגובה זהה/גבוה יותר, בסיבוב הקטן ביותר)
    for(const da of[.35,-.35,.7,-.7,1.05,-1.05,1.57,-1.57,2.1,-2.1,2.6,-2.6,3.14])for(const e of[e0,.8,1,1.2]){if(e<e0-.001)continue;const c=Math.cos(e)*L,q=V3(t.x+Math.sin(a0+da)*c,t.y+Math.sin(e)*L,t.z+Math.cos(a0+da)*c);if(camHit(t,q)>1e8){_lifted=true;return q}}}
   const fm=Math.min(.95,3/L),fs=h>0?[(h-.9)/L,.7,.5,.35,.25,.18,.12,.08]:[.7,.5,.35,.25,.18,.12,.08];   // 3) מצמידים את המצלמה אל המטרה (הכהן) באותו כיוון
@@ -350,8 +351,13 @@ const SV=(()=>{
   if(hh>.5){const a0=Math.atan2(ex,ez),e0=Math.atan2(ey,hh);   // 4) צמוד אל הכהן מכל כיוון (מעבר צר, כהן ליד קיר): סיבוב סביבו, זווית גבוהה, רדיוס קטן
    for(const rf of[.6,.4,.25])for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.14])for(const e of[e0,.8,1.1,1.38]){const R=Math.max(3.5,L*rf),c=Math.cos(e)*R,q=V3(t.x+Math.sin(a0+da)*c,t.y+Math.sin(e)*R,t.z+Math.cos(a0+da)*c);if(camHit(t,q)>1e8){_lifted=true;return q}}}
   return V3(t.x+ex*fm,t.y+ey*fm,t.z+ez*fm)}
+ /* מצלמה קבועה (תסריט / fixed): אם גם אחרי חיפוש נקודת תצפית המטרה עצמה קבורה בתוך מוצק (למשל נקודה בגוף המזבח) – מרימים את המטרה אל מעל המוצק */
+ function liftTgt(t){let y=t.y,moved=false;for(let it=0;it<4;it++){let top=null;for(const c of COL){if(c[6]&&!c[6].visible)continue;if(t.x>c[0]&&t.x<c[1]&&t.z>c[2]&&t.z<c[3]&&y>c[4]-.05&&y<c[5]+.05&&(top===null||c[5]>top))top=c[5]}if(top===null)break;y=top+1.2;moved=true}return moved?V3(t.x,y,t.z):null}
+ function sc2([p,t]){const q=clearCam(p,t,400,1),t2=liftTgt(t);if(t2&&(camHit(t,q)<1e8||q.distanceTo(t)<10))return[clearCam(p,t2,400,1),t2];return[q,t]}
  const fc=(p,t)=>{const c=clearCam(p,t);if(_lifted&&S)S.lift=1;return c};
- function flyTo(p,t,dur){tw=null;S.camTw={t:0,dur:Math.max(.01,dur),p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t}}
+ function flyTo(p,t,dur,stat){tw=null;const w=S.camTw={t:0,dur:Math.max(.01,dur),p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t};
+  if(stat&&dur>.05){let bad=false;const q=new T.Vector3(),g=new T.Vector3();for(let k=1;k<8&&!bad;k++){const e=ease(k/8);q.lerpVectors(w.p0,p,e);g.lerpVectors(w.t0,t,e);if(camHit(g,q)<1e8)bad=true}   /* הטיסה בין שתי מצלמות קבועות חוצה קיר: מרימים אותה בקשת (מבט גבוה בדרך) */
+   if(bad)w.arc=Math.min(45,Math.max(12,w.p0.distanceTo(p)*.3))}}
  function followOff(A){const a=A.yaw+2.5;return V3(Math.sin(a)*16,9,Math.cos(a)*16)}
  const RET_MS=4000;let _retB=null,_retOn=false;   /* אחרי שהמשתמש הזיז את המצלמה: מבט חופשי ו-4 שניות אחר כך חזרה מונפשת אל הכהן */
  function retChip(on){if(on===_retOn)return;_retOn=on;if(!_retB){_retB=document.createElement('button');_retB.id='svRet';_retB.type='button';_retB.textContent='🎯 חוזרים אל הכהן… (לחצו לחזרה מיידית)';_retB.onclick=()=>{if(S){S.drag=false;S.ut=0}};document.body.appendChild(_retB)}_retB.classList.toggle('on',on)}
@@ -359,12 +365,12 @@ const SV=(()=>{
   if(S.camMode=='free')return;
   if(S.camMode=='follow'){if(c&&c.follow&&S.actors[c.follow])S.follow=c.follow;
   {const A0=S.actors[S.follow];if(A0&&!jump&&!(c&&c.fixed)&&camera.position.distanceTo(V3(A0.x,A0.y,A0.z))>120){S.fd=null;S.fAz=null;const t0=V3(A0.x,A0.y+3,A0.z);flyTo(fc(t0.clone().add(followOff(A0)),t0),t0,.5);return}}   /* הדמות רחוקה מאוד (למשל אחרי שלב בדרך המדבר) – מעבר מהיר ולא מסע ארוך של המצלמה */
-  if(c&&c.fixed&&(c.pos||c.at)){const[p,t]=camFrom(c);S.fd=null;S.fAz=null;flyTo(clearCam(p,t,400,1),t,jump||(typeof RHW!='undefined'&&RHW.cut())?.01:(c.dur||1.8));return}   /* fixed: מצלמה קבועה גם במצב עוקב (למשל בתוך קודש הקדשים, מאחורי הפרוכת) – אחר כך ממשיכה אחרי הדמות */
+  if(c&&c.fixed&&(c.pos||c.at)){const[p,t]=sc2(camFrom(c));S.fd=null;S.fAz=null;flyTo(p,t,jump||(typeof RHW!='undefined'&&RHW.cut())?.01:(c.dur||1.8),1);return}   /* fixed: מצלמה קבועה גם במצב עוקב (למשל בתוך קודש הקדשים, מאחורי הפרוכת) – אחר כך ממשיכה אחרי הדמות */
   if(c&&c.follow)S.fboost=1.6;if(jump){S.fd=null;S.fAz=null;const A=S.actors[S.follow];if(A){const t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,.01)}}return}   /* סיור רציף: אין קפיצה לתחנה – המצלמה רק ממשיכה אחרי הכהן */
-  if(c&&(c.pos||c.at)){const[p,t]=camFrom(c);flyTo(clearCam(p,t,400,1),t,jump?.01:(c.dur||1.8))}else if(c&&c.follow){S.follow=c.follow}
+  if(c&&(c.pos||c.at)){const[p,t]=sc2(camFrom(c));flyTo(p,t,jump?.01:(c.dur||1.8),1)}else if(c&&c.follow){S.follow=c.follow}
   else if(jump){const A=S.actors[S.follow],t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,.01)}}
  function updCam(dt){if(walk||!S)return;{const _st=S.sc.steps[S.idx];if(_st&&(_st.rh&&_st.rh.land||_st.cam&&_st.cam.still)&&!S.camTw)return}   /* שלבי מפת ארץ ישראל: המצלמה נשארת במקומה (אין מעקב אחרי שחקן) */
-  if(S.camTw){const w=S.camTw;w.t+=dt/w.dur;const k=Math.min(1,w.t),e=ease(k);camera.position.lerpVectors(w.p0,w.p1,e);controls.target.lerpVectors(w.t0,w.t1,e);if(k>=1)S.camTw=null;return}
+  if(S.camTw){const w=S.camTw;w.t+=dt/w.dur;const k=Math.min(1,w.t),e=ease(k);camera.position.lerpVectors(w.p0,w.p1,e);controls.target.lerpVectors(w.t0,w.t1,e);if(w.arc)camera.position.y+=Math.sin(Math.PI*e)*w.arc;if(k>=1)S.camTw=null;return}
   if(S.camMode=='follow'){const A=S.actors[S.follow];if(!A)return;
    /* מצלמת מעקב רציפה: גולשת אחרי הכהן, מסתובבת לאט אל אחורי כיוון ההליכה, ומתקרבת כשקיר חוסם (ומתרחקת חזרה כשמתפנה) */
    const t=V3(A.x,A.y+3,A.z),tg=controls.target,now=performance.now(),inter=S.drag||(S.ut&&now-S.ut<RET_MS);
@@ -493,5 +499,7 @@ const SV=(()=>{
  function playT(){if(S&&!S.playing){if(S.phase=='end'){goTo(0)}S.playing=true;uiState()}}
  function stepBy(d){if(!S)return;const n=S.sc.steps.length;goTo(Math.max(0,Math.min(n-1,S.idx+d)));S.playing=true;uiState()}
  function stopT(){if(ui.panel&&ui.panel.style.display!='none')show(false);AUD.stop()}   /* יציאה מלאה מהסיור: עוצר, סוגר ומחזיר את הממשק */
+ /* כפתור "סיור מלמעלה" בדף הבית (ui.js act.top): מפעיל את הסיור הרגיל (תמיד של שחר) במצב מבט־על/מעקב; open() עובר לבד ממצב אחר */
+ window.startTopTour=()=>{try{show(true);open('tamid-shachar')}catch(e){console.warn('startTopTour',e&&e.message)}};
  return{rampY,update,open,close,show,build,get S(){return S},goTo,SVL,pause:pauseT,play:playT,step:stepBy,stop:stopT,get isOpen(){return !!ui.panel&&ui.panel.style.display!='none'}}
 })();

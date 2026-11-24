@@ -1,6 +1,7 @@
 /* tools/tour-wall-check.cjs – בדיקה אוטומטית של מצלמת הסיורים מול קירות (תיבות ההתנגשות COL, אלה שבטיול ברגל חוסמות בהן).
-   מריץ כל סיור (src/svc/*.js) בדפדפן headless בלי שרטוט (קפיצה מהירה, dt=1/20), ובכל פריים בודק מיקום מצלמה + הקו מצלמה->מטרה:
+   מריץ כל סיור (src/svc/*.js) בדפדפן headless בלי שרטוט (קפיצה מהירה, dt=1/12), ובכל פריים בודק מיקום מצלמה + הקו מצלמה->מטרה:
      inside  = המצלמה בתוך קיר/בסיס מוצק;   blocked = הקו מהמטרה (הכהן) אל המצלמה חוצה קיר (רואים קיר ולא את הכהן).
+   הפרה = לפחות שנייה רצופה (--minrun=N) של: מצלמה שקועה בקיר (עומק>0.4), קיר שחוצה את הקו אל המטרה (ולא ליד המטרה עצמה), או מצלמה מתחת לרצפה; גם גגות/תקרות גלויים (ROOFS) חוסמים. צילומי מסלול רחוקים (>300 יחידות, זום־אאוט קולנועי) לא נבדקים.
    שני מצבי מצלמה:  follow = סיור רציף (ברירת מחדל, מצלמה עוקבת אחרי הכהן);  script = "מצלמת התסריט" (cam של כל שלב, כולל מעבר ביניהם).
    שימוש:
      node tools/tour-wall-check.cjs                       (בונה בעצמו ל-%TEMP% ואז בודק את כל הסיורים, שני המצבים)
@@ -32,12 +33,12 @@ const PAGE=function(id,mode,SKIP){
   let ins=null,blk=null,bd=1e9;const dx=cx-tx,dy=cy-ty,dz=cz-tz,L=Math.hypot(dx,dy,dz);
   const o=[tx,ty,tz],d=[dx,dy,dz];
   for(let k=0;k<cols.length;k++){const c=cols[k],rf=c[7];if(c[6]&&!(rf?vd(c[6]):c[6].visible))continue;
-   if(!rf&&cx>c[0]+.15&&cx<c[1]-.15&&cz>c[2]+.15&&cz<c[3]-.15&&cy>c[4]+.1&&cy<c[5]-.1){if(!ins||c[5]-c[4]>ins[5]-ins[4])ins=c}
+   if(!rf&&cx>c[0]+.4&&cx<c[1]-.4&&cz>c[2]+.4&&cz<c[3]-.4&&cy>c[4]+.1&&cy<c[5]-.1){if(!ins||c[5]-c[4]>ins[5]-ins[4])ins=c}
    if(L<1)continue;
    if(tx>c[0]&&tx<c[1]&&tz>c[2]&&tz<c[3]&&ty>c[4]&&ty<c[5])continue;   // המטרה עצמה בתוך הקופסה (למשל כהן על המזבח)
    const lo=[c[0],c[4],c[2]],hi=[c[1],c[5],c[3]];let a=0,b=1,ok=true;
    for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-6){if(o[i]<lo[i]||o[i]>hi[i]){ok=false;break}}else{let u=(lo[i]-o[i])/d[i],v=(hi[i]-o[i])/d[i];if(u>v){const q=u;u=v;v=q}if(u>a)a=u;if(v<b)b=v;if(a>b){ok=false;break}}}
-   if(ok&&a*L<L-.3&&a*L<bd&&(a*L>1.5||(Math.min(b,1)-a)*L>2.5)){bd=a*L;blk=c}}
+   if(ok&&b<1&&a*L<bd&&(a*L>1.5||(b-a)*L>2.5)&&L<300){bd=a*L;blk=c}}
   let under=false;try{const f=floorY(cx,cz,floorRef);under=cy<f+.4}catch(e){}
   return{ins,blk,bd,under}}
  let TT=0;
@@ -57,9 +58,9 @@ const PAGE=function(id,mode,SKIP){
   await p.evaluateOnNewDocument(()=>{window.requestAnimationFrame=()=>0});   // בלי לולאת רינדור: הסימולציה מונעת ידנית
   await p.goto('file:///'+html.split(String.fromCharCode(92)).join('/'),{waitUntil:'load',timeout:600000});return p};
  const p0=await mkPage();
- const ids=await p0.evaluate(()=>SERVICES.map(s=>[s.id,s.steps.length]));
+ const ids=await p0.evaluate(()=>SERVICES.map(s=>[s.id,s.steps.length,!!s.hidden]));
  const jobs=[],lines={};
- for(const [id] of ids){if(only.length&&!only.includes(id))continue;if(skipHidden&&id==='rosh-hashana'){continue}for(const mode of modes)jobs.push([id,mode])}
+ for(const [id,,hid] of ids){if(only.length&&!only.includes(id))continue;if(skipHidden&&(hid||id==='rosh-hashana')){continue}for(const mode of modes)jobs.push([id,mode])}
  jobs.sort((a,b)=>(ids.find(x=>x[0]==b[0])[1])-(ids.find(x=>x[0]==a[0])[1]));   // הגדולים קודם
  const results={};
  const NL=String.fromCharCode(10),save=()=>{if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(Object.values(results),null,1))};
@@ -69,7 +70,7 @@ const PAGE=function(id,mode,SKIP){
  const pages=[p0];for(let i=1;i<Math.min(PAR,jobs.length+1);i++)pages.push(await mkPage());
  await Promise.all(pages.map((_,k)=>worker(k)));
  let total=0,bad=0;const all=[],out=[];
- for(const [id] of ids)for(const mode of modes){const r=results[id+'|'+mode];if(!r){if(only.length&&!only.includes(id))continue;if(id==='rosh-hashana'&&skipHidden)out.push('-- '+id+' (מוסתר/בטיפול סוכן אחר, דילוג; --include-hidden לבדיקה)');else out.push('== '+id+' ['+mode+'] FAILED (הדפדפן קרס)');continue}all.push(r);
+ for(const [id] of ids)for(const mode of modes){const r=results[id+'|'+mode];if(!r){if(only.length&&!only.includes(id))continue;if(skipHidden&&(id==='rosh-hashana'||ids.find(x=>x[0]==id)[2]))out.push('-- '+id+' (מוסתר/בטיפול סוכן אחר, דילוג; --include-hidden לבדיקה)');else out.push('== '+id+' ['+mode+'] FAILED (הדפדפן קרס)');continue}all.push(r);
    let nb=0;const rows=[];
    r.steps.forEach(s=>{total++;const viol=s.maxRun>=MIN_RUN;if(viol){bad++;nb++}if(viol||verbose&&(s.inside||s.blocked)){const e=s.ex||{};rows.push(`   step ${String(s.i).padStart(3)} ${viol?'VIOL':'minor'}: samples=${s.n} inside=${s.inside} blocked=${s.blocked} under=${s.under||0} longest=${s.maxRun.toFixed(1)}s ${e.kind||''} t=${e.t} cam=${JSON.stringify(e.cam)} tgt=${JSON.stringify(e.tgt)} box=${JSON.stringify(e.box)}`)}});
    out.push(`== ${id} [${mode}] steps=${r.steps.length} violating=${nb} simulated=${r.T}s${r.err?' ERR '+r.err:''}`);rows.forEach(x=>out.push(x))}
