@@ -24,7 +24,7 @@ const REMOTE=(()=>{
  const orbitTurn=(deg)=>{const t=controls.target,a=deg*Math.PI/180;let n=0;const N=12,da=a/N;(function st(){const v=camera.position.clone().sub(t),c=Math.cos(da),s=Math.sin(da);camera.position.set(t.x+v.x*c-v.z*s,camera.position.y,t.z+v.x*s+v.z*c);controls.update();if(++n<N)requestAnimationFrame(st)})()};
  const orbitZoom=k=>{const t=controls.target,v=camera.position.clone().sub(t);camera.position.copy(t.clone().add(v.multiplyScalar(k)));controls.update()};
  function turn(dir){   /* dir: +1 ימינה, -1 שמאלה (30°) */
-  const m=mode();if(m=='walk')walkTurn(dir*30);else if(m=='orbit')orbitTurn(dir>0?-30:30)}
+  const m=mode();if(m=='walk')walkTurn(dir*30);else if(m=='orbit')orbitTurn(dir>0?30:-30)}
  let wtTok=0,wtTgt=null;   /* פנייה בטיול: ממשיכים מהיעד הקודם, בזמן (לא בפריימים) – עובד גם במחשב איטי */
  function walkTurn(deg){const a0=yaw,a1=(wtTgt==null?yaw:wtTgt)+deg*Math.PI/180,t0=performance.now(),D=260,tok=++wtTok;wtTgt=a1;(function st(){if(tok!=wtTok)return;const u=Math.min(1,(performance.now()-t0)/D);yaw=a0+(a1-a0)*(1-(1-u)*(1-u));if(u<1)requestAnimationFrame(st);else wtTgt=null})()}
  function say(t){const b=$$('rmChip');if(!b)return;b.textContent=t;b.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>{b.style.opacity=0},2200)}
