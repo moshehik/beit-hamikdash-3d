@@ -7,7 +7,7 @@
    • מבט־על: PageUp/PageDown מסובבים את המבט, Tab/Enter מקרבים/מרחיקים.
    • דף הכניסה ותפריט הסיורים: PageDown/PageUp מזיזים סימון בין הכרטיסים, Tab/Enter (ריבוע) – בוחרים; B – סוגר את תפריט הסיורים.
    • מפות / שבטים / 'על הדגם': PageUp/PageDown גוללים כרגיל, ריבוע (Tab) או B – סוגרים וחוזרים לדגם.
-   פקודות קול: קדימה · אחורה · ימינה · שמאלה · עצור · הסתובב · למעלה · למטה · מהר · לאט · הבא · הקודם · המשך · טיול · מבט על. */
+   פקודות קול (אוצר המילים והסלחנות: VOCAB בבלוק הקול; בדיקה: node tools/voice-match-test.cjs): קדימה · אחורה · ימינה · שמאלה · עצור · הסתובב · למעלה · למטה · מהר · לאט · הבא · הקודם · המשך · טיול · מבט על. */
 const REMOTE=(()=>{
  const $$=id=>document.getElementById(id);
  const menuItems=m=>[...document.querySelectorAll(m=='landing'?'#landing .ldc':'#svKGrid .kcard,#svList .svc-it')].filter(b=>b.offsetParent!==null);
@@ -68,36 +68,94 @@ const REMOTE=(()=>{
  },true);
  /* ----- קול ----- */
 //VOICE-BEGIN
- const norm=s=>(s||'').replace(/[֑-ׇ]/g,'').replace(/[.,!?"'׳״\-–:;()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
- const CMD=[
-  [/(עצור|עצרו|תעצור|לעצור|עצירה|סטופ|stop|מספיק|חכה|^די$|^די | די )/,'stop'],
-  [/(הסתובב|תסתובב|סובב|חצי סיבוב|פנית פרסה)/,'around'],
-  [/(שמאלה|שמאל)/,'left'],[/(ימינה|ימין)/,'right'],
-  [/(אחורה|אחורנית|לאחור|תחזור אחורה|תלך אחורה)/,'back'],
-  [/(קדימה|תתקדם|התקדם|תלך|סע|ישר|הלאה)/,'forward'],
-  [/(למעלה|תסתכל למעלה|מעלה)/,'up'],[/(למטה|תסתכל למטה|מטה)/,'down'],
-  [/(מהר|מהר יותר|רוץ|ריצה)/,'fast'],[/(לאט|רגיל|הליכה רגילה)/,'slow'],
-  [/(הבא|השלב הבא|הלאה)/,'next'],[/(הקודם|קודם|השלב הקודם|חזור)/,'prev'],
-  [/(השהה|תשהה|הפסק)/,'pause'],[/(המשך|נגן|התחל|תמשיך)/,'play'],
-  [/(טיול|הליכה|ללכת|טיול ברגל)/,'walkOn'],[/(מבט על|מבט־על|יציאה|צא)/,'walkOff']];
- function cmd(text){const t=norm(text);if(!t)return null;
-  const hits=[];for(const [re,name] of CMD){const m=t.match(re);if(m)hits.push([t.indexOf(m[0]),name])}
-  if(!hits.length)return null;hits.sort((a,b)=>a[0]-b[0]);const name=hits[0][1];   /* הפקודה הראשונה במשפט */
-  if(name=='forward'&&mode()=='tour'){A.next()}else if(name=='play'&&mode()=='walk'){A.forward()}else A[name]&&A[name]();
-  return name}
+ /* ===== אוצר המילים של פקודות הקול – כאן מוסיפים ניסוחים (כל שורה: [פקודה, תווית, [ניסוחים…]]) =====
+    • ההשוואה סלחנית: בלי ניקוד/פיסוק, אותיות סופיות, אותיות דומות בצליל (ע=א, ט=ת, ק=כ=ח, ש=ס), הבדל של אות אחת,
+      וקידומות ו/ה/ל/ב/מ/ת מוסרות אוטומטית – לכן מספיק לרשום את הצורה הנכונה, ואת ה"שגיאות הקבועות" של המזהה אפשר להוסיף ידנית.
+    • '~' בתחילת ניסוח = פועל חלש ("תלך", "סובב"): אם מיד אחריו בא כיוון ("תלך אחורה") – רק הכיוון נחשב.
+    • '=' בתחילת ניסוח = התאמה מדויקת בלבד (בלי סלחנות). מילים של 3 אותיות ופחות תמיד מדויקות.
+    • לבדיקה בלי דפדפן: node tools/voice-match-test.cjs (מוציא את הבלוק MATCH-BEGIN..END מהקובץ הזה). */
+ //MATCH-BEGIN
+ const VOCAB=[
+  ['stop','עצירה',['עצור','עצרו','תעצור','תעצרי','לעצור','עצירה','עצור שם','עצור כאן','עצר','עוצר','אצור','סטופ','סטוף','stop','מספיק','=די','די כבר']],
+  ['around','הסתובבות',['~הסתובב','~הסתובבי','~תסתובב','~תסתובבי','~סובב','~תסובב','סיבוב','חצי סיבוב','סיבוב פרסה','פנית פרסה','פרסה','הסתובבות']],
+  ['left','שמאלה',['שמאלה','שמאל','שמאלי','שמאלית','משמאל','שמלה','שמאלא','תפנה שמאלה','פנה שמאלה']],
+  ['right','ימינה',['ימינה','ימין','ימני','ימנית','ימנה','ימיני','ימינא','מימין','ימינה לך','תפנה ימינה','פנה ימינה']],
+  ['back','אחורה',['אחורה','אחורנית','לאחור','=אחור','אחורא','אחורה לך','~תחזור','~תחזרי','~חזור','תחזור אחורה','תלך אחורה','רברס','reverse']],
+  ['forward','קדימה',['קדימה','קדימא','קדימו','קדמה','קדימה לך','ישר קדימה','=ישר','הלאה','~תתקדם','~תתקדמי','~התקדם','~התקדמו','להתקדם','~תלך','~תלכי','=סע','תמשיך קדימה']],
+  ['up','מבט למעלה',['למעלה','מעלה','למעלא','תסתכל למעלה','גבוה','תעלה','להסתכל למעלה']],
+  ['down','מבט למטה',['למטה','מטה','למטא','תסתכל למטה','=רד','תרד','להסתכל למטה']],
+  ['fast','מהר',['מהר','מהר יותר','יותר מהר','מהר מהר','=מחר','מהיר','=רוץ','תרוץ']],
+  ['slow','לאט',['לאט','לאט יותר','יותר לאט','לאט לאט','איטי','רגיל','הליכה רגילה','לאת']],
+  ['next','הבא',['הבא','הבאה','השלב הבא','הבא בתור','דלג']],
+  ['prev','הקודם',['הקודם','הקודמת','קודם','השלב הקודם','הקדום']],
+  ['pause','השהיה',['השהה','תשהה','השהיה','הפסק','תפסיק','פאוז','pause']],
+  ['play','המשך',['המשך','תמשיך','תמשיכי','להמשיך','נגן','התחל','תתחיל','להתחיל','פליי','play']],
+  ['walkOn','טיול',['טיול','טיול ברגל','הליכה','ללכת','לטייל','תטייל','בטיול']],
+  ['walkOff','מבט על',['מבט על','מבטעל','מבטל','מבט עליון','מבט מלמעלה','יציאה','=צא','מצב מבט על']]];
+ const vNorm=s=>String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[^א-תa-z0-9]+/g,' ').trim();
+ const SKEL={'ם':'מ','ן':'נ','ץ':'צ','ף':'פ','ך':'כ','ע':'א','ט':'ת','ק':'כ','ח':'כ','ש':'ס'};
+ const vSkel=w=>w.replace(/[םןץףךעטקחש]/g,c=>SKEL[c]);
+ const vNoMat=w=>w.replace(/[וי]/g,'');
+ const VIDX=[];for(const [name,label,list] of VOCAB)for(let p of list){let weak=0,ex=0;while(p[0]=='~'||p[0]=='='){if(p[0]=='~')weak=1;else ex=1;p=p.slice(1)}
+  const w=vNorm(p).replace(/ /g,'');const k1=vSkel(w);VIDX.push({name,w,k1,k2:vNoMat(k1),weak,ex})}
+ /* הבדל של אות אחת: החלפה / הוספה / השמטה / החלפת סדר */
+ function ed1(a,b){if(a==b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0;while(i<la&&i<lb&&a[i]==b[i])i++;
+  if(la==lb)return a.slice(i+1)==b.slice(i+1)||(a[i]==b[i+1]&&a[i+1]==b[i]&&a.slice(i+2)==b.slice(i+2));
+  return i>0&&(la>lb?a.slice(i+1)==b.slice(i):b.slice(i+1)==a.slice(i))}   /* הוספה/השמטה – לא באות הראשונה ("מה קורה" ≠ אחורה) */
+ /* ציון: 0 זהה (אחרי איחוד אותיות דומות), .5 זהה בלי ו/י, 1 הבדל של אות, 9 אין התאמה */
+ function vScore(c,E,n){const k=vSkel(c);if(k==E.k1)return 0;
+  if(c.length>=5&&E.w.length>=4){const m=vNoMat(k);if(m.length>=3&&m==E.k2)return .5}
+  if(!E.ex&&k.length>=4&&E.k1.length>=4&&(n==1||k.length>=6)&&ed1(k,E.k1))return 1;return 9}
+ function vVariants(w){const out=[w];let cur=[w];for(let r=0;r<2;r++){const nx=[];for(const x of cur)if(x.length>=4&&'והלבמת'.includes(x[0]))nx.push(x.slice(1));out.push(...nx);cur=nx}return out}
+ /* מחזיר את כל הפקודות בטקסט (מהמילה from ואילך): {hits:[{name,s,e,d}],count} */
+ function vMatch(text,from){const T=vNorm(text).split(' ').filter(Boolean),hits=[];
+  for(let s=from||0;s<T.length;){let best=null;
+   for(let n=1;n<=3&&s+n<=T.length;n++){const w=T.slice(s,s+n).join('');if(n>1&&w.length<5)continue;
+    for(const v of vVariants(w))for(const E of VIDX){const d=vScore(v,E,n);if(d<9&&(!best||d<best.d||(d==best.d&&n>best.n)))best={name:E.name,d,n,weak:E.weak}}}
+   if(best){hits.push({name:best.name,s,e:s+best.n-1,d:best.d,weak:best.weak});s+=best.n}else s++}
+  return{hits:hits.filter((h,i)=>!(h.weak&&hits[i+1]&&hits[i+1].s==h.e+1)),count:T.length}}
+ //MATCH-END
+ const LBL={};for(const [n,l] of VOCAB)LBL[n]=l;
+ /* ----- הפעלת פקודה (קול בלבד: "קדימה"/"אחורה" לא מחליפות הליכה↔עצירה כמו הריבוע בשלט) ----- */
+ function vRun(n){const m=mode();
+  if(m=='landing'||m=='menu'){if(n=='next'||n=='forward'||n=='right'||n=='down')menuMove(m,1);else if(n=='prev'||n=='back'||n=='left'||n=='up')menuMove(m,-1);else if(n=='play'||n=='walkOn')menuGo(m);return}
+  if(m=='walk'&&(n=='forward'||n=='play'))setAuto(1);else if(m=='walk'&&n=='back')setAuto(-1);else A[n]&&A[n]()}
+ function cmd(text){const h=vMatch(text).hits;if(!h.length)return null;vRun(h[0].name);return h[0].name}
+ /* ----- תווית "מה שמעתי" ----- */
+ function vShow(kind,main,sub,ms){let el=$$('rmHeard');
+  if(!el){const st=document.createElement('style');st.textContent='#rmHeard{position:fixed;left:12px;bottom:100px;z-index:45;border-radius:12px;padding:6px 14px;font:15px system-ui,sans-serif;direction:rtl;text-align:right;opacity:0;transition:opacity .25s;pointer-events:none;max-width:78vw;background:rgba(0,0,0,.78);color:#fff}#rmHeard b{display:block;font-size:19px}#rmHeard small{display:block;font-size:13px;opacity:.85}#rmHeard.ok{background:rgba(22,110,52,.92)}#rmHeard.live{background:rgba(0,0,0,.6);color:#e6e6e6}#rmHeard.no{background:rgba(60,60,60,.6);color:#a8a8a8}#rmHeard.err{background:rgba(150,32,20,.94)}';document.head.appendChild(st);
+   el=document.createElement('div');el.id='rmHeard';el.setAttribute('role','status');el.innerHTML='<b></b><small></small>';document.body.appendChild(el)}
+  el.className=kind;el.firstChild.textContent=main||'';el.lastChild.textContent=sub||'';el.lastChild.style.display=sub?'block':'none';el.style.opacity=1;clearTimeout(vShow.t);vShow.t=setTimeout(()=>{el.style.opacity=0},ms||2600)}
+ const vTail=t=>{t=(t||'').trim();return t.length>70?'…'+t.slice(-70):t};
+ /* ----- זיהוי הדיבור ----- */
  const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
- let rec=null,want=false,handled={};
+ let rec=null,want=false,VS={},VL={},vStartT=0,vFast=0;   /* VS: כמה מילים בכל תוצאה כבר טופלו · VL: מתי כל פקודה בוצעה לאחרונה (מניעת כפילות) */
  function startVoice(){if(!SRC)return;want=true;if(rec)return;
-  rec=new SRC();rec.lang='he-IL';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
-  rec.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];let done=handled[i];
-   for(let j=0;j<r.length&&!done;j++){const tx=r[j].transcript,n=cmd(tx);if(n){done=handled[i]=1;say('🎤 '+tx.trim()+' ← '+(LBL[n]||n))}}
-   if(!done&&r.isFinal&&r[0]&&r[0].transcript.trim())say('🎤 '+r[0].transcript.trim()+' (לא פקודה)')
-   if(r.isFinal)delete handled[i]}};
-  rec.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){want=false;say('אין הרשאת מיקרופון')}else if(e.error=='network'){say('זיהוי הדיבור דורש חיבור לרשת');}};
-  rec.onend=()=>{rec=null;handled={};if(want)setTimeout(()=>{if(want)startVoice()},350);else sync()};
-  try{rec.start()}catch(e){rec=null}sync()}
+  const me=rec=new SRC();me.lang='he-IL';me.continuous=true;me.interimResults=true;me.maxAlternatives=5;
+  me.onstart=()=>{vStartT=Date.now();sync()};
+  me.onresult=ev=>{const now=Date.now(),fired=[];let seen='',blocked=0,fin=false,old=0;
+   for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i],st=VS[i]||(VS[i]={n:0}),alts=[];
+    for(let j=0;j<r.length;j++)alts.push(r[j].transcript||'');
+    if(alts[0])seen=alts[0];if(st.n)old=1;
+    for(let j=0;j<alts.length;j++){const m=vMatch(alts[j],st.n);if(!m.hits.length)continue;
+     for(const h of (j?m.hits.slice(0,1):m.hits)){st.n=h.e+1;if(VL[h.name]&&now-VL[h.name]<450)blocked++;else fired.push(h.name)}break}
+    if(r.isFinal){fin=true;delete VS[i]}}
+   for(const n of fired){VL[n]=now;vRun(n)}
+   if(fired.length)vShow('ok','✓ '+fired.map(n=>LBL[n]||n).join(' ← '),'שמעתי: '+vTail(seen),2400);
+   else if(!blocked&&!old&&seen)vShow(fin?'no':'live','שמעתי: '+vTail(seen),fin?'לא זוהתה פקודה':'',fin?3200:2000)};
+  me.onerror=e=>{const c=e.error;
+   if(c=='not-allowed'||c=='service-not-allowed'){want=false;vShow('err','🎤 המיקרופון חסום','אשרו גישה למיקרופון (סמל המנעול/המיקרופון בשורת הכתובת) ואז לחצו שוב על "פקודות קול"',10000)}
+   else if(c=='audio-capture'){want=false;vShow('err','לא נמצא מיקרופון','חברו מיקרופון, או סגרו תוכנה אחרת שתופסת אותו',8000)}
+   else if(c=='language-not-supported'){want=false;vShow('err','הדפדפן לא תומך בזיהוי דיבור בעברית','',8000)}
+   else if(c=='network')vShow('err','זיהוי הדיבור דורש חיבור לרשת','מנסה שוב…',4000)};   /* no-speech / aborted: כרום עוצר אחרי שקט – onend מפעיל מחדש */
+  me.onend=()=>{if(rec===me)rec=null;VS={};if(!want){sync();return}
+   vFast=Date.now()-vStartT<1500?vFast+1:0;
+   if(vFast>=6){want=false;vShow('err','הזיהוי נעצר שוב ושוב','לחצו על "פקודות קול" כדי לנסות שוב',8000);sync();return}
+   if(document.hidden)return;   /* הלשונית ברקע – visibilitychange יפעיל מחדש */
+   setTimeout(()=>{if(want&&!rec)startVoice()},vFast>2?1500:250)};
+  try{me.start()}catch(e){if(!(e&&e.name=='InvalidStateError'))rec=null}sync()}
  function stopVoice(){want=false;if(rec){try{rec.stop()}catch(e){}}sync()}
- const LBL={forward:'קדימה',back:'אחורה',left:'שמאלה',right:'ימינה',stop:'עצירה',around:'הסתובבות',up:'מבט למעלה',down:'מבט למטה',fast:'מהר',slow:'לאט',next:'הבא',prev:'הקודם',pause:'השהיה',play:'המשך',walkOn:'טיול',walkOff:'מבט על'};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&!rec){vFast=0;startVoice()}});
  function sync(){const b=$$('rmMic');if(!b)return;b.classList.toggle('on',want);b.setAttribute('aria-pressed',want?'true':'false');b.querySelector('span').textContent=want?'מקשיב… אמרו: קדימה / אחורה / ימינה / שמאלה / עצור':'פקודות קול'}
 //VOICE-END
  /* ----- כפתור ----- */
