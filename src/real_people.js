@@ -4,6 +4,7 @@
  בלוגיקת התנועה. הצללן בוחר לכל דמות תא מתוך אטלס (קדמי/אחורי לפי הכיוון שבו הדמות פונה ביחס למצלמה), היפוך שמאל־ימין ושונות צבע קלה כדי שלא ייראו שכפולים.
  הנתונים (אטלסי WebP, base64 גולמי – בלי data: בגלל נטפרי) נטענים עצל רק בלחיצה על המתג: window.REAL_PEOPLE (מוטמע בבנייה עם REAL=1) או fetch של window.REAL_PEOPLE_URL (באתר החי).
  כל כשל (רשת/פענוח/מסנן) => חוזרים בשקט לדמויות הסגנוניות. ברירת מחדל: דלוק (22.11, ביקשה משה; הכיבוי נזכר ב-localStorage realPplOff2, ר' ui()). כלי הפקה: tools/gen-people.mjs → tools/pack-people.py → assets/people/people.json. תיעוד: docs/real-people.md */
+let REALP_FREEZE=null;
 const REALP=(()=>{
  const T=THREE,$=id=>document.getElementById(id);
  const LIST=[];let on=false,data=null,loading=false,failed=false,texs={},loop=0,chip=null;
@@ -35,7 +36,7 @@ const REALP=(()=>{
   #else
   attribute vec4 aF;attribute vec4 aB;attribute vec4 aS;attribute vec4 aV;attribute vec2 aM;   // aF/aB/aS: מלבן התא באטלס (קדמי/אחורי/פרופיל); aV: x=היפוך(±1) yzw=גוון
   #endif
-  uniform vec2 sF,sB,sS;uniform float uH,uCellH,uSide,uScale;uniform vec3 uAn;varying vec2 vUv;varying vec3 vTint;varying float vBk;varying vec2 vM;varying vec2 vC;varying vec4 vRect;
+  uniform vec2 sF,sB,sS;uniform float uH,uCellH,uSide,uScale;uniform vec3 uAn;varying vec3 vTint;varying float vBk;varying vec2 vM;varying vec2 vT;varying vec4 vRect;varying float vMir;varying float vAsp;varying float vA;
   #include <fog_pars_vertex>
   void main(){
    #ifdef SINGLE
@@ -44,26 +45,39 @@ const REALP=(()=>{
    mat4 M=instanceMatrix;vec3 upv=vec3(0.,1.,0.);float sy=length(M[1].xyz);
    #endif
    vec3 c=M[3].xyz;
-   if(sy<1e-4){gl_Position=vec4(2.,2.,2.,1.);vUv=vec2(0.);vTint=vec3(1.);vBk=0.;return;}
+   if(sy<1e-4){gl_Position=vec4(2.,2.,2.,1.);vT=vec2(0.);vTint=vec3(1.);vBk=0.;vM=vec2(0.);vRect=vec4(0.);vMir=0.;vAsp=1.;vA=.5;return;}
    vec2 f=normalize(M[2].xz+vec2(1e-6));vec2 v=normalize(cameraPosition.xz-c.xz+vec2(1e-5));
    vec3 right=vec3(v.y,0.,-v.x);float d=dot(f,v),sd=dot(f,right.xz);   // d>0: הדמות פונה למצלמה; sd>0: פונה לימין המסך
    float bk=d<-.5?1.:0.;if(uSide>.5&&abs(d)<=.5)bk=2.;else if(d<0.)bk=1.;   // 0 קדמי, 1 אחורי, 2 פרופיל (פונה ימינה בתמונה)
    vec4 r=bk>1.5?aS:(bk>.5?aB:aF);vec2 sz=bk>1.5?sS:(bk>.5?sB:sF);
    float h=uH*sy*(r.w/uCellH),w=h*(r.z/r.w);
-   float an=bk>1.5?uAn.z:(bk>.5?uAn.y:uAn.x);if(bk>1.5?sd<=0.:aV.x<=0.)an=1.-an;
-   vec3 pos=c+right*(corner.x-an)*w+upv*(corner.y*h)+vec3(0.,abs(sin(aM.x))*.022*h*aM.y,0.);   // aM: x=שלב הצעד (מצטבר לפי המרחק), y=הולך (0..1)
-   float u=bk>1.5?(sd>0.?corner.x:1.-corner.x):(aV.x>0.?corner.x:1.-corner.x);
-   vUv=vec2((r.x+u*r.z)/sz.x,1.-(r.y+(1.-corner.y)*r.w)/sz.y);vTint=aV.yzw;vBk=bk;vM=aM;vC=corner;vRect=vec4(r.x/sz.x,1.-(r.y+r.w)/sz.y,(r.x+r.z)/sz.x,1.-r.y/sz.y);
+   float raw=bk>1.5?uAn.z:(bk>.5?uAn.y:uAn.x),an=raw;float mir=bk>1.5?(sd>0.?0.:1.):(aV.x>0.?0.:1.);if(mir>.5)an=1.-an;
+   float wk=aM.y,ph=aM.x;   // aM: x=שלב הצעד (מצטבר לפי המרחק, 2π לזוג צעדים), y=הולך (0..1)
+   float pad=(bk>1.5?.3:.09)*wk,pb=.05*wk;   // ריפוד המרובע כשהולכים – הרגליים/שולי הגלימה זזים אל מחוץ לתא
+   vec2 vt=vec2(mix(-pad,1.+pad,corner.x),mix(-pb,1.,corner.y));
+   float sgn=mir>.5?-1.:1.;   // כיוון ההליכה על המסך (פרופיל)
+   float lat=(bk>1.5?sgn*(.04+.012*cos(2.*ph)):sin(ph)*.03)*h*vt.y*wk;   // פרופיל: גוף נוטה קדימה; קדמי/אחורי: משקל הגוף עובר מרגל לרגל (הראש מתנדנד לצדדים)
+   vec3 pos=c+right*((vt.x-an)*w+lat)+upv*(vt.y*h)+vec3(0.,abs(sin(ph))*.032*h*wk,0.);   // קפיצת מרכז הכובד: הכי גבוה כשהרגליים נפגשות
+   vT=vt;vTint=aV.yzw;vBk=bk;vM=aM;vMir=mir;vAsp=r.z/r.w;vA=raw;vRect=vec4(r.x/sz.x,1.-(r.y+r.w)/sz.y,(r.x+r.z)/sz.x,1.-r.y/sz.y);
    vec4 mvPosition=viewMatrix*vec4(pos,1.);gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
   }`;
- const FS=`uniform sampler2D tF,tB,tS;uniform vec3 uLight;varying vec2 vUv;varying vec3 vTint;varying float vBk;varying vec2 vM;varying vec2 vC;varying vec4 vRect;
+ const FS=`uniform sampler2D tF,tB,tS;uniform vec3 uLight;varying vec3 vTint;varying float vBk;varying vec2 vM;varying vec2 vT;varying vec4 vRect;varying float vMir;varying float vAsp;varying float vA;
   #include <common>
   #include <fog_pars_fragment>
-  void main(){vec2 uv=vUv;
-   if(vM.y>.01){float zone=1.-smoothstep(.04,.52,vC.y),sn=sin(vM.x);   // הליכה: הרגליים (החצי התחתון) מתחלפות – בקדמי/אחורי רגל שמאל/ימין עולות ויורדות לסירוגין, בפרופיל סכין מספריים
-    if(vBk>1.5)uv.x+=sn*.075*(vRect.z-vRect.x)*zone*vM.y;else uv.y+=sn*(vC.x<.5?1.:-1.)*.05*(vRect.w-vRect.y)*zone*vM.y;
-    uv=clamp(uv,vRect.xy,vRect.zw);}
+  void main(){
+   vec2 t=vec2(vMir>.5?1.-vT.x:vT.x,vT.y);   // קואורדינטות בתא (במרחב התמונה, 0..1; מחוץ לטווח = ריפוד)
+   float wk=vM.y;
+   if(wk>.01){float cs=abs(cos(vM.x)),sn=sin(vM.x),gz=pow(clamp((.5-t.y)/.5,0.,1.),2.4),zn=1.-smoothstep(0.,.4,t.y);   // gz: 0 במותניים .. 1 בקרקע; cs: פתיחת הצעד (מקסימום במגע, 0 כשהרגליים נפגשות)
+    float dd=t.x-vA,sd=clamp(dd*3.5,-1.,1.);
+    if(vBk>1.5){   // פרופיל: הרגליים (והשוליים) נפתחות ונסגרות סביב ציר הירך; הרווח בין הרגליים נמתח; הרגל המתנדנדת (שמאל/ימין לסירוגין) מורמת
+     float sh=(.03-.36*(1.-cs))*gz*wk/vAsp;   // המקור = צעד רחב (מגע); כשהרגליים נפגשות (cs=0) הן נסגרות פנימהt.x=vA+sign(dd)*max(0.,abs(dd)-sh);
+     t.y-=.07*max(0.,sn*sd)*wk*zn;}
+    else{   // קדמי/אחורי: רגל מורמת וסמוכה – הרגל הקרובה למצלמה נמוכה והרחוקה גבוהה; שולי הבגד מתרחבים מעט בצעד
+     t.x=vA+dd/(1.+.07*cs*gz*wk);
+     t.y+=.085*sn*sd*wk*zn;}}
+   if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)discard;
+   vec2 sz=vRect.zw-vRect.xy,uv=vRect.xy+t*sz;
    vec4 c=vBk>1.5?texture2D(tS,uv):(vBk>.5?texture2D(tB,uv):texture2D(tF,uv));if(c.a<.42)discard;
    vec3 rgb=pow(c.rgb,vec3(2.2))*vTint*uLight;gl_FragColor=vec4(rgb,1.);
    #include <tonemapping_fragment>
@@ -121,6 +135,7 @@ const REALP=(()=>{
    const x=a[o+12],z=a[o+14],q=i*3;if(!pv[q+2]){pv[q]=x;pv[q+1]=z;pv[q+2]=1;continue}
    let d=Math.hypot(x-pv[q],z-pv[q+1]);pv[q]=x;pv[q+1]=z;if(d>8*dt)d=0;   // קפיצה (התחדשות) – לא צעד
    am[i*2+1]+=((d/dt>.25?1:0)-am[i*2+1])*k;am[i*2]+=d*4.19}   // 2π / אורך צעד זוגי 1.5 מ'
+  if(REALP_FREEZE!=null){for(let i=0;i<n;i++){am[i*2]=REALP_FREEZE+i*.7;am[i*2+1]=1}}   // בדיקות: שלב הליכה קפוא (REALP.freeze(שלב))
   P.rpM.needsUpdate=true}
  function tick(){if(!on){loop=0;return}loop=requestAnimationFrame(tick);const now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-last)/1000));last=now;for(const P of LIST){if(P.real&&P.real.visible){P.real.count=P.robe.count;walkAnim(P,dt)}}tickObj(dt);light()}
  /* ---- ממשק ---- */
@@ -140,5 +155,5 @@ const REALP=(()=>{
   const go=()=>setTimeout(()=>{if(on||(cb&&!cb.checked&&cb.dataset.touched))return;set(true).then(ok=>{if(!ok)setTimeout(()=>{if(!on){failed=false;if(cb)cb.checked=true;set(true)}},8000)})},2500);
   if(document.readyState=='complete')go();else addEventListener('load',go)}   /* 22.11: דלוק כברירת מחדל (ביקשה משה) */
  if(document.readyState!='loading')setTimeout(ui,0);else addEventListener('DOMContentLoaded',()=>setTimeout(ui,0));
- return{attach(P,kind){P.kind=kind;LIST.push(P);if(on&&data){build(P);if(P.real){P.real.visible=true;P.robe.visible=P.head.visible=false}}},set,get on(){return on},get ready(){return !!data},get failed(){return failed},list:LIST,objs:OBJS,skin,unskin,load,ui}
+ return{freeze(v){REALP_FREEZE=v},attach(P,kind){P.kind=kind;LIST.push(P);if(on&&data){build(P);if(P.real){P.real.visible=true;P.robe.visible=P.head.visible=false}}},set,get on(){return on},get ready(){return !!data},get failed(){return failed},list:LIST,objs:OBJS,skin,unskin,load,ui}
 })();
