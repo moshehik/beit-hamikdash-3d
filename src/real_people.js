@@ -3,7 +3,7 @@
  לכל בריכה מתווסף InstancedMesh של מרובעים מוטי־מצלמה (בילבורד גלילי, ציר Y) שחולק את אותה instanceMatrix – כלומר אותו מיקום/כיוון/קנה מידה של כל דמות, בלי לגעת
  בלוגיקת התנועה. הצללן בוחר לכל דמות תא מתוך אטלס (קדמי/אחורי לפי הכיוון שבו הדמות פונה ביחס למצלמה), היפוך שמאל־ימין ושונות צבע קלה כדי שלא ייראו שכפולים.
  הנתונים (אטלסי WebP, base64 גולמי – בלי data: בגלל נטפרי) נטענים עצל רק בלחיצה על המתג: window.REAL_PEOPLE (מוטמע בבנייה עם REAL=1) או fetch של window.REAL_PEOPLE_URL (באתר החי).
- כל כשל (רשת/פענוח/מסנן) => חוזרים בשקט לדמויות הסגנוניות. ברירת מחדל: דלוק (22.11, ביקשה משה; הכיבוי נזכר ב-localStorage realPplOff). כלי הפקה: tools/gen-people.mjs → tools/pack-people.py → assets/people/people.json. תיעוד: docs/real-people.md */
+ כל כשל (רשת/פענוח/מסנן) => חוזרים בשקט לדמויות הסגנוניות. ברירת מחדל: דלוק (22.11, ביקשה משה; הכיבוי נזכר ב-localStorage realPplOff2, ר' ui()). כלי הפקה: tools/gen-people.mjs → tools/pack-people.py → assets/people/people.json. תיעוד: docs/real-people.md */
 const REALP=(()=>{
  const T=THREE,$=id=>document.getElementById(id);
  const LIST=[];let on=false,data=null,loading=false,failed=false,texs={},loop=0,chip=null;
@@ -126,12 +126,19 @@ const REALP=(()=>{
  /* ---- ממשק ---- */
  function set(v){
   if(v){say('טוען אנשים אמיתיים…');
-   load().then(()=>{on=true;apply();say('אנשים אמיתיים',1500);if(!loop)loop=requestAnimationFrame(tick)}).catch(()=>{on=false;const cb=$('realPpl');if(cb)cb.checked=false;say('לא הצלחתי לטעון את תמונות האנשים – נשארים הדמויות הרגילות',4000)})}
-  else{on=false;apply();say('דמויות רגילות',1200)}}
- function ui(){if(!(window.REAL_PEOPLE||window.REAL_PEOPLE_URL)||(typeof LITE!='undefined'&&LITE))return;const row=$('dayType')&&$('dayType').closest('.row');if(!row||$('realPpl'))return;
-  const d=document.createElement('div');d.className='row';d.innerHTML='<label style="cursor:pointer"><input type="checkbox" id="realPpl"> אנשים "אמיתיים" (תמונות)</label><div style="font-size:11px;color:var(--mut)">תמונות אנשים צילומיות מ-AI במקום הדמויות המצוירות</div>';row.after(d);const cb=$('realPpl');let off=0;try{off=localStorage.getItem('realPplOff')=='1'}catch(e){}
-  cb.onchange=e=>{set(e.target.checked);try{localStorage.setItem('realPplOff',e.target.checked?'0':'1')}catch(x){}};
-  if(!off){cb.checked=true;const go=()=>setTimeout(()=>{if(cb.checked&&!on)set(true)},2500);if(document.readyState=='complete')go();else addEventListener('load',go)}}   /* 22.11: דלוק כברירת מחדל (ביקשה משה); אם כיבו – זוכר בדפדפן */
+   return load().then(()=>{on=true;apply();say('אנשים אמיתיים',1500);if(!loop)loop=requestAnimationFrame(tick);return true}).catch(()=>{on=false;const cb=$('realPpl');if(cb)cb.checked=false;say('לא הצלחתי לטעון את תמונות האנשים – נשארים הדמויות הרגילות',4000);return false})}
+  else{on=false;apply();say('דמויות רגילות',1200);return Promise.resolve(false)}}
+ /* 24.11: (1) הפעלה אוטומטית לא תלויה יותר בשורה שבפאנל הישן (בממשק הילדים הפאנל מוסתר – אי אפשר היה לראות/לשנות את המתג); (2) מפתח הכיבוי הישן realPplOff הוא שריד מלפני שהברירה הפכה ל"דלוק" ואין דרך
+    לבטל אותו מהממשק – מתעלמים ממנו; מפתח חדש realPplOff2 נכתב רק מהמתג או מ-?realpeople=0 (חזרה: ?realpeople=1); (3) כשל טעינה (רשת/נטפרי) – ניסיון חוזר אחד אחרי 8 שניות, ורק אז נשארים עם הדמויות הרגילות (גם הכהנים). */
+ let uiDone=0;
+ function ui(){if(uiDone||!(window.REAL_PEOPLE||window.REAL_PEOPLE_URL)||(typeof LITE!='undefined'&&LITE))return;uiDone=1;
+  let off=0;try{const m=/[?&]realpeople=([01])/.exec(location.search);if(m)localStorage.setItem('realPplOff2',m[1]=='1'?'0':'1');off=localStorage.getItem('realPplOff2')=='1'}catch(e){}
+  let cb=$('realPpl');const row=$('dayType')&&$('dayType').closest('.row');
+  if(row&&!cb){const d=document.createElement('div');d.className='row';d.innerHTML='<label style="cursor:pointer"><input type="checkbox" id="realPpl"> אנשים "אמיתיים" (תמונות)</label><div style="font-size:11px;color:var(--mut)">תמונות אנשים צילומיות מ-AI במקום הדמויות המצוירות</div>';row.after(d);cb=$('realPpl');
+   cb.onchange=e=>{cb.dataset.touched=1;set(e.target.checked);try{localStorage.setItem('realPplOff2',e.target.checked?'0':'1')}catch(x){}}}
+  if(off)return;if(cb)cb.checked=true;
+  const go=()=>setTimeout(()=>{if(on||(cb&&!cb.checked&&cb.dataset.touched))return;set(true).then(ok=>{if(!ok)setTimeout(()=>{if(!on){failed=false;if(cb)cb.checked=true;set(true)}},8000)})},2500);
+  if(document.readyState=='complete')go();else addEventListener('load',go)}   /* 22.11: דלוק כברירת מחדל (ביקשה משה) */
  if(document.readyState!='loading')setTimeout(ui,0);else addEventListener('DOMContentLoaded',()=>setTimeout(ui,0));
  return{attach(P,kind){P.kind=kind;LIST.push(P);if(on&&data){build(P);if(P.real){P.real.visible=true;P.robe.visible=P.head.visible=false}}},set,get on(){return on},get ready(){return !!data},get failed(){return failed},list:LIST,objs:OBJS,skin,unskin,load,ui}
 })();

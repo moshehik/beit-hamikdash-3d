@@ -238,15 +238,28 @@ const NPC_CHAT=(()=>{
  {const box=document.createElement('div');box.id='ncMarks';document.body.appendChild(box);const pool=[],pv=new THREE.Vector3();
   const get=i=>{if(!pool[i]){const b=document.createElement('button');b.className='ncmk';b.innerHTML='<i>💬</i><span>שאלו אותי</span>';b.style.display='none';box.appendChild(b);pool[i]=b}return pool[i]};
   const hideAll=()=>pool.forEach(b=>b.style.display='none');
+  /* הסתרה מאחורי קירות: קרן מהמצלמה אל חזה וראש הדמות מול ה-occ (תיבות הקירות/האבן שב-ui.js; אותו מאגר שבו התוויות והלחיצה משתמשות). מוסתרת רק כששתי הקרניים חסומות.
+     זולה: נבדקת רק דמות שכבר בתוך המסך, תוצאה נשמרת 250ms, ולכל היותר 3 דמויות בפריים; דמות שטרם נבדקה נחשבת מוסתרת (אין הבהוב דרך קיר). דהייה חלקה: st.a -> 0/1 */
+  const rcm=new THREE.Raycaster(),tp=new THREE.Vector3(),dr=new THREE.Vector3(),ST=new Map();let lastT=performance.now();
+  const chainVis=o=>{for(;o;o=o.parent)if(o.visible===false)return false;return true};
+  const blocked=(cp,x,y,z)=>{tp.set(x,y,z);dr.copy(tp).sub(cp);const dist=dr.length();if(dist<2)return false;rcm.set(cp,dr.normalize());rcm.far=dist;
+   const hs=rcm.intersectObjects(occ,false);for(const h of hs){if(h.distance<dist-1.5&&chainVis(h.object))return true}return false};
+  const wallBetween=(cp,x,y,z)=>blocked(cp,x,y+1.6,z)&&blocked(cp,x,y+3.2,z);
   (function tick(){requestAnimationFrame(tick);
    try{const bd=document.body,L=el('landing');
     if(isOpen()||bd.classList.contains('kbusy')||bd.classList.contains('ksv')||(L&&L.style.display!=='none'&&!L.classList.contains('out'))){hideAll();return}
+    if(typeof occ=='undefined'){hideAll();return}
+    const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
     const cp=camera.position,cand=[];
     for(const n of NPCS.list){if(n.active===false)continue;let p=null;try{p=NPCS.posOf(n,pv)}catch(e){}if(!p)continue;const d=Math.hypot(p.x-cp.x,p.y-cp.y,p.z-cp.z);if(d<70)cand.push([d,n,p.x,p.y,p.z])}
-    cand.sort((a,b)=>a[0]-b[0]);const r=renderer.domElement.getBoundingClientRect();let k=0;
-    for(const c of cand){if(k>=5)break;pv.set(c[2],c[3]+3.7,c[4]).project(camera);if(pv.z>1||Math.abs(pv.x)>.96||Math.abs(pv.y)>.92)continue;
-     if(NPCS.occluded&&NPCS.occluded(c[1]))continue;
-     const b=get(k++);b.style.display='flex';b.style.left=(r.left+(pv.x+1)/2*r.width)+'px';b.style.top=(r.top+(1-pv.y)/2*r.height)+'px';b.classList.toggle('lg',k<=2);b.onclick=e=>{e.stopPropagation();open(c[1])};b.onpointerdown=e=>e.stopPropagation()}
+    cand.sort((a,b)=>a[0]-b[0]);const r=renderer.domElement.getBoundingClientRect();let k=0,budget=3,seen=0;const live=new Set();
+    for(const c of cand){if(k>=5||seen>=14)break;pv.set(c[2],c[3]+3.7,c[4]).project(camera);if(pv.z>1||Math.abs(pv.x)>.96||Math.abs(pv.y)>.92)continue;seen++;
+     const id=c[1].id!=null?c[1].id:c[1];let st=ST.get(id);if(!st){st={a:0,occ:true,t:-1e9};ST.set(id,st)}live.add(id);
+     if(now-st.t>250&&budget>0){budget--;st.t=now;st.occ=wallBetween(cp,c[2],c[3],c[4])}
+     st.a+=((st.occ?0:1)-st.a)*Math.min(1,dt*9);if(st.occ&&st.a<.03){st.a=0;continue}   // מוסתרת לגמרי: לא תופסת מקום בבריכה
+     if(!st.occ&&st.a<.03)continue;
+     const b=get(k++);b.style.display='flex';b.style.opacity=st.a<.98?st.a.toFixed(2):'';b.style.pointerEvents=st.occ?'none':'';b.style.left=(r.left+(pv.x+1)/2*r.width)+'px';b.style.top=(r.top+(1-pv.y)/2*r.height)+'px';b.classList.toggle('lg',k<=2);b.onclick=e=>{e.stopPropagation();open(c[1])};b.onpointerdown=e=>e.stopPropagation()}
+    for(const id of ST.keys())if(!live.has(id)){const s=ST.get(id);s.a=0;s.occ=true}   // יצאה מהמסך/הטווח: כשתחזור – תדהה פנימה מחדש
     for(let i=k;i<pool.length;i++)pool[i].style.display='none'}catch(e){}})()}
  return{open,close,get isOpen(){return isOpen()},syncSV,
   _dbg:{toWav,speak,buildBody,ctxText,parseReply,askServer,endpoint,svNpcs,get cur(){return cur},hists,wavBlob,errText}}
