@@ -41,12 +41,15 @@ const LIFE=(()=>{
   else if(hold&&tgt!=null){if(hf==null)hf=+tm.value;if(tgt<hf-12)hf-=24;else if(tgt>hf+12)hf+=24;hf+=(tgt-hf)*Math.min(1,dt*.5);H=((hf%24)+24)%24;tm.value=H;since+=dt;if(since>.08){since=0;setTime(H)}}else{H=+tm.value;hf=null}   /* בסיור: מעבר חלק לשעת השלב (עלות השחר) */
   if(clk){const hh=Math.floor(H),mm=Math.floor((H-hh)*60);clk.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
   /* הכיור */
-  if(typeof KIYOR!='undefined'){const u=kiyorUp(H);KIYOR.position.y=YA-5.6*(1-u);KIYOR.visible=u>.02;if(typeof mochniSync=='function')mochniSync()}
+  if(typeof doorsUpdate=='function')doorsUpdate(dt,H);
+  if(typeof KIYOR!='undefined'&&typeof mochniSync=='function')mochniSync(kiyorUp(H));   /* הרמה, סיבוב הזרוע והנחה (app.js) */
   /* המדורות לפי שעה ויום; מים זורמים בכיור בשעת קידוש ידיים ורגליים */
   if(typeof fires!='undefined'&&typeof CROWD!='undefined'&&CROWD.fireK){const dy=(CROWD.S&&CROWD.S.day)||'chol',fk=CROWD.fireK(dy,H);
-   fires.forEach(f=>{const u=f.userData,k=fk[u.tag==null?0:u.tag],kk=Math.min(1,Math.max(0,k*u.n-u.i))*(.6+.4*k);u.k=kk;f.visible=kk>.03});
+   const st=typeof altarState=='function'?altarState(H,fk):null;
+   fires.forEach(f=>{const u=f.userData,tg=u.tag==null?0:u.tag,k=fk[tg],kk=Math.min(1,Math.max(0,k*u.n-u.i))*(.6+.4*k);u.k=kk;f.visible=kk>.03;
+    if(st&&tg<2){if(u.y0==null)u.y0=f.position.y;f.position.y=u.y0-(1-st.w[tg])*(tg?1.5:2.9)}});   // כשאין עצים הלהבה נמוכה, על הגחלים
    if(typeof altarLight!='undefined')altarLight.intensity=2*(.25+.75*fk[0])}
-  if(typeof kiyorWater!='undefined'&&typeof CROWD!='undefined'&&CROWD.washNow){const on=(hold?twash:CROWD.washNow((CROWD.S&&CROWD.S.day)||'chol',H))&&KIYOR.visible;kiyorWater.visible=on;
+  if(typeof kiyorWater!='undefined'&&typeof CROWD!='undefined'&&CROWD.washNow){const on=(hold?twash:CROWD.washNow((CROWD.S&&CROWD.S.day)||'chol',H))&&KIYOR.visible&&window.kiyorUpU>.98;kiyorWater.visible=on;
    if(on)kiyorWater.children.forEach(m=>{const p=t*16+m.userData.ph;m.scale.x=m.scale.z=.8+.45*Math.abs(Math.sin(p));m.material.opacity=.55+.2*Math.sin(t*9)})}
   /* שמש/ירח */
   const a=(H-6)/12*Math.PI,s=Math.sin(a),dx=Math.cos(a),dz=.4,L=Math.hypot(dx,s,dz),cp=camera.position;
@@ -54,10 +57,10 @@ const LIFE=(()=>{
   const dusk=Math.max(0,1-Math.abs(s)*4);sunS.visible=s>-.12;sunS.material.opacity=Math.min(1,(s+.12)*6);sunS.material.color.set(0xffffff).lerp(new T.Color(0xff9a50),dusk*.9);
   moonS.visible=s<.12;moonS.material.opacity=Math.min(1,(.12-s)*6);
   /* עננים */
-  const dayK=typeof day!='undefined'?day:1;
-  clouds.forEach(c=>{c.position.x+=c.userData.v*dt;if(c.position.x>2800)c.position.x=-2800;c.material.opacity=.15+.65*dayK;c.material.color.set(0x3c4468).lerp(new T.Color(0xffffff),dayK).lerp(new T.Color(0xffc8a0),dusk*.5)});
+  const dayK=typeof day!='undefined'?day:1,near=Math.hypot(cp.x,cp.y,cp.z)<5000&&cp.y<450;   /* מרחוק (מבט על הארץ) אין עננים ויונים סביב ירושלים */
+  clouds.forEach(c=>{c.position.x+=c.userData.v*dt;if(c.position.x>2800)c.position.x=-2800;c.material.opacity=.15+.65*dayK;c.material.color.set(0x3c4468).lerp(new T.Color(0xffffff),dayK).lerp(new T.Color(0xffc8a0),dusk*.5);c.visible=near});
   /* יונים */
-  birds.forEach((g,i)=>{const u=g.userData,vis=dayK>.25;g.visible=vis;if(!vis)return;
+  birds.forEach((g,i)=>{const u=g.userData,vis=dayK>.25&&near;g.visible=vis;if(!vis)return;
    const ang=t*u.w+u.ph,x=-60+Math.cos(ang)*u.R,z=-60+Math.sin(ang)*u.R,y=u.y+Math.sin(t*.4+u.ph)*8;g.position.set(x,y,z);
    const dxa=-Math.sin(ang)*u.w,dza=Math.cos(ang)*u.w;g.rotation.y=Math.atan2(dxa,dza);g.rotation.z=(u.w>0?-.18:.18);
    const fl=Math.sin(t*(7+i%3)+u.fp)*.75,gl=Math.sin(t*.35+u.fp)>.55?.12:1;u.pl.rotation.z=-fl*gl;u.pr.rotation.z=fl*gl});

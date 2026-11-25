@@ -97,8 +97,12 @@ const CROWD=(()=>{
  function pickPortal(role,x,z){const L=ROLEP[role]||ROLEP.M,c=[];let m=1e9;for(const pid of L){const F=NF[pid];if(!F||F.bad)continue;const ci=snapCell(x,z,6,F.D);if(ci<0)continue;const d=F.D[ci];c.push([pid,d]);if(d<m)m=d}if(!c.length)return null;const g=c.filter(q=>q[1]<=m*1.3+100);return pick(g)[0]}
  /* ---- מי רואה את הנקודה: מרחק <250 (+מרווח 8) וחרוט ראייה של המצלמה (מרווח כדור ‎3.2). דמות נוצרת/נעלמת "במקום" רק כשהיא מוסתרת לפי זה, או בשער ---- */
  const FR=new T.Frustum(),SPH=new T.Sphere(new T.Vector3(),3.2),PM=new T.Matrix4();let CAMX=0,CAMY=0,CAMZ=0,NOW=0,BOOST=1,HELD=false,DMT=0;
- function camSync(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);const e=camera.matrixWorld.elements;CAMX=e[12];CAMY=e[13];CAMZ=e[14]}
- const hid=(x,y,z)=>{const dx=x-CAMX,dy=y+1.7-CAMY,dz=z-CAMZ;if(dx*dx+dy*dy+dz*dz>66564)return true;SPH.center.set(x,y+1.7,z);return !FR.intersectsSphere(SPH)};
+ function camSync(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);const e=camera.matrixWorld.elements;CAMX=e[12];CAMY=e[13];CAMZ=e[14];
+  if(NOW-HT>=.5){HT=NOW;HIST.push({fr:FR.clone(),x:CAMX,y:CAMY,z:CAMZ});if(HIST.length>12)HIST.shift()}}   // היסטוריית מבט (6 שניות)
+ /* מוסתר = מחוץ למבט עכשיו וגם ב-6 השניות האחרונות (25.11: מי שהסתכלו עליו, הסתובבו וחזרו – לא מוחלף/נעלם); רחוק: בזמן מילוי ראשוני 258 אמות, אחר כך 650 (גם מרחוק לא קופצים ונעלמים) */
+ const HIST=[];let HT=-9,WARM=0,NAVSEEN=false;
+ const hidAt=(x,y,z,fr,cx,cy,cz,far)=>{const dx=x-cx,dy=y+1.7-cy,dz=z-cz;if(dx*dx+dy*dy+dz*dz>far)return true;SPH.center.set(x,y+1.7,z);return !fr.intersectsSphere(SPH)};
+ const hid=(x,y,z)=>{const far=NOW<WARM?66564:422500;if(!hidAt(x,y,z,FR,CAMX,CAMY,CAMZ,far))return false;for(let i=0;i<HIST.length;i++){const h=HIST[i];if(!hidAt(x,y,z,h.fr,h.x,h.y,h.z,far))return false}return true};
  /* ---------------- ג. גיאומטריה של דמויות פשוטות (מופעים) ---------------- */
  const _o=new T.Object3D();
  function GB(){const P=[],N=[],C=[];return{add(geo,col,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){_o.position.set(x,y,z);_o.rotation.set(rx,ry,rz);_o.scale.set(sx,sy,sz);_o.updateMatrix();
@@ -209,6 +213,8 @@ let STOOL=null;
  /* ---------------- ו. הצבת סוכן לפי מפרט (spec) ---------------- */
  const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
  const angd=(a,b)=>((b-a+PI)%TAU+TAU)%TAU-PI;
+ const turnTo=(a,ty,dt,k,mx)=>{const s=angd(a.yaw,ty)*Math.min(1,dt*k),m=mx*dt;a.yaw+=s>m?m:s<-m?-m:s};   // סיבוב הדרגתי עם תקרת מהירות זוויתית (רד/ש') – בלי "קפיצת כיוון"
+ const RL=a=>!!(a.pool&&a.pool.real&&a.pool.real.visible&&typeof REALP!='undefined'&&REALP.on);   // דמות בהמון מוצגת כתמונה: הקפיצה/הנדנוד של הגוף נעשים בשיידר לפי שלב הצעד (לא כפול ולא בלי סנכרון)
  function faceOf(sp,x,z){const f=sp.face;if(f==null)return rr(0,TAU);if(typeof f=='number')return f;if(f=='altar')return yawTo(x,z,-26,-43);if(f=='east')return PI/2;if(f=='west')return -PI/2;if(f=='north')return PI;if(f=='south')return 0;if(f=='center')return yawTo(x,z,sp.cx!=null?sp.cx:-26,sp.cz!=null?sp.cz:-43);if(f=='out')return yawTo(sp.cx,sp.cz,x,z);if(f=='rand')return rr(0,TAU);return 0}
  /* ---- מחזור החיים של דמות: 'in' (נכנסת הולכת מן השער אל מקומה) → 'at' (עושה את מעשיה) → 'out' (יוצאת הולכת אל שער ההר). אין scale מן הרצפה ואין היעלמות פתאומית:
     דמות נוצרת/נעלמת "במקום" רק אם מקומה מוסתר מן המצלמה (הרצה מקדימה – כבר שם), אחרת – בשער, הולכת. ---- */
@@ -461,7 +467,7 @@ let STOOL=null;
   a.ps+=a.pspd*BOOST*dt;
   if(a.ps>=pa.len){if(a.mode=='in'){arrive(a);writeAgent(a,t)}else release(a);return}
   const q=pAt(pa,a.ps,a.pseg);a.pseg=q[3];a.x=q[0];a.z=q[1];if(a.lat){const k=a.lat*Math.min(1,(a.mode=='in'?pa.len-a.ps:a.ps)/3);a.x+=Math.cos(q[2])*k;a.z-=Math.sin(q[2])*k}   // סטייה צדדית קלה (מתמעטת בהגעה/בהתחלת יציאה) – שלא ילכו בדיוק על אותו קו
-  a.y+=(navY(q[0],q[1])-a.y)*Math.min(1,dt*10);a.yaw+=angd(a.yaw,q[2])*Math.min(1,dt*6);const w=t*4.2+a.ph;a.dy=Math.abs(Math.sin(w))*.07;a.roll=Math.sin(w)*.03;a.pit=0;
+  a.y+=(navY(q[0],q[1])-a.y)*Math.min(1,dt*10);turnTo(a,q[2],dt,6,5);const w=t*4.2+a.ph,rl=RL(a);a.dy=rl?0:Math.abs(Math.sin(w))*.07;a.roll=rl?0:Math.sin(w)*.03;a.pit=0;
   if(a.mode=='out'){a.chk-=dt;if(a.chk<=0){a.chk=.6;if(hid(a.x,a.y,a.z)){release(a);return}}}
   writeAgent(a,t)}
  function agentStep(a,t,dt){
@@ -473,12 +479,12 @@ let STOOL=null;
   if(a.r){const r=a.r;if(a.wait>0){a.wait-=dt}else{a.d+=a.dir*a.spd*dt;moving=true;
     if(sp.loop){if(a.d>r.len)a.d-=r.len;if(a.d<0)a.d+=r.len}else if(a.d>=r.len){a.d=r.len;a.dir=-1;a.wait=rr(2.5,7);moving=false}else if(a.d<=0){a.d=0;a.dir=1;a.wait=rr(2,6);moving=false}}
    const p=routePos(r,a.d,a.seg);a.seg=p[3];routeLane(a,p,dt);a.y=r.flat!=null?r.flat:(sp.y!=null?sp.y:levelY(a.x,a.z));
-   const ty=p[2]+(a.dir<0?PI:0);a.yaw+=angd(a.yaw,ty)*Math.min(1,dt*5)}
+   const ty=p[2]+(a.dir<0?PI:0);turnTo(a,ty,dt,5,4)}
   else if(sp.t=='wander'){if(a.wait>0){a.wait-=dt}else if(a.tx===a.x&&a.tz===a.z||Math.hypot(a.tx-a.x,a.tz-a.z)<.2){let ok=false;for(let i=0;i<6;i++){const p=sample(sp.rect,{ex:sp.ex,y:sp.y,free:1});if(!p)continue;if(Math.hypot(p.x-a.x,p.z-a.z)>22)continue;if(segClear(a.x,a.z,p.x,p.z,a.y,.7)){a.tx=p.x;a.tz=p.z;ok=true;break}}if(!ok)a.wait=rr(2,6)}
-   else{const dx=a.tx-a.x,dz=a.tz-a.z,L=Math.hypot(dx,dz),st=Math.min(L,(sp.spd||1)*dt*rr(.9,1.1));a.x+=dx/L*st;a.z+=dz/L*st;moving=true;a.yaw+=angd(a.yaw,Math.atan2(dx,dz))*Math.min(1,dt*4);if(L<=st+.01){a.wait=rr(3,12);a.tx=a.x;a.tz=a.z}}}
+   else{const dx=a.tx-a.x,dz=a.tz-a.z,L=Math.hypot(dx,dz),hd=Math.atan2(dx,dz),al=Math.max(0,Math.cos(angd(a.yaw,hd))),st=Math.min(L,(sp.spd||1)*(a.sk||(a.sk=rr(.9,1.1)))*dt*al*al*al);a.x+=dx/L*st;a.z+=dz/L*st;moving=al>.5;turnTo(a,hd,dt,4.5,3.4);if(L<=st+.01){a.wait=rr(3,12);a.tx=a.x;a.tz=a.z}}}   // קודם מסתובבים אל היעד ורק אז הולכים (בלי החלקה הצידה/אחורה); מהירות קבועה לכל דמות (בלי רעד)
   // תנועות
   const an=sp.anim,ph=a.ph;a.dy=0;a.pit=0;a.roll=0;
-  if(an=='walk'||(moving&&sp.t=='wander')){if(moving){a.dy=Math.abs(Math.sin(t*4.2+ph))*.07;a.roll=Math.sin(t*4.2+ph)*.03}}
+  if(an=='walk'||(moving&&sp.t=='wander')){if(moving&&!RL(a)){a.dy=Math.abs(Math.sin(t*4.2+ph))*.07;a.roll=Math.sin(t*4.2+ph)*.03}}
   else if(an=='dance'){a.dy=Math.abs(Math.sin(t*5+ph))*.4;a.roll=Math.sin(t*5+ph)*.12;a.yaw+=Math.sin(t*2.3+ph)*.04;a.pit=Math.sin(t*2.5+ph)*.06}
   else if(an=='bounce'){a.dy=Math.abs(Math.sin(t*3.3+ph))*.22;a.roll=Math.sin(t*3.3+ph)*.06}
   else if(an=='sing'){a.dy=Math.abs(Math.sin(t*2+ph))*.05;a.roll=Math.sin(t*1.6+ph)*.05;a.yaw=a.base+Math.sin(t*.9+ph)*.2}
@@ -487,7 +493,7 @@ let STOOL=null;
   else if(sp.t=='stand')a.yaw=a.base;
   if(a.easeT>0){a.easeT=Math.max(0,a.easeT-dt);if(sp.t=='stand'){a.yaw=a.pyaw+angd(a.pyaw,a.yaw)*sm01(1-a.easeT/.7)}
    if(!a.easeT&&sp.t=='stand'&&!sp.anim){DYN.delete(a);STAT.push(a)}}
-  if(sp.bow&&bowAmt>.002){const m=bowMode=='prost'?1.45:1.15;a.pit+=bowAmt*m;a.dy-=bowAmt*(bowMode=='prost'?.35:.05)}
+  if(sp.bow&&bowAmt>.002){const m=bowMode=='prost'?1.45:1.15;a.pit+=bowAmt*m;if(!RL(a))a.dy-=bowAmt*(bowMode=='prost'?.35:.05)}   // תמונות: לא שוקעים ברצפה (נראה כאילו צצים מהאדמה) – ההשתחוויה מקוצרת בשיידר
   writeAgent(a,t)}
  /* ---- שחקנים כלליים (people.js): דמות מתוזמנת שנכנסת מן השער כשרוצים אותה, עושה את מעשיה במקומה (או לאורך מסלול משלה – step), ויוצאת הולכת. אותם כללי הסתרה ---- */
  const ACTORS=[];let _aid=0;
@@ -516,16 +522,17 @@ let STOOL=null;
   o.apply(c,t)}
  /* ---- מצב סיור (נגן סדרי העבודה): ההמון מוסתר בחיתוך הסצנה ומשוחזר ביציאה ---- */
  function applyHeldVis(){for(const k in POOLS){const P=POOLS[k];const rl=!!(P.real&&typeof REALP!='undefined'&&REALP.on);P.robe.visible=P.head.visible=!HELD&&!rl;if(P.real)P.real.visible=!HELD&&rl;for(const q in P.props)P.props[q].visible=!HELD}ALL.forEach(a=>{if(a.obj)a.obj.visible=a.vis!==false&&!HELD})}
- let wasLast=null,accM=0,accR=0;
+ let wasLast=null,accM=0,accR=0,BIG='';
  function update(t,dt){
   if(!READY){if(typeof floorY=='undefined'||!COL.length)return;init()}
   dt=Math.min(dt,.1);NOW+=dt;PCAP=PCAPMAX;camSync();
   if(!NAVR)fieldStep(FIELDMS);
   const tmv=$('tm'),h=tmv?+tmv.value:11,dsel=$('dayType'),day=dsel&&DAYS[dsel.value]?dsel.value:'chol';
   const held=typeof LIFE!='undefined'&&LIFE.held;
-  if(BOOSTF!=null)BOOST=BOOSTF;else{const au=$('autoDay'),rt=$('dayRate');BOOST=au&&au.checked?1+Math.min(1.5,(rt?+rt.value:.1)*15):1}
+  if(BOOSTF!=null)BOOST=BOOSTF;else{const au=$('autoDay'),rt=$('dayRate');BOOST=au&&au.checked?1+Math.min(.25,(rt?+rt.value:.1)*2.5):1}
   if(wasLast!=null){let d=h-wasLast;if(d<-12)d+=24;else if(d>12)d-=24;DMT=Math.abs(d)<.6?Math.max(0,d)*60:0}else DMT=0;wasLast=h;
-  const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0);
+  const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0),big=day+'|'+Qv+'|'+(held?1:0);
+  if(NAVR&&(!NAVSEEN||big!==BIG)){NAVSEEN=true;BIG=big;WARM=NOW+10}   // פתיחה / החלפת יום או צפיפות: מילוי מיידי כמו קודם
   if(held!==HELD){HELD=held;applyHeldVis()}
   if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h)}
   if(held){for(const c of ACTORS)actorTick(c,dt,t);return}
@@ -549,7 +556,7 @@ let STOOL=null;
  /* רשימת ישויות חיות (לבדיקות tools/audit-people.mjs): כל דמות במופעים/יחידות + שחקני people.js */
  function entities(){const L=[];ALL.forEach(a=>{L.push({uid:a.uid,id:a.sp.id,x:a.x,y:a.y,z:a.z,mode:a.mode,why:(a.life&&!a.sp.why)?0:1,seated:!!a.sp.seated,sc:a.s,pop:a.sp.pop||a.sp.make})});
   ACTORS.forEach(c=>{if(c.state!='away')L.push({uid:'act:'+c.id+':'+c.gen,id:c.id,x:c.x,y:c.y,z:c.z,mode:c.state,why:1,seated:false,sc:1,pop:'actor',moving:c.moving})});return L}
- return{washNow,fireK,update,validate,plan,get S(){return S},set S(v){S=v},DAYS,DLIST,POOLS,ROUTES,blocked:(x,z,f,r)=>{if(!GRID)buildGrid();return blocked(x,z,f,r)},levelY,SAN_GAZIT,SAN_CHEL,get count(){let n=0;for(const k in POOLS)n+=POOLS[k].hi;return n},setQ:v=>{Qv=v;KEY=''},
+ return{walkers:()=>DYN,washNow,fireK,update,validate,plan,get S(){return S},set S(v){S=v},DAYS,DLIST,POOLS,ROUTES,blocked:(x,z,f,r)=>{if(!GRID)buildGrid();return blocked(x,z,f,r)},levelY,SAN_GAZIT,SAN_CHEL,get count(){let n=0;for(const k in POOLS)n+=POOLS[k].hi;return n},setQ:v=>{Qv=v;KEY=''},
   actor,hid,entities,get held(){return HELD},get ready(){return READY&&NAVR},get now(){return NOW},portals:()=>Object.values(NP).map(p=>({id:p.id,x:p.x,z:p.z})),
   setBoost:v=>{BOOSTF=v},setBudget:(ms,pc,fm)=>{FILLMS=ms;PCAPMAX=pc||4;if(fm)FIELDMS=fm},buildCrowdGeometry,
   nav:{ok:nOK,y:navY,fields:NF,pathFromPortal,pathOut,snapCell,get W(){return NW},get Y(){return NYa},N:NN,X0:NX0,Z0:NZ0,get ready(){return NAVR}}}

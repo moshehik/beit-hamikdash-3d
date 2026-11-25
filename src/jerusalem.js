@@ -21,7 +21,7 @@ function terrH(x,z){const mx=x/2,mz=z/2;
   k.copy(rock).lerp(green,f);k.lerp(pale,Math.min(.6,.45*(gs(mx,-420,330,4)*gs(z/2,250,480,4)+gs(mx,100,160,4)*gs(z/2,450,420,4))));
   k.multiplyScalar((1-slope*1.4)*(.94+rand()*.12));c.set([k.r,k.g,k.b],i*3)}
  g.setAttribute('color',new T.BufferAttribute(c,3));const tm=tDirt.clone();tm.repeat.set(160,160);tm.needsUpdate=true;
- const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:tm,roughness:1}));m.receiveShadow=true;gE.add(m)}
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:tm,roughness:1}));m.receiveShadow=true;gE.add(m);window.localGround=m;if(typeof MERGE!='undefined')MERGE.keep.add(m)}
 
 /* ---------- עזרים ---------- */
 function inst(g,items,mat,geo=new T.BoxGeometry(1,1,1)){const im=new T.InstancedMesh(geo,mat,items.length),o=new T.Object3D();

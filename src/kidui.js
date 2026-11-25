@@ -30,10 +30,10 @@ const mk=(key,emo,lb,fn,id)=>{const b=document.createElement('button');if(id)b.i
 /* התפריט העליון (24.11.2026, בקשת משה): רק בית · סיור · מתג מצב (ללכת / מלמעלה) · מוזיקה · בחירת יום. הכפתורים הדגם/מפות/שבטים הוסרו מהשורה (המפות נפתחות מדף הבית) */
 mk('home','🏠','בית',()=>$('bHome').click());
 mk('tours','🕎','סיור',()=>$('bSvc').click(),'kTour');
-const inWalk=()=>{const l=$('lookb');return !!l&&getComputedStyle(l).display!=='none'};
+const inWalk=()=>document.documentElement.dataset.walk==='1';
 const modeBox=document.createElement('div');modeBox.id='kmode';modeBox.setAttribute('role','group');modeBox.setAttribute('aria-label','מצב תצוגה');top.appendChild(modeBox);
 modeBox.appendChild(mk('walk','🚶','ללכת',()=>{if(!inWalk())$('bWalk').click()},'kWalk'));
-modeBox.appendChild(mk('har','🕍','מלמעלה',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}if(inWalk())$('bWalk').click()},'kModel'));
+modeBox.appendChild(mk('har','🕍','מלמעלה',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}if(inWalk())$('bWalk').click();else overView()},'kModel'));
 const mkMus=mk('music','🎵','מוזיקה',()=>$('bMus').click(),'kMus');
 /* ---------- איזה יום? (בחירת סוג היום לפעילות בעזרה; בא במקום הבורר מהפאנל הישן) ---------- */
 const DAYS=[['chol','🗓️','יום חול'],['shabbat','🕯️','שבת'],['rc','🌙','ראש חודש'],['erev-pesach','🐑','ערב פסח'],['pesach','🍞','פסח'],['shavuot','🌾','שבועות'],['rh','📯','ראש השנה'],['yk','🤍','יום כיפור'],['sukkot','🌿','סוכות']];
@@ -134,6 +134,61 @@ const pg=pw.querySelector('.kpg');
 ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0);if(!p)return;
  const b=document.createElement('button'),s=document.createElement('span');s.textContent=lb;b.appendChild(ico(key,'📍'));b.appendChild(s);
  b.onclick=()=>{pw.classList.remove('on');goto(p)};pg.appendChild(b)});
+/* ---------- אירועים לפי שעה: קפיצה אל המקום ואל השעה (שעון הדגם; זריחה ב-6:00) ---------- */
+{const byName=pf=>P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0),roofsOff={k:'',cut:'',v:0,roofs:false},
+  spot=(name,desc,src,cam,tg,cut)=>[name,desc,src,cam,tg,null,cut];
+ const EV=[   /* [שעה, שם, מקום (שם קיים או נקודת מבט), תיאור, מקור, זמן ממשיך לרוץ, סיור] */
+  [3.85,'הפייס על תרומת הדשן',spot('','','',[-50,YA+36,-98],[-74,YA+3,-117],roofsOff),'הכהנים טבלו ומתכנסים בבית המוקד להפיס מי יתרום את הדשן.','משנה תמיד א:ב'],
+  [3.6,'העלאת הכיור מן הבור','הכיור','בבוקר מרימים את הכיור מבור המים, מסובבים את זרוע המנוף ומניחים אותו על מושבו.','משנה תמיד א:ד, ג:ח',1],
+  [4.4,'בדיקת העזרה באבוקות','המזבח והכבשים','שתי כתות כהנים בודקות את העזרה לאור אבוקות.','משנה תמיד א:ג'],
+  [4.62,'תרומת הדשן','המזבח והכבשים','הזוכה מקדש ידיו ורגליו, עולה ותורם את הדשן; אחיו ממהרים לדשן את המזבח.','משנה תמיד א:ד–ב:ב',1,'tamid-shachar'],
+  [4.95,'סידור המערכה והעצים','המזבח והכבשים','מעלים את האפר לתפוח ומסדרים את המערכה הגדולה ומערכת הקטורת; אחר כך שני גזרי עצים.','משנה תמיד ב:ב–ה',1],
+  [5.2,'פתיחת שער ההיכל',spot('','','',[-28,YH+16,ZC+20],[-68,YH+8,ZC],null),'פותחים את שער ההיכל, ורק אז שוחטים את התמיד.','משנה תמיד ג:ז'],
+  [5.75,'שחיטת תמיד של שחר','בית המטבחיים','שחיטה בצפון המזבח, קבלת הדם וזריקתו.','משנה תמיד ג–ד',0,'tamid-shachar'],
+  [6.4,'הקטרת הקטורת והטבת הנרות','בתוך ההיכל','ההקטרה על מזבח הזהב שבהיכל.','משנה תמיד ה–ו',0,'ketoret'],
+  [7.7,'הנסכים ושירת הלויים','המזבח והכבשים','ניסוך היין, הסגן מניף בסודרים והלויים אומרים שירה.','משנה תמיד ז:ג'],
+  [14.6,'תמיד של בין הערביים','בית המטבחיים','התמיד נשחט בשמונה שעות ומחצה וקרב בתשע ומחצה.','משנה פסחים ה:א'],
+  [18.35,'הורדת הכיור אל הבור','הכיור','לפנות ערב מרימים את הכיור, מסובבים את הזרוע ומשקעים אותו בבור, שלא ייפסלו מימיו בלינה.','משנה יומא ג:י',1],
+  [23,'אברים ופדרים בלילה','המזבח והכבשים','האברים מתאכלים על האש כל הלילה, והעצים הולכים וכלים.','ויקרא ו:ב']];
+ const hhmm=h=>{const a=Math.floor(h),m=Math.round((h-a)*60);return pad(a)+':'+pad(m)};
+ const go=e=>{const[h,name,pl,desc,src,run]=e;pw.classList.remove('on');
+  try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}
+  const d=$('dayType');if(d&&d.value!='chol'){d.value='chol';d.dispatchEvent(new Event('change'))}
+  if(run){const r=$('dayRate');if(r){r.value='0.05';r.dispatchEvent(new Event('change'))}}
+  setAuto(!!run);try{LIFE.setHour(h)}catch(x){}
+  try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(x){}
+  const p=typeof pl=='string'?byName(pl):pl;if(p)goto([name,desc,src,p[3],p[4],p[5],p[6]]);else showCard(name,desc,src)};
+ const ICO=['kohanim','kiyor','p_yisrael','mizbeach','mizbeach','heichal','p_slaughter','inside','p_nikanor','p_slaughter','kiyor','mizbeach'];   // סמל לכל אירוע, לפי סדר הרשימה
+ EV.forEach((e,i)=>{e.ic=ICO[i]});
+ const head=t=>{const d=document.createElement('div');d.className='kevh';d.textContent=t;return d};
+ const g=document.createElement('div');g.className='kpg kevg';   /* אותם אריחים כמו ברשת המקומות */
+ EV.slice().sort((x,y)=>x[0]-y[0]).forEach(e=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
+  const h=document.createElement('b');h.className='kevt';h.textContent=hhmm(e[0]);const s=document.createElement('span');s.textContent=e[1];b.appendChild(ico(e.ic,'🕰️'));b.appendChild(s);b.appendChild(h);b.onclick=()=>go(e);c.appendChild(b);
+  if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.setAttribute('aria-label','סיור: '+e[1]);q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
+  g.appendChild(c)});
+ pw.insertBefore(head('אירועים לפי שעה'),pg);pw.insertBefore(g,pg);pw.insertBefore(head('מקומות'),pg)}
+/* ---------- ערי ארץ ישראל: אותם אריחים; לחיצה טסה אל העיר, בתוך אותו עולם של ירושלים ---------- */
+try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',palm:'p_irdavid',harbor:'p_wilson',fortress:'p_antonia'},
+  PIC={caesarea:'d_city_caesarea',hebron:'d_city_hebron',jaffa:'d_city_jaffa',jericho:'d_city_jericho',shechem:'d_city_shechem',petra:'d_city_petra'},
+  km=p=>Math.round(Math.hypot((p.lon-35.2345)*94.6,(p.lat-31.7785)*111.2));
+ const g=document.createElement('div');g.className='kpg kevg kcity';
+ {const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';const s=document.createElement('span');s.textContent='כל הארץ מלמעלה';b.appendChild(ico('yerushalayim','🗺️'));b.appendChild(s);
+  b.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}if(!(ERETZ.goAll&&ERETZ.goAll()))ERETZ.show()};c.appendChild(b);g.appendChild(c)}
+ ERETZ.places.filter(p=>KINDS[p.kind]).slice().sort((a,b)=>km(a)-km(b)).forEach(p=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
+  const s=document.createElement('span');s.textContent=p.he+(p.conf=='estimated'?' (?)':'');const d=document.createElement('b');d.className='kevt';d.textContent=km(p)+' ק״מ';
+  const ic=ico(PIC[p.id]?'':KINDS[p.kind],'🏙️');
+  if(PIC[p.id]){const put=()=>{const u=typeof mapPic=='function'&&mapPic(PIC[p.id]);if(!u)return;const im=new Image();im.alt='';im.draggable=false;im.onload=()=>{ic.textContent='';ic.classList.add('pic');ic.appendChild(im)};im.src=u};
+   if(typeof MAP_IMG!='undefined')put();else if(typeof onMapImgs=='function')onMapImgs(put)}
+  b.appendChild(ic);b.appendChild(s);b.appendChild(d);
+  b.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}
+   if(!(ERETZ.goPlace&&ERETZ.goPlace(p.id))){ERETZ.show({fly:false});ERETZ.load().then(()=>ERETZ.flyTo(p.id,{height:700,tilt:38,dur:2.6})).catch(()=>{})}   /* אותו עולם כמו ירושלים; תצוגת הארץ הנפרדת רק כשהרקע כבוי */
+   showCard(p.he,(p.note?p.note+' · ':'')+km(p)+' ק״מ מהר הבית.'+(p.conf=='estimated'?' הזיהוי או המיקום משוער.':''),'מיקום האתר הארכאולוגי המקובל')};
+  c.appendChild(b);g.appendChild(c)});
+ const h=document.createElement('div');h.className='kevh';h.textContent='ערי ארץ ישראל';pw.appendChild(h);pw.appendChild(g);
+ /* קיצורים בראש החלון אל שלושת החלקים */
+ const tabs=document.createElement('div');tabs.className='kevtabs';
+ [['אירועים',0],['מקומות',1],['ערי ארץ ישראל',2]].forEach(([t,i])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const el=pw.querySelectorAll('.kevh')[i];if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};tabs.appendChild(b)});
+ pw.insertBefore(tabs,pw.querySelector('.kevh'))}}catch(e){console.warn('cities menu',e&&e.message)}
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);
@@ -198,7 +253,7 @@ const ovOpen=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).displ
 setInterval(()=>{const o=ovOpen();if(ovWas&&!o&&fromHome){const k=fromHome;fromHome=null;const L=$('landing');if(L&&L.style.display=='none'||(L&&L.classList.contains('out')))$('bHome').click()}if(o)ovWas=true;else ovWas=false},250);
 /* ---------- מה מוצג מתי ---------- */
 const busy=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'};const L=$('landing');return (L&&L.style.display!=='none'&&!L.classList.contains('out'))||v('mapov')||v('kidov')||v('about')};
-setInterval(()=>{const hide=busy(),sv=$('svc')&&getComputedStyle($('svc')).display!=='none',walk=!!$('lookb')&&getComputedStyle($('lookb')).display!=='none';
+setInterval(()=>{const hide=busy(),sv=$('svc')&&getComputedStyle($('svc')).display!=='none',walk=inWalk();
  body.classList.toggle('kbusy',hide);body.classList.toggle('ksv',!!sv);body.classList.toggle('kwalk',walk);
  const w=$('kWalk'),u=$('kModel');if(w){w.classList.toggle('on',walk);w.setAttribute('aria-pressed',walk?'true':'false')}if(u){u.classList.toggle('on',!walk);u.setAttribute('aria-pressed',walk?'false':'true')}
  {const t=tourOn();body.classList.toggle('ktour',t);if(t!==wasTour){wasTour=t;if(!t)card.style.display='none'}}

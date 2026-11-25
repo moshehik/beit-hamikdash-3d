@@ -62,7 +62,7 @@ const WORLD=(()=>{
    if(G){G.visible=gOn;if(plane){const o=Math.max(0,Math.min(1,(y-300)/2200));plane.material.opacity=o;plane.visible=o>0;if(!plane.material.map&&G.userData.tex&&!G.userData.texTried){if(G.userData.tex())G.userData.texTried=1}}}
    if(R)R.visible=rOn;
    /* הרחבת מגבלות הבקרה/מצלמה/ערפל כשהמצלמה גבוהה (קולנוע) */
-   const E=typeof ERETZ!='undefined'&&ERETZ.on,wantMax=(gOn||E)?160000:6500;if(controls.maxDistance!==wantMax&&(wantMax>6500||y<5000))controls.maxDistance=wantMax;
+   const E=typeof ERETZ!='undefined'&&ERETZ.on,BD=typeof ERETZ!='undefined'&&!!ERETZ.wide&&ERETZ.wide(),wantMax=BD&&!gOn&&!E?ERETZ.maxZoom:(gOn||E)?160000:6500;if(controls.maxDistance!==wantMax&&(wantMax>6500||y<5000))controls.maxDistance=wantMax;
    const nf=E?lastNF:(gOn&&y>1200)?(Math.max(.3,y*.004)+'|'+Math.max(8000,Math.min(260000,y*8))):'.3|8000';
    if(nf!==lastNF){lastNF=nf;const p=nf.split('|');camera.near=+p[0];camera.far=+p[1];camera.updateProjectionMatrix()}
    if(scene.fog&&!E){if(!fog0)fog0=[scene.fog.near,scene.fog.far];if(gOn&&y>300){scene.fog.near=fog0[0]+(y-300)*60;scene.fog.far=fog0[1]+(y-300)*200}else{scene.fog.near=fog0[0];scene.fog.far=fog0[1]}}
