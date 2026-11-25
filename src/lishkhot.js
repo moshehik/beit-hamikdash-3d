@@ -200,7 +200,7 @@ light(0xffb870,1,48,SX+2.7,2,SZ);
  [-250.8,-242].forEach(zz=>{const sh=new T.Shape();sh.moveTo(cx-w2-1.5,-.8);sh.lineTo(cx-w2-1.5,hj+.3);sh.lineTo(cx,ha+2);sh.lineTo(cx+w2+1.5,hj+.3);sh.lineTo(cx+w2+1.5,-.8);sh.lineTo(cx-w2-1.5,-.8);
   const ho=new T.Path();ho.moveTo(cx-w2,0);ho.lineTo(cx+w2,0);ho.lineTo(cx+w2,hj);ho.lineTo(cx,ha);ho.lineTo(cx-w2,hj);ho.lineTo(cx-w2,0);sh.holes.push(ho);
   const ge=new T.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false});ge.translate(0,0,zz);wuv(ge,8);const me=new T.Mesh(ge,M.nStoneL);me.castShadow=me.receiveShadow=true;gM.add(me)});   // מסגרת אבן מחודדת משני צדי החומה
- [-1,1].forEach(s=>box(gM,cx+s*(w2-.3),0,-244.4,.3,hj,3.9,M.gdoor,{ns:1}));box(gM,cx,0,-258,6,.06,16,M.dirt,{ns:1})}   // + דרך עפר מן השער אל קצה המרפסת                           // שני דפי הדלת פתוחים פנימה, צמודים לכתפיים
+ box(gM,cx,0,-258,6,.06,16,M.dirt,{ns:1})}   // + דרך עפר מן השער אל קצה המרפסת; הדלתות (מחומשות, על צירים) ומסגרות הנסיגה: outer.js
 
 /* ---- בית המוקד: מקווה עגול שקוע ליד המדורה (הסרטון), ובית הכסא של כבוד ---- */
 {const sh=new T.Shape();sh.moveTo(-94.5,111.5);sh.lineTo(-57.5,111.5);sh.lineTo(-57.5,123.5);sh.lineTo(-94.5,123.5);sh.lineTo(-94.5,111.5);

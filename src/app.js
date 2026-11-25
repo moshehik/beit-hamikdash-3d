@@ -159,8 +159,9 @@ function doorsUpdate(dt,h){_drT-=dt;
  if(_drT<=0){_drT=.2;const who=[];
   try{if(typeof SV!='undefined'&&SV.isOpen&&SV.S)for(const k in SV.S.actors){const A=SV.S.actors[k];if(A.root.visible)who.push(A)}}catch(e){}
   try{if(typeof CROWD!='undefined'&&CROWD.walkers)for(const p of CROWD.walkers())if(p.on!==false&&p.sp&&(p.sp.t!='stand'||p.mode!='at'))who.push(p)}catch(e){}
+  try{if(typeof walk!='undefined'&&walk)who.push({x:px,z:pz,y:pfl,usr:1})}catch(e){}   // המטייל ברגל: פותח רק דלתות שסומנו usr (שערי הר הבית)
   for(const d of DOORS){d.near=false;if(d.never)continue;
-   for(const p of who){const al=d.ax=='x'?p.x:p.z,ac=d.ax=='x'?p.z:p.x;if(Math.abs(al-d.c)<d.w/2+.8&&Math.abs(ac-d.fix)<(d.reach||5.5)&&(p.y==null||Math.abs(p.y-d.y)<7)){d.near=true;break}}}}
+   for(const p of who){if(p.usr&&!d.usr)continue;const al=d.ax=='x'?p.x:p.z,ac=d.ax=='x'?p.z:p.x;if(Math.abs(al-d.c)<d.w/2+.8&&Math.abs(ac-d.fix)<(d.reach||5.5)&&(p.y==null||Math.abs(p.y-d.y)<7)){d.near=true;break}}}}
  for(const d of DOORS){const want=!d.never&&(d.near||doorOpenAt(d,h))?1:0;d.openNow=!!want;
   if(d.a!==want){const step=dt*(d.near?2.6:.7);doorSet(d,want>d.a?Math.min(want,d.a+step):Math.max(want,d.a-step))}}}
 /* מטייל ברגל: דלת סגורה חוסמת */
@@ -189,12 +190,12 @@ wall(gM,'x',-246,-250,250,0,22,8,M.wallG,[{c:-102,w:8,h:15.5,nd:1}]);           
 wall(gM,'x',246,-250,250,0,22,8,M.wallG,[{c:10,w:12,h:14},{c:40,w:12,h:14}]);          // שערי חולדה
 wall(gM,'z',-246,-242,242,0,22,8,M.wallG,[{c:-100,w:12,h:14},{c:213,w:12,h:14}]);        // שער קיפונוס + פתח אל הסטיו המלכותי מקשת רובינסון
 wall(gM,'z',246,-242,242,0,22,8,M.wallG,[{c:ZC,w:12,h:14}]);                            // שער שושן
-// מסגרות שערים (עמודי אבן, משקוף, כרכוב וזהב) ודלתות זהב פתוחות בתוך המעבר – מבפנים ומבחוץ
-function gateFr(ax,fix,c,w,h,lv){const o=Math.sign(fix);
+// מסגרות שערים (עמודי אבן, משקוף, כרכוב וזהב) – מבפנים ומבחוץ (sides: 1 = בחוץ, ‎-1 = בפנים); lv = כנפי זהב פתוחות בתוך המעבר. חזית חולדה בחוץ, שער שושן, שער טדי והדלתות: outer.js
+function gateFr(ax,fix,c,w,h,lv,sides=[1,-1]){const o=Math.sign(fix);
  const P=(a,y0,ww,hh,dd,m,sd)=>{const q=fix+o*sd*4.8;ax=='x'?box(gM,a,y0,q,ww,hh,dd,m,{ns:1}):box(gM,q,y0,a,dd,hh,ww,m,{ns:1})};
- [1,-1].forEach(sd=>{[-1,1].forEach(k=>P(c+k*(w/2+1),0,2,h+3,1.6,M.marble,sd));P(c,h+1,w+6,2.2,1.6,M.marble,sd);P(c,h+3.2,w+8,1,2.6,M.marble,sd);P(c,h+4.2,w+6,.4,1.6,M.gold,sd)});
+ sides.forEach(sd=>{[-1,1].forEach(k=>P(c+k*(w/2+1),0,2,h+3,1.6,M.marble,sd));P(c,h+1,w+6,2.2,1.6,M.marble,sd);P(c,h+3.2,w+8,1,2.6,M.marble,sd);P(c,h+4.2,w+6,.4,1.6,M.gold,sd)});
  if(lv)[-1,1].forEach(k=>ax=='x'?box(gM,c+k*(w/2-.4),0,fix,.5,h-.4,5.6,M.gold,{ns:1}):box(gM,fix,0,c+k*(w/2-.4),5.6,h-.4,.5,M.gold,{ns:1}))}
-gateFr('x',246,10,12,14,1);gateFr('x',246,40,12,14,1);gateFr('z',-246,-100,12,14,1);gateFr('z',-246,213,12,14,1);gateFr('z',246,ZC,12,14,1);
+gateFr('x',246,10,12,14,0,[-1]);gateFr('x',246,40,12,14,0,[-1]);gateFr('z',-246,-100,12,14,1);gateFr('z',-246,213,12,14,1);
 // מרפסת חיצונית מרוצפת (כמו בסרטון: סרט אבן אפורה־חומה, 16 אמות, סביב החומה) עם שפת אבן נמוכה בהירה; פתוחה במקום הגשרים והמדרגות
 {const E=266,pc=(x0,x1,z0,z1)=>{box(gM,(x0+x1)/2,-95,(z0+z1)/2,x1-x0,94.7,z1-z0,M.herod);box(gM,(x0+x1)/2,-.3,(z0+z1)/2,x1-x0,.3,z1-z0,M.terr);ZN.push({r:[x0,x1,z0,z1],y:0})},
  kb=(cx,cz,w,d)=>box(gM,cx,0,cz,w,1.3,d,M.marble,{c:1});
@@ -208,11 +209,12 @@ gateFr('x',246,10,12,14,1);gateFr('x',246,40,12,14,1);gateFr('z',-246,-100,12,14
 const gSt=new T.Group();gSt.userData={min:5,max:99};gM.add(gSt);GRP.stoa=gSt;PGS.push(gSt);
 // סטווים (יוספוס): עמודים באינסטנסינג
 const gap=(v,c)=>Math.abs(v-c)<9;
-for(let z=-204;z<=170;z+=8)if(!gap(z,ZC))[14,30].forEach(o=>cols.push([242-o,z,0,28,1.1]));
-for(let z=-204;z<=170;z+=8)if(!gap(z,-100))[14,30].forEach(o=>cols.push([-242+o,z,0,28,1.1]));
-for(let x=-242;x<=242;x+=8)if(!gap(x,-100))[14,30].forEach(o=>cols.push([x,-242+o,0,28,1.1]));
-ROOFS.push(box(gSt,227,28,-17,30,1.5,382,M.sroof),box(gSt,-227,28,-17,30,1.5,382,M.sroof),box(gSt,0,28,-227,484,1.5,30,M.sroof));
-box(gSt,212,26.4,-17,1.6,1.6,382,M.marble,{ns:1});box(gSt,-212,26.4,-17,1.6,1.6,382,M.marble,{ns:1});box(gSt,0,26.4,-212,484,1.6,1.6,M.marble,{ns:1});   // אפריז לפני העמודים
+for(let z=-204;z<=170;z+=8)if(!gap(z,ZC)&&(z<-98||z>-70))[14,30].forEach(o=>cols.push([242-o,z,0,28,1.1,o==14]));   // השדה השישי: השורה הפנימית (הקרובה לחומה) – כותרת גוש פשוטה
+for(let z=-204;z<=170;z+=8)if(!gap(z,-100))[14,30].forEach(o=>cols.push([-242+o,z,0,28,1.1,o==14]));
+for(let x=-242;x<=242;x+=8)if(!gap(x,-100))[14,30].forEach(o=>cols.push([x,-242+o,0,28,1.1,o==14]));
+ROOFS.push(box(gSt,227,28,-152.5,30,1.5,111,M.sroof),box(gSt,227,28,51.5,30,1.5,245,M.sroof),   // בסטיו המזרחי הפסקה ללשכת הסנהדרין הקטנה (outer.js)
+box(gSt,-227,28,-17,30,1.5,382,M.sroof),box(gSt,0,28,-227,484,1.5,30,M.sroof));
+box(gSt,212,26.4,-152.5,1.6,1.6,111,M.marble,{ns:1});box(gSt,212,26.4,51.5,1.6,1.6,245,M.marble,{ns:1});box(gSt,-212,26.4,-17,1.6,1.6,382,M.marble,{ns:1});box(gSt,0,26.4,-212,484,1.6,1.6,M.marble,{ns:1});   // אפריז לפני העמודים
 // הסטיו המלכותי: 4 שורות, בית אמצעי גבוה
 [[170,33,1.2],[190,67,1.6],[220,67,1.6],[240,33,1.2]].forEach(([z,h,r])=>{for(let x=-240;x<=240;x+=10)if(!(z>=220&&x>-4&&x<54))cols.push([x,z,0,h,r])});
 ROOFS.push(box(gSt,0,33,180,484,1.5,20,M.sroof),box(gSt,0,67,205,484,1.5,30,M.sroof),box(gSt,0,33,231,484,1.5,22,M.sroof));
@@ -269,8 +271,10 @@ wall(gN,'z',154.5,-125,10,YN,24,5,M.nStone,[g20(ZC)]);
  [-1,1].forEach(o=>{const c=new T.Mesh(new T.PlaneGeometry(3.2,19),M.curt2);c.position.set(gx+o*3.4,YA+9.5,n?-129.6:14.6);gA.add(c)});
  lbl(nm,gx,YA+24,n?-134:19,'azarah',150)});
 // מגדל הניצוץ, חדר עליון ומעלות מסתלסלות: lishkhot.js
-// מעלות: י״ב מול כל שער נשים (חצי אמה), ט״ו אל ניקנור
-stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,21,[0,-1],16,12,.5,.5,0,M.nDark);
+// מעלות: י״ב בחיל אל עזרת נשים (חצי אמה רום ושלח, מידות ב:ג), ט״ו אל ניקנור. במזרח ובדרום – גרם רציף ובהיר לכל אורך הכותל בקצוות מדורגים (הסרטון 06:55, 08:10); בצפון – גרם צר עם מעקה
+stairs(gC,84.5,-136,[0,1],16,12,.5,.5,0,M.nDark);
+rep(12,i=>{const d=(12-i)*.5,h=(i+1)*.5;box(gC,157+d/2,0,-57.5,d,h,145-i,M.nStoneL);box(gC,87,0,15+d/2,140-i,h,d,M.nStoneL)});
+ZN.push({r:[157,163,-130,15],ax:'x',a:163,ya:0,b:157,yb:YN},{r:[17,157,15,21],ax:'z',a:21,ya:0,b:15,yb:YN});
 // ט״ו מעלות חצי־עגולות לפני שער ניקנור (כמו בהדמיה בסרטון): רדיוס 15 עד רחבה עליונה ברדיוס 4
 {const cx=17,R0=15,Rt=4;rep(15,k=>{const r=R0-k*(R0-Rt)/14,h=(k+1)*.5;const m=new T.Mesh(new T.CylinderGeometry(r,r,h,40,1,false,0,Math.PI),M.marble);m.position.set(cx,YN+h/2,ZC);m.castShadow=m.receiveShadow=true;gN.add(m)});
  ZN.push({c:[cx,ZC],R:R0,rt:Rt,ya:YN,yb:YI});
@@ -318,14 +322,14 @@ const lampLights=[];
  {const ring=(x0,x1,z0,z1)=>box(gC,(x0+x1)/2,0,(z0+z1)/2,x1-x0,.14,z1-z0,M.nFloor,{ns:1});ring(-190,167,-140,-130);ring(-190,167,15,25);ring(-190,-180,-130,15);ring(157,167,-130,15)}
 
  /* ---------- הסורג: עמודי אבן מרובעים עם כיפת כדור, לוחות סבכה עץ בין העמודים, פרצות מול המעלות ---------- */
- {const PH=2.4,LH=1.45,GW=9.2,gp=g=>g.map(v=>[v-GW,v+GW]);
-  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5,84.5])],['x',25,-190,167,gp([-116,-43,-27,-11,84.5])],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC])]];
+ {const PH=2.4,LH=1.45,gp=(g,w=9.2)=>g.map(v=>[v-w,v+w]);   // מול שערי עזרת נשים הפתח צר (כלוח אחד; הסרטון 07:00, 08:15), מול מעלות שערי העזרה – ברוחב המעלות
+  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5]).concat(gp([84.5],3.5))],['x',25,-190,167,gp([-116,-43,-27,-11]).concat(gp([84.5],3.5))],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC],3.5)]];
   sides.forEach(([ax,fix,a0,a1,gaps])=>{const free=[];let cur=a0;gaps.sort((p,q)=>p[0]-q[0]).forEach(g=>{if(g[0]>cur)free.push([cur,g[0]]);cur=g[1]});free.push([cur,a1]);
    free.forEach(([s,e])=>{const L=e-s,n=Math.max(1,Math.round(L/6)),st=L/n;
     for(let i=0;i<=n;i++){const a=s+i*st,x=ax=='x'?a:fix,z=ax=='x'?fix:a;
      bx('nPost',x,0,z,1.1,PH,1.1);bx('nPost',x,0,z,1.5,.45,1.5);bx('nPostL',x,PH,z,1.45,.25,1.45);add('sdome',x,PH+.24,z,.82,.56,.82)}
     for(let i=0;i<n;i++){const m=s+(i+.5)*st,len=st-1.1,x=ax=='x'?m:fix,z=ax=='x'?fix:m,ry=ax=='x'?0:Math.PI/2;
-     add('lat',x,.45+LH/2,z,len,LH,1,0,ry,0);bx('nWoodD',x,LH+.4,z,len,.3,.42,ry);bx('nWoodD',x,.2,z,len,.3,.42,ry)}})})}
+     add('lat',x,.45+LH/2,z,len,LH,1,0,ry,0);bx('nWoodD',x,LH+.4,z,len,.3,.42,ry);bx('nStoneL',x,0,z,len,.5,.45,ry)}})})}   // מתחת לסבכה מסד אבן נמוך ורציף
 
  /* ---------- מעלות החיל: מדרגות אפורות כהות, אבני־צד מעלות עם מעקה ועמודי־מעקה בעלי כדור ---------- */
  const bal=(sx0,sz0,dir,w,n,rise,tread)=>{const dx=dir[0],dz=dir[1],S=n*tread,H=n*rise,th=Math.atan2(-dz,dx),lx=-dz,lz=dx,D=1;
@@ -333,7 +337,7 @@ const lampLights=[];
    const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false}),M.nPostL);m.rotation.y=th;m.position.set(sx0+lx*(lat-D/2),0,sz0+lz*(lat-D/2));m.castShadow=m.receiveShadow=true;gC.add(m);
    const p=(s,l)=>[sx0+dx*s+lx*l,sz0+dz*s+lz*l],a=p(0,lat-D/2),b=p(S,lat+D/2);COL.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),0,H+1.5]);
    [0,S].forEach(s=>{const q=p(s,lat),hh=s?H+1.7:rise+1.7;bx('nPostL',q[0],0,q[1],1.4,hh+1.1,1.4);add('ball',q[0],hh+1.55,q[1],1,1,1)})})};
- [[163,ZC,[-1,0],12,.5,.5],[84.5,-136,[0,1],12,.5,.5],[84.5,21,[0,-1],12,.5,.5]].forEach(a=>bal(a[0],a[1],a[2],16,a[3],a[4],a[5]));
+ bal(84.5,-136,[0,1],16,12,.5,.5);
  [[-151,'n'],[-121,'n'],[-116,'s'],[-43,'s'],[-27,'s'],[-11,'s']].forEach(([gx,sd])=>bal(gx,sd=='n'?-154:39,[0,sd=='n'?1:-1],16,32,.5,.75));
 
  /* ---------- שערי עזרת נשים: מסגרת אבן, כותרת וזהב, דלתות זהב מעוטרות פתוחות ---------- */
@@ -461,7 +465,7 @@ const lampLights=[];
   for(let i=0;i<4;i++)add('bay',x0+2.8+i*5,YN+H*.5+.2,z1+.06,.8,.65,1,0,0,0);
   lbl('לשכה בגג כהה · כלי שיר',cx,YN+H+4,cz,'nashim',90)}
 
- lbl('סורג · עמודי אבן וסבכת עץ',100,4,-140,'chel',140);lbl('מעלות עם מעקה וכדורי אבן',163,9,ZC,'chel',90);lbl('גזוזטרת הנשים (קורות עץ)',87,YN+38,-122,'nashim',230);lbl('שער נשים צפוני · דלתות זהב',84.5,YN+25,-127.5,'nashim',120);lbl('שער נשים דרומי',84.5,YN+25,12.5,'nashim',120);lbl('שער נשים מזרחי',154.5,YN+25,ZC,'nashim',120);
+ lbl('סורג · עמודי אבן וסבכת עץ',100,4,-140,'chel',140);lbl('מעלות עם מעקה וכדורי אבן',84.5,9,-136,'chel',90);lbl('שתים עשרה מעלות בחיל (מידות ב:ג)',162,8,ZC,'chel',90);lbl('גזוזטרת הנשים (קורות עץ)',87,YN+38,-122,'nashim',230);lbl('שער נשים צפוני · דלתות זהב',84.5,YN+25,-127.5,'nashim',120);lbl('שער נשים דרומי',84.5,YN+25,12.5,'nashim',120);lbl('שער נשים מזרחי',154.5,YN+25,ZC,'nashim',120);
  [[62,-79],[108,-79]].forEach(([x,z])=>lbl('מנורת שמחת בית השואבה · ארבעה גביעי שמן',x,YN+53,z,'nashim',110));
  flush();
 }
@@ -977,8 +981,10 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
 // כותרות זהב ובסיסי שיש לעמודי הסטווים (מהסרטון: עמודי שיש עם כותרת מוזהבת)
 {const g1=new T.CylinderGeometry(1.5,1,1,12),g2=new T.CylinderGeometry(1.2,1.35,1,12);g1.translate(0,.5,0);g2.translate(0,.5,0);
  const ic=new T.InstancedMesh(g1,M.gold,cols.length),ib=new T.InstancedMesh(g2,M.marble,cols.length),m4=new T.Matrix4();
- cols.forEach((c,i)=>{m4.makeScale(c[4],c[4]*1.6,c[4]);m4.setPosition(c[0],c[2]+c[3]-c[4]*1.6,c[1]);ic.setMatrixAt(i,m4);m4.makeScale(c[4],c[4]*.7,c[4]);m4.setPosition(c[0],c[2],c[1]);ib.setMatrixAt(i,m4)});
- ic.castShadow=ib.castShadow=true;gSt.add(ic,ib)}
+ cols.forEach((c,i)=>{const k=c[5]?0:1;m4.makeScale(c[4]*k,c[4]*1.6*k,c[4]*k);m4.setPosition(c[0],c[2]+c[3]-c[4]*1.6,c[1]);ic.setMatrixAt(i,m4);m4.makeScale(c[4],c[4]*.7,c[4]);m4.setPosition(c[0],c[2],c[1]);ib.setMatrixAt(i,m4)});
+ ic.castShadow=ib.castShadow=true;gSt.add(ic,ib);
+ const pl=cols.filter(c=>c[5]),ia=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mk(0xb89a60,{roughness:.85}),pl.length);   // כותרות הגוש בגוון שחום־אוקר (הסרטון 06:30–06:40)
+ pl.forEach((c,i)=>{m4.makeScale(c[4]*2.6,c[4],c[4]*2.6);m4.setPosition(c[0],c[2]+c[3]-c[4]*.5,c[1]);ia.setMatrixAt(i,m4)});ia.castShadow=true;gSt.add(ia)}
 // עשן המערכה – עמוד ישר
 const smoke=[];{const t=cv(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
  rep(26,i=>{const s=new T.Sprite(new T.SpriteMaterial({map:t,color:0xcfc8c0,transparent:true,depthWrite:false,fog:true}));s.userData={p:i/26};gA.add(s);smoke.push(s)})}
