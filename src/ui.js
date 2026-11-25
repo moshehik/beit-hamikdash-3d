@@ -215,9 +215,23 @@ renderer.setSize(innerWidth,innerHeight);setTime(11);applyCut();
 PERIODS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n+' ('+p.yr+')';$('per').appendChild(o)});
 function setPeriod(i){curPer=+i;PGS.forEach(g=>{const u=g.userData;g.visible=curPer>=u.min&&curPer<=u.max});$('per').value=curPer;const P0=PERIODS[curPer];$('perChip').textContent='תקופה: '+P0.n+' · '+P0.yr+' – לחצו למפה';mapRefresh();renderer.shadowMap.needsUpdate=true;if(!mapOpen)showCard(P0.n+' · '+P0.yr,P0.txt+' '+P0.tem,'יוספוס · משנה · ממצאים ארכאולוגיים')}
 $('per').onchange=e=>setPeriod(e.target.value);
+/* "סיור מלמעלה": טיסה אוטומטית סביב הר הבית עם הסבר בכל צד; כל לחיצה, גלגלת או מקש עוצרים אותה */
+let flyTok=0;
+function flyOver(){const tok=++flyTok,i0=P.findIndex(p=>p[0]!='sec'&&p[0].indexOf('מבט על')==0);if(i0>=0)goto(P[i0]);
+ const pt=(deg,R,H)=>{const a=deg*Math.PI/180;return[R*Math.cos(a),H,-20+R*Math.sin(a)]},T0=[0,0,-20];   /* x מזרח, z דרום */
+ const L=[[0,620,360,T0,'ממזרח','שער המזרח של הר הבית, שעליו צורת שושן הבירה, ופנימה ממנו עזרת הנשים.','משנה, מידות א:ג'],[45,620,360,T0],
+  [90,620,360,T0,'מדרום','שני שערי חולדה, המשמשים כניסה ויציאה. רוב השטח הפנוי של הר הבית הוא בדרום.','משנה, מידות א:ג; ב:א'],[135,620,360,T0],
+  [180,620,360,T0,'ממערב','שער קיפונוס. מאחורי ההיכל נשאר המעט שבשטחים.','משנה, מידות א:ג; ב:א'],[225,620,360,T0],
+  [270,620,360,T0,'מצפון','שער טדי, שלא היה משמש כניסה רגילה.','משנה, מידות א:ג'],[315,520,320,T0],
+  [20,230,190,[-30,16,-57],'העזרה וההיכל','קרוב יותר: עזרת הנשים, שער ניקנור, העזרה, המזבח וההיכל.','משנה, מידות ב:ה–ו; ה:א'],
+  [0,620,420,T0,'הר הבית כולו','חמש מאות אמה על חמש מאות אמה. אפשר לבחור מקום ברשימת המקומות.','משנה, מידות ב:א']];
+ const stop=()=>{if(flyTok===tok){flyTok++;tw=null}off()},off=()=>['pointerdown','wheel','keydown'].forEach(ev=>removeEventListener(ev,stop,true));
+ let k=0;const next=()=>{if(flyTok!==tok)return off();if((typeof SV!='undefined'&&SV.isOpen)||walk||mapOpen||kidOpen){flyTok++;return off()}
+  if(k>=L.length)return off();const[deg,R,H,tg,name,text,src]=L[k++];fly(pt(deg,R,H),tg,name?4.2:3);if(name)showCard('סיור מלמעלה · '+name,text,src);setTimeout(next,name?7200:3100)};
+ setTimeout(()=>{if(flyTok!==tok)return;['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,stop,true));next()},1900)}
 /* דף כניסה: בחירת מסלול */
 {const L=$('landing'),hide=()=>{L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out'))L.style.display='none'},650)};
- const act={model:()=>{},top:()=>{const i=P.findIndex(p=>p[0]!='sec'&&p[0].indexOf('מבט על')==0);if(i>=0)goto(P[i]);if(typeof window.startTopTour=='function')window.startTopTour()},   /* "סיור מלמעלה": מבט־על על הר הבית; אם קיים window.startTopTour (סיור מצלמה אוטומטי) – מופעל */
+ const act={model:()=>{},top:()=>flyOver(),   /* "סיור מלמעלה": טיסה מעל הר הבית (לא סיור סדרי העבודה) */
   tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>openMap(true),kids:()=>openKids(true),about:()=>{$('about').style.display='flex'},
   ark:()=>{const c=$('lArk');c.checked=true;c.onchange();const i=P.findIndex(p=>p[0]=='קודש הקדשים');if(i>=0)goto(P[i])}};
  {const toBlob=u=>{try{const i=u.indexOf(','),s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))}catch(e){return null}};   /* תמונה מ-blob: ולא data-URI (נטפרי: blob מקומי עובר) */
