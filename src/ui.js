@@ -13,7 +13,7 @@ const C=(h)=>new T.Color(h);let day=1;
 function setTime(h){const a=(h-6)/12*Math.PI,el=Math.sin(a);day=Math.max(0,Math.min(1,el*2.4+.12));const dusk=Math.max(0,1-Math.abs(el)*4);
  sun.position.set(Math.cos(a)*800,Math.max(60,el*800),320).add(sun.target.position);sun.intensity=1.3*Math.max(0,Math.min(1,el*3));sun.color.set(0xffffff).lerp(C(0xffa860),dusk*.8);
  const sky=C(0x060a1c).lerp(C(0x8fc4ee),day).lerp(C(0xf09a68),dusk*.55);scene.background=sky;scene.fog.color.copy(sky);
- hemi.intensity=.12+.6*day;hemi.color.set(0x6a7ab0).lerp(C(0xbfd8ff),day);stars.material.opacity=1-day;renderer.shadowMap.needsUpdate=true;
+ hemi.intensity=.12+.6*day;hemi.color.set(0x6a7ab0).lerp(C(0xbfd8ff),day);stars.material.opacity=1-day;{const now=performance.now();if(setTime._h===undefined||Math.abs(h-setTime._h)>.0667||now-setTime._t>500){setTime._h=h;setTime._t=now;renderer.shadowMap.needsUpdate=true}}   /* מפת הצללים (4096²) נבנית מחדש כשהשמש זזה כ-1° או אחרי חצי שנייה (לגופים זזים), ולא בכל קריאה של שעון הזמן הרץ (כ-8 בשנייה) */
  const n=1-day;lampLights.forEach(l=>l.intensity=.35+n*2.2);altarLight.intensity=1+n*2.5;hekLight.intensity=.4+n*.4}
 $('tm').oninput=e=>setTime(+e.target.value);
 
@@ -171,7 +171,9 @@ const vv=new T.Vector3(),rc=new T.Raycaster(),occ=[];
 const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const catOf=g=>g=='mount'||g=='stoa'?'mount':(g=='chel'||g=='nashim'||g=='azarah')?'courts':g=='hekhal'?'hek':'city';
 LBL.forEach(L=>L.cat=catOf(L.g));
-scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type=='BoxGeometry')occ.push(o)});
+if(typeof MERGE!='undefined'&&!/[?&]nomerge=1/.test(location.search)){try{MERGE.run(Object.values(GRP).filter(g=>g.parent===scene),new Set(Object.values(GRP)));console.log('MERGE',JSON.stringify(MERGE.stat))}catch(e){console.warn('MERGE failed',e)}}   /* מיזוג גופים קבועים (merge.js) – חייב לפני בניית occ */
+scene.traverse(o=>{if(o.isMesh&&o.geometry&&(o.geometry.type=='BoxGeometry'&&!o.userData.occFast))occ.push(o)});
+function occHits(r){const a=r.intersectObjects(occ,false);if(typeof MERGE!='undefined'&&MERGE.nocc){const f=MERGE.occHits(r.ray,r.far);if(f.length)return a.concat(f).sort((x,y)=>x.distance-y.distance)}return a}   /* תיבות מוזגו: בדיקה מהירה (merge.js) */
 document.querySelectorAll('.lc').forEach(c=>c.onchange=()=>lblCat[c.dataset.c]=c.checked?1:0);
 $('lblMode').onchange=e=>lblMode=e.target.value;$('lblSize').oninput=e=>lblSize=+e.target.value;
 let lblFrame=0;
@@ -180,7 +182,7 @@ function updLabels(){const W=innerWidth,H=innerHeight;lblFrame++;const cand=[];
   if(ok){vv.set(L.x,L.y,L.z);const d=camera.position.distanceTo(vv);vv.project(camera);L.d=d;L.sx=(vv.x*.5+.5)*W;L.sy=(-vv.y*.5+.5)*H;
    ok=vv.z<1&&d<L.r&&d>3&&L.sx>-20&&L.sx<W+20&&L.sy>10&&L.sy<H+10;if(ok)cand.push(L)}
   if(!ok&&L.shown){L.el.style.display='none';L.shown=0}}
- if(lblFrame%6==0){const cams=camera.position;for(const L of cand.slice(0,40)){vv.set(L.x,L.y,L.z);const dir=vv.clone().sub(cams),dist=dir.length();rc.set(cams,dir.normalize());rc.far=dist-2;const hits=rc.intersectObjects(occ,false);L.hid=hits.length>0&&hits[0].distance<dist-2.5}}
+ if(lblFrame%6==0){const cams=camera.position;for(const L of cand.slice(0,40)){vv.set(L.x,L.y,L.z);const dir=vv.clone().sub(cams),dist=dir.length();rc.set(cams,dir.normalize());rc.far=dist-2;const hits=occHits(rc);L.hid=hits.length>0&&hits[0].distance<dist-2.5}}
  cand.sort((a,b)=>(b.big-a.big)||(a.d/a.r-b.d/b.r));const placed=[],fs=lblSize;let n=0;
  for(const L of cand){let show=!L.hid&&n<(lblMode=='main'?14:24);
   const w=L.el.textContent.length*fs*.58+14,x=L.sx-w/2,y=L.sy-fs*2.2;
@@ -209,6 +211,7 @@ function loop(){requestAnimationFrame(loop);if(mapOpen||kidOpen)return;const dt=
  fires.forEach((f,i)=>{const kk=f.userData.k==null?1:f.userData.k;f.scale.set((1+.15*Math.sin(t*9+i))*kk,(1+.3*Math.sin(t*7+i*2))*kk,(1+.15*Math.cos(t*8+i))*kk);f.rotation.y=t*2+i});
  smoke.forEach(s=>{const p=(t*.045+s.userData.p)%1;s.position.set(-26+Math.sin(p*9+s.userData.p*20)*1.6*p,YA+16+p*120,-43+Math.cos(p*7)*1.4*p);const sc=6+p*26;s.scale.set(sc,sc,1);s.material.opacity=.55*(1-p)*Math.min(1,p*8)});
  updLabels();if(++fr%4==0)drawMap();
+ if(typeof MERGE!='undefined'&&MERGE.stat.lod)MERGE.lodUpdate(camera);
  if(!(typeof ERETZ!='undefined'&&ERETZ.bdDraw&&ERETZ.bdDraw()))renderer.render(scene,camera)}   /* רקע ארץ ישראל (eretz.js): ציור בשני מעברים; false = ציור רגיל */
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 renderer.setSize(innerWidth,innerHeight);setTime(11);applyCut();
