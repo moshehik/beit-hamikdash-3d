@@ -16,7 +16,7 @@ const HEBL=/[א-ת]/g,MARK=/[֑-ֽֿׁׂׄ-ׇ]/;
 
 // ---------- מקורות ----------
 function jsFiles(){
- const L=['app','audio','lishkhot','jerusalem','map','kids','services','story','story_olat_haof','kidui','ui','people','crowd','life','npcs'];
+ const L=['app','audio','lishkhot','outer','jerusalem','map','kids','services','story','story_olat_haof','kidui','ui','people','crowd','life','npcs'];
  if(process.env.INCLUDE_REGIONS)L.push('regions');
  const out=L.map(n=>'src/'+n+'.js').filter(f=>fs.existsSync(p.join(ROOT,f)));
  const sd=p.join(SRC,'svc');if(fs.existsSync(sd))fs.readdirSync(sd).filter(f=>/[.]js$/.test(f)).sort().forEach(f=>out.push('src/svc/'+f));

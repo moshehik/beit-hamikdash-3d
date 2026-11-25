@@ -159,8 +159,9 @@ function doorsUpdate(dt,h){_drT-=dt;
  if(_drT<=0){_drT=.2;const who=[];
   try{if(typeof SV!='undefined'&&SV.isOpen&&SV.S)for(const k in SV.S.actors){const A=SV.S.actors[k];if(A.root.visible)who.push(A)}}catch(e){}
   try{if(typeof CROWD!='undefined'&&CROWD.walkers)for(const p of CROWD.walkers())if(p.on!==false&&p.sp&&(p.sp.t!='stand'||p.mode!='at'))who.push(p)}catch(e){}
+  try{if(typeof walk!='undefined'&&walk)who.push({x:px,z:pz,y:pfl,usr:1})}catch(e){}   // המטייל ברגל: פותח רק דלתות שסומנו usr (שערי הר הבית)
   for(const d of DOORS){d.near=false;if(d.never)continue;
-   for(const p of who){const al=d.ax=='x'?p.x:p.z,ac=d.ax=='x'?p.z:p.x;if(Math.abs(al-d.c)<d.w/2+.8&&Math.abs(ac-d.fix)<(d.reach||5.5)&&(p.y==null||Math.abs(p.y-d.y)<7)){d.near=true;break}}}}
+   for(const p of who){if(p.usr&&!d.usr)continue;const al=d.ax=='x'?p.x:p.z,ac=d.ax=='x'?p.z:p.x;if(Math.abs(al-d.c)<d.w/2+.8&&Math.abs(ac-d.fix)<(d.reach||5.5)&&(p.y==null||Math.abs(p.y-d.y)<7)){d.near=true;break}}}}
  for(const d of DOORS){const want=!d.never&&(d.near||doorOpenAt(d,h))?1:0;d.openNow=!!want;
   if(d.a!==want){const step=dt*(d.near?2.6:.7);doorSet(d,want>d.a?Math.min(want,d.a+step):Math.max(want,d.a-step))}}}
 /* מטייל ברגל: דלת סגורה חוסמת */
@@ -189,12 +190,12 @@ wall(gM,'x',-246,-250,250,0,22,8,M.wallG,[{c:-102,w:8,h:15.5,nd:1}]);           
 wall(gM,'x',246,-250,250,0,22,8,M.wallG,[{c:10,w:12,h:14},{c:40,w:12,h:14}]);          // שערי חולדה
 wall(gM,'z',-246,-242,242,0,22,8,M.wallG,[{c:-100,w:12,h:14},{c:213,w:12,h:14}]);        // שער קיפונוס + פתח אל הסטיו המלכותי מקשת רובינסון
 wall(gM,'z',246,-242,242,0,22,8,M.wallG,[{c:ZC,w:12,h:14}]);                            // שער שושן
-// מסגרות שערים (עמודי אבן, משקוף, כרכוב וזהב) ודלתות זהב פתוחות בתוך המעבר – מבפנים ומבחוץ
-function gateFr(ax,fix,c,w,h,lv){const o=Math.sign(fix);
+// מסגרות שערים (עמודי אבן, משקוף, כרכוב וזהב) – מבפנים ומבחוץ (sides: 1 = בחוץ, ‎-1 = בפנים); lv = כנפי זהב פתוחות בתוך המעבר. חזית חולדה בחוץ, שער שושן, שער טדי והדלתות: outer.js
+function gateFr(ax,fix,c,w,h,lv,sides=[1,-1]){const o=Math.sign(fix);
  const P=(a,y0,ww,hh,dd,m,sd)=>{const q=fix+o*sd*4.8;ax=='x'?box(gM,a,y0,q,ww,hh,dd,m,{ns:1}):box(gM,q,y0,a,dd,hh,ww,m,{ns:1})};
- [1,-1].forEach(sd=>{[-1,1].forEach(k=>P(c+k*(w/2+1),0,2,h+3,1.6,M.marble,sd));P(c,h+1,w+6,2.2,1.6,M.marble,sd);P(c,h+3.2,w+8,1,2.6,M.marble,sd);P(c,h+4.2,w+6,.4,1.6,M.gold,sd)});
+ sides.forEach(sd=>{[-1,1].forEach(k=>P(c+k*(w/2+1),0,2,h+3,1.6,M.marble,sd));P(c,h+1,w+6,2.2,1.6,M.marble,sd);P(c,h+3.2,w+8,1,2.6,M.marble,sd);P(c,h+4.2,w+6,.4,1.6,M.gold,sd)});
  if(lv)[-1,1].forEach(k=>ax=='x'?box(gM,c+k*(w/2-.4),0,fix,.5,h-.4,5.6,M.gold,{ns:1}):box(gM,fix,0,c+k*(w/2-.4),5.6,h-.4,.5,M.gold,{ns:1}))}
-gateFr('x',246,10,12,14,1);gateFr('x',246,40,12,14,1);gateFr('z',-246,-100,12,14,1);gateFr('z',-246,213,12,14,1);gateFr('z',246,ZC,12,14,1);
+gateFr('x',246,10,12,14,0,[-1]);gateFr('x',246,40,12,14,0,[-1]);gateFr('z',-246,-100,12,14,1);gateFr('z',-246,213,12,14,1);
 // מרפסת חיצונית מרוצפת (כמו בסרטון: סרט אבן אפורה־חומה, 16 אמות, סביב החומה) עם שפת אבן נמוכה בהירה; פתוחה במקום הגשרים והמדרגות
 {const E=266,pc=(x0,x1,z0,z1)=>{box(gM,(x0+x1)/2,-95,(z0+z1)/2,x1-x0,94.7,z1-z0,M.herod);box(gM,(x0+x1)/2,-.3,(z0+z1)/2,x1-x0,.3,z1-z0,M.terr);ZN.push({r:[x0,x1,z0,z1],y:0})},
  kb=(cx,cz,w,d)=>box(gM,cx,0,cz,w,1.3,d,M.marble,{c:1});
