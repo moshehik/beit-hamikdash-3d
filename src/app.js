@@ -264,8 +264,10 @@ wall(gN,'z',154.5,-125,10,YN,24,5,M.nStone,[g20(ZC)]);
  [-1,1].forEach(o=>{const c=new T.Mesh(new T.PlaneGeometry(3.2,19),M.curt2);c.position.set(gx+o*3.4,YA+9.5,n?-129.6:14.6);gA.add(c)});
  lbl(nm,gx,YA+24,n?-134:19,'azarah',150)});
 // מגדל הניצוץ, חדר עליון ומעלות מסתלסלות: lishkhot.js
-// מעלות: י״ב מול כל שער נשים (חצי אמה), ט״ו אל ניקנור
-stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,21,[0,-1],16,12,.5,.5,0,M.nDark);
+// מעלות: י״ב בחיל אל עזרת נשים (חצי אמה רום ושלח, מידות ב:ג), ט״ו אל ניקנור. במזרח ובדרום – גרם רציף ובהיר לכל אורך הכותל בקצוות מדורגים (הסרטון 06:55, 08:10); בצפון – גרם צר עם מעקה
+stairs(gC,84.5,-136,[0,1],16,12,.5,.5,0,M.nDark);
+rep(12,i=>{const d=(12-i)*.5,h=(i+1)*.5;box(gC,157+d/2,0,-57.5,d,h,145-i,M.nStoneL);box(gC,87,0,15+d/2,140-i,h,d,M.nStoneL)});
+ZN.push({r:[157,163,-130,15],ax:'x',a:163,ya:0,b:157,yb:YN},{r:[17,157,15,21],ax:'z',a:21,ya:0,b:15,yb:YN});
 // ט״ו מעלות חצי־עגולות לפני שער ניקנור (כמו בהדמיה בסרטון): רדיוס 15 עד רחבה עליונה ברדיוס 4
 {const cx=17,R0=15,Rt=4;rep(15,k=>{const r=R0-k*(R0-Rt)/14,h=(k+1)*.5;const m=new T.Mesh(new T.CylinderGeometry(r,r,h,40,1,false,0,Math.PI),M.marble);m.position.set(cx,YN+h/2,ZC);m.castShadow=m.receiveShadow=true;gN.add(m)});
  ZN.push({c:[cx,ZC],R:R0,rt:Rt,ya:YN,yb:YI});
@@ -313,14 +315,14 @@ const lampLights=[];
  {const ring=(x0,x1,z0,z1)=>box(gC,(x0+x1)/2,0,(z0+z1)/2,x1-x0,.14,z1-z0,M.nFloor,{ns:1});ring(-190,167,-140,-130);ring(-190,167,15,25);ring(-190,-180,-130,15);ring(157,167,-130,15)}
 
  /* ---------- הסורג: עמודי אבן מרובעים עם כיפת כדור, לוחות סבכה עץ בין העמודים, פרצות מול המעלות ---------- */
- {const PH=2.4,LH=1.45,GW=9.2,gp=g=>g.map(v=>[v-GW,v+GW]);
-  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5,84.5])],['x',25,-190,167,gp([-116,-43,-27,-11,84.5])],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC])]];
+ {const PH=2.4,LH=1.45,gp=(g,w=9.2)=>g.map(v=>[v-w,v+w]);   // מול שערי עזרת נשים הפתח צר (כלוח אחד; הסרטון 07:00, 08:15), מול מעלות שערי העזרה – ברוחב המעלות
+  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5]).concat(gp([84.5],3.5))],['x',25,-190,167,gp([-116,-43,-27,-11]).concat(gp([84.5],3.5))],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC],3.5)]];
   sides.forEach(([ax,fix,a0,a1,gaps])=>{const free=[];let cur=a0;gaps.sort((p,q)=>p[0]-q[0]).forEach(g=>{if(g[0]>cur)free.push([cur,g[0]]);cur=g[1]});free.push([cur,a1]);
    free.forEach(([s,e])=>{const L=e-s,n=Math.max(1,Math.round(L/6)),st=L/n;
     for(let i=0;i<=n;i++){const a=s+i*st,x=ax=='x'?a:fix,z=ax=='x'?fix:a;
      bx('nPost',x,0,z,1.1,PH,1.1);bx('nPost',x,0,z,1.5,.45,1.5);bx('nPostL',x,PH,z,1.45,.25,1.45);add('sdome',x,PH+.24,z,.82,.56,.82)}
     for(let i=0;i<n;i++){const m=s+(i+.5)*st,len=st-1.1,x=ax=='x'?m:fix,z=ax=='x'?fix:m,ry=ax=='x'?0:Math.PI/2;
-     add('lat',x,.45+LH/2,z,len,LH,1,0,ry,0);bx('nWoodD',x,LH+.4,z,len,.3,.42,ry);bx('nWoodD',x,.2,z,len,.3,.42,ry)}})})}
+     add('lat',x,.45+LH/2,z,len,LH,1,0,ry,0);bx('nWoodD',x,LH+.4,z,len,.3,.42,ry);bx('nStoneL',x,0,z,len,.5,.45,ry)}})})}   // מתחת לסבכה מסד אבן נמוך ורציף
 
  /* ---------- מעלות החיל: מדרגות אפורות כהות, אבני־צד מעלות עם מעקה ועמודי־מעקה בעלי כדור ---------- */
  const bal=(sx0,sz0,dir,w,n,rise,tread)=>{const dx=dir[0],dz=dir[1],S=n*tread,H=n*rise,th=Math.atan2(-dz,dx),lx=-dz,lz=dx,D=1;
@@ -328,7 +330,7 @@ const lampLights=[];
    const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false}),M.nPostL);m.rotation.y=th;m.position.set(sx0+lx*(lat-D/2),0,sz0+lz*(lat-D/2));m.castShadow=m.receiveShadow=true;gC.add(m);
    const p=(s,l)=>[sx0+dx*s+lx*l,sz0+dz*s+lz*l],a=p(0,lat-D/2),b=p(S,lat+D/2);COL.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),0,H+1.5]);
    [0,S].forEach(s=>{const q=p(s,lat),hh=s?H+1.7:rise+1.7;bx('nPostL',q[0],0,q[1],1.4,hh+1.1,1.4);add('ball',q[0],hh+1.55,q[1],1,1,1)})})};
- [[163,ZC,[-1,0],12,.5,.5],[84.5,-136,[0,1],12,.5,.5],[84.5,21,[0,-1],12,.5,.5]].forEach(a=>bal(a[0],a[1],a[2],16,a[3],a[4],a[5]));
+ bal(84.5,-136,[0,1],16,12,.5,.5);
  [[-151,'n'],[-121,'n'],[-116,'s'],[-43,'s'],[-27,'s'],[-11,'s']].forEach(([gx,sd])=>bal(gx,sd=='n'?-154:39,[0,sd=='n'?1:-1],16,32,.5,.75));
 
  /* ---------- שערי עזרת נשים: מסגרת אבן, כותרת וזהב, דלתות זהב מעוטרות פתוחות ---------- */
@@ -456,7 +458,7 @@ const lampLights=[];
   for(let i=0;i<4;i++)add('bay',x0+2.8+i*5,YN+H*.5+.2,z1+.06,.8,.65,1,0,0,0);
   lbl('לשכה בגג כהה · כלי שיר',cx,YN+H+4,cz,'nashim',90)}
 
- lbl('סורג · עמודי אבן וסבכת עץ',100,4,-140,'chel',140);lbl('מעלות עם מעקה וכדורי אבן',163,9,ZC,'chel',90);lbl('גזוזטרת הנשים (קורות עץ)',87,YN+38,-122,'nashim',230);lbl('שער נשים צפוני · דלתות זהב',84.5,YN+25,-127.5,'nashim',120);lbl('שער נשים דרומי',84.5,YN+25,12.5,'nashim',120);lbl('שער נשים מזרחי',154.5,YN+25,ZC,'nashim',120);
+ lbl('סורג · עמודי אבן וסבכת עץ',100,4,-140,'chel',140);lbl('מעלות עם מעקה וכדורי אבן',84.5,9,-136,'chel',90);lbl('שתים עשרה מעלות בחיל (מידות ב:ג)',162,8,ZC,'chel',90);lbl('גזוזטרת הנשים (קורות עץ)',87,YN+38,-122,'nashim',230);lbl('שער נשים צפוני · דלתות זהב',84.5,YN+25,-127.5,'nashim',120);lbl('שער נשים דרומי',84.5,YN+25,12.5,'nashim',120);lbl('שער נשים מזרחי',154.5,YN+25,ZC,'nashim',120);
  [[62,-79],[108,-79]].forEach(([x,z])=>lbl('מנורת שמחת בית השואבה · ארבעה גביעי שמן',x,YN+53,z,'nashim',110));
  flush();
 }
