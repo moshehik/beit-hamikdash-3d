@@ -5,14 +5,14 @@
  /* ---- צמתי הליכה (אמות) ---- */
  const ND={nik:[10,ZC_],lots:[2,-63],ne:[-8,-62.5],nw:[-46,-62.5],bull:[-53,-47],kiy:V.kiyorStand,wc:[-47,-40],ws:[-47,5],rf:[W,5],sw:[-44,-26],sl:[-34,-63],
   ulam:[-52,ZC_],hall:[-66,ZC_],door:[-80,ZC_],mid:[-95,ZC_],hz:[-108,ZC_+3],galt:[GX+4,ZC_],men:V.menWay[1],
-  c1:[-122,ZC_+3.5],c2:[-125.4,ZC_+9.4],c3:[-125.4,ZC_-9.4],c4:[-129,ZC_-9],c5:[-132,ZC_-5],stone:[-137,ZC_-1.5],kk:[-133,ZC_+2],
+  c1:[-122,ZC_+3.5],c2:[-125,ZC_+9.1],c2b:[-126.8,ZC_+9.1],c3:[-126.8,ZC_-9.1],c4:[-129,ZC_-9.1],c5:[-132,ZC_-5],stone:[-137,ZC_-1.5],kk:[-133,ZC_+2],
   n100:[-46,-100],parh:[-45,-106],w100:[-143,-100],parva:[-143,-105],avt:[-77,-1],ava:[-70,3],dsh:V.deshenStand,dw:[-14.2,5],yne:V.yesodNE,tor:[32,ZC_],far:[230,ZC_],top:[-24,-35,TOP],mp:[-52,ZC_+9],
   gate:[12,ZC_+4]};
  const EDG=[['nik','lots'],['lots','ne'],['ne','nw'],['ne','yne'],['nw','bull'],['nw','ulam'],['nw','n100'],['bull','kiy'],['bull','wc'],['kiy','wc'],['wc','ws'],['wc','sw'],['ws','rf'],['ws','ava'],['ava','avt'],['ws','dw'],['dw','dsh'],['nw','sl'],
-  ['ulam','hall'],['hall','door'],['door','mid'],['mid','hz'],['hz','galt'],['hz','c1'],['mid','men'],['men','hz'],['c1','c2'],['c2','c3'],['c3','c4'],['c4','c5'],['c5','stone'],['c5','kk'],['kk','stone'],['n100','parh'],['n100','w100'],['w100','parva'],['nik','tor'],['tor','far'],['ulam','mp'],['nik','gate']];
+  ['ulam','hall'],['hall','door'],['door','mid'],['mid','hz'],['hz','galt'],['hz','c1'],['mid','men'],['men','hz'],['c1','c2'],['c2','c2b'],['c2b','c3'],['c3','c4'],['c4','c5'],['c5','stone'],['c5','kk'],['kk','stone'],['n100','parh'],['n100','w100'],['w100','parva'],['nik','tor'],['tor','far'],['ulam','mp'],['nik','gate']];
  const ADJ={};EDG.forEach(([a,b])=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)});
  const path=(a,b)=>{if(a==b)return[];const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c==b)break;(ADJ[c]||[]).forEach(n=>{if(!(n in prev)){prev[n]=c;q.push(n)}})}if(!(b in prev))return[b];const r=[];for(let c=b;c!=a;c=prev[c])r.unshift(c);return r};
- const INSIDE=new Set(['hall','door','mid','hz','galt','men','c1','c2','c3','c4','c5','stone','kk']);
+ const INSIDE=new Set(['hall','door','mid','hz','galt','men','c1','c2','c2b','c3','c4','c5','stone','kk']);
  const ny=k=>INSIDE.has(k)?YH_:YA;
  const HP='hp',POS={},SHOWN=new Set(['hp']);
  /* שחקנים */
