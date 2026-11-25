@@ -247,7 +247,7 @@ stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.
  ZN.push({c:[cx,ZC],R:R0,rt:Rt,ya:YN,yb:YI});
  [-1,1].forEach(sg=>{const c=new T.Mesh(new T.PlaneGeometry(3.2,19),M.curt2);c.position.set(cx+.4,YI+9.5,ZC+sg*(sg<0?4.2:3.4));if(sg<0)c.scale.x=.55;c.rotation.y=Math.PI/2;gN.add(c)})   // הוילון הצפוני אסוף אל המזוזה
  // שני עמודי שיש עם כותרות זהב וקורה מעליהם, משני צדי שער ניקנור (הסרט 30:42)
- [-1,1].forEach(sg=>{const x=17.9,z=ZC+sg*6.5;cyl(gN,x,YN,z,1.3,YI-YN+.6,M.marble,14);cyl(gN,x,YN,z,.9,YI-YN+19,M.marble,14);cyl(gN,x,YI+19,z,1.35,1.2,M.gold,14);COL.push([x-.9,x+.9,z-.9,z+.9,YN,YI+19])});
+ ;[-1,1].forEach(sg=>{const x=17.9,z=ZC+sg*6.5;cyl(gN,x,YN,z,1.3,YI-YN+.6,M.marble,14);cyl(gN,x,YN,z,.9,YI-YN+19,M.marble,14);cyl(gN,x,YI+19,z,1.35,1.2,M.gold,14);COL.push([x-.9,x+.9,z-.9,z+.9,YN,YI+19])});
  box(gN,17.7,YI+20.2,ZC,1.8,1.4,16,M.marble,{ns:1})}
 ZN.push({r:[12,17,-130,15],y:YI});
 /* ==== NZ-MAIN-BEGIN: החיל, הסורג, מעלות, חומות ושערי עזרת נשים, ארבע לשכות הפינות, מנורות השמחה (לפי הסרטון) ==== */
