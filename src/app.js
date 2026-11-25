@@ -274,7 +274,7 @@ stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.
  ;[-1,1].forEach(sg=>{const x=17.9,z=ZC+sg*6.5;cyl(gN,x,YN,z,1.3,YI-YN+.6,M.marble,14);cyl(gN,x,YN,z,.9,YI-YN+19,M.marble,14);cyl(gN,x,YI+19,z,1.35,1.2,M.gold,14);COL.push([x-.9,x+.9,z-.9,z+.9,YN,YI+19])});
  box(gN,17.7,YI+20.2,ZC,1.8,1.4,16,M.marble,{ns:1});
  // שני פשפשים לשער ניקנור, אחד מימינו ואחד משמאלו (מידות ב:ו)
- [-8.6,8.6].forEach(o=>[[17.12,gN],[11.88,gA]].forEach(([x,g])=>{box(g,x,YI,ZC+o,.18,5,2,M.nDoor,{ns:1});[-1.15,1.15].forEach(q=>box(g,x,YI,ZC+o+q,.3,5.2,.28,M.gold,{ns:1}));box(g,x,YI+5.1,ZC+o,.3,.35,2.6,M.gold,{ns:1})}))}
+ [-8.6,8.6].forEach(o=>[[11.88,gA]].forEach(([x,g])=>{box(g,x,YI,ZC+o,.18,5,2,M.nDoor,{ns:1});[-1.15,1.15].forEach(q=>box(g,x,YI,ZC+o+q,.3,5.2,.28,M.gold,{ns:1}));box(g,x,YI+5.1,ZC+o,.3,.35,2.6,M.gold,{ns:1})}))}
 ZN.push({r:[12,17,-130,15],y:YI});
 /* ==== NZ-MAIN-BEGIN: החיל, הסורג, מעלות, חומות ושערי עזרת נשים, ארבע לשכות הפינות, מנורות השמחה (לפי הסרטון) ==== */
 const lampLights=[];
@@ -500,24 +500,22 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  /* --- ערימות גזעים (גזעים עגולים עם חתכי עץ בהירים בקצה), דשן ותפוח, גחלים --- */
  const logs=[];
  const stack=(cx,cz,w,L,n)=>rep(L,l=>rep(n,k=>{const o=-w/2+k*w/(n-1)+(rq()-.5)*.08,len=w*(.93+rq()*.1);logs.push(l%2?[cx+o,YA+9.25+l*.46,cz+(rq()-.5)*.25,len,'z']:[cx+(rq()-.5)*.25,YA+9.25+l*.46,cz+o,len,'x'])}));
- stack(AX+6.4,AZ+5.6,8.4,7,15);const nBig=logs.length;stack(AX-7.8,AZ+11.2,5,4,9);   // המערכה הגדולה והמערכה השנייה (קטורת)
- const woodSets=[logs.slice(0,nBig),logs.slice(nBig)].map(list=>{const mats=[mBark.clone(),mEnd.clone(),mEnd.clone()],lm=new T.InstancedMesh(new T.CylinderGeometry(.23,.23,1,8),mats,list.length);
+ stack(AX+6.4,AZ+5.6,8.4,7,15);const nBig=logs.length;stack(AX-7.8,AZ+11.2,5,4,9);const nKet=logs.length;stack(AX-7.5,AZ-5.6,3.4,3,6);   // המערכה הגדולה והמערכה השנייה (קטורת)
+ const woodSets=[logs.slice(0,nBig),logs.slice(nBig,nKet),logs.slice(nKet)].map(list=>{const mats=[mBark.clone(),mEnd.clone(),mEnd.clone()],lm=new T.InstancedMesh(new T.CylinderGeometry(.23,.23,1,8),mats,list.length);
   list.forEach((L,i)=>{qq.setFromEuler(ee.set(L[4]=='z'?Math.PI/2:0,0,L[4]=='x'?Math.PI/2:0));m4.compose(new T.Vector3(L[0],L[1],L[2]),qq,new T.Vector3(1,L[3],1));lm.setMatrixAt(i,m4)});
   lm.castShadow=true;lm.frustumCulled=false;gA.add(lm);return{lm,mats,base:mats.map(m=>m.color.clone()),n:list.length}})
  {const g=new T.SphereGeometry(1,40,28),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.1*Math.sin(v.x*5.1+v.z*3.7)+.08*Math.cos(v.y*6.3+v.x*4.1)+.06*Math.sin(v.z*9+v.y*5)+.04*Math.sin(v.x*17+v.y*13)+.03*Math.cos(v.z*23+v.x*19);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();
   const m=new T.Mesh(g,mAsh);var tapuachM=m;m.scale.set(4.3,2.7,3.9);m.position.set(AX-.5,YA+9.2,AZ+1.2);m.castShadow=true;gA.add(m)}   // התפוח – ערמת דשן שחורה גבשושית
- {const E=new T.BoxGeometry(.38,.22,.32),e1=new T.InstancedMesh(E,mEmb,34),e2=new T.InstancedMesh(E,mEmbD,26);   // המערכה השלישית (קיום האש): גל גחלים לוחשות
-  [e1,e2].forEach((im,j)=>{for(let i=0;i<im.count;i++){const a=rq()*6.283,r=Math.sqrt(rq())*2.4*(j?1.15:.8);oo.position.set(AX-7.5+Math.cos(a)*r,YA+9.12+Math.max(0,2.4-r)*.2*rq()*2,AZ-5.6+Math.sin(a)*r);oo.rotation.set(rq()*3,rq()*3,rq()*3);oo.scale.setScalar(.7+rq()*.8);oo.updateMatrix();im.setMatrixAt(i,oo.matrix)}im.frustumCulled=false;gA.add(im)});
-  const gl=new T.Mesh(new T.CircleGeometry(2.9,20),mGlow);gl.rotation.x=-Math.PI/2;gl.position.set(AX-7.5,YA+9.06,AZ-5.6);gA.add(gl)}
+ // המערכה השלישית (קיום האש): ערימת עצים קטנה (woodSets[2]) – כתוויות בסרטון 25:00
  /* --- מצב העצים במערכות לפי שעה (תמיד ב:ב–ה): לילה – נאכלות והולכות; לפני עלות השחר – גחלים ודשן; סידור חדש; שני גזרי עצים בשחר ובין הערביים --- */
  {const bed=(cx,cz,r,n)=>{const im=new T.InstancedMesh(new T.BoxGeometry(.5,.22,.42),mEmb,n);for(let i=0;i<n;i++){oo.position.set(cx+(rq()-.5)*r,YA+9.1+rq()*.16,cz+(rq()-.5)*r);oo.rotation.set(rq()*.6,rq()*3,rq()*.6);oo.scale.setScalar(.6+rq()*.9);oo.updateMatrix();im.setMatrixAt(i,oo.matrix)}im.frustumCulled=false;gA.add(im);return{im,n}},
    beds=[bed(AX+6.4,AZ+5.6,8,70),bed(AX-7.8,AZ+11.2,4.6,28)];
   const two=[-1.3,1.3].map(d=>{const m=new T.Mesh(new T.BoxGeometry(5.6,1,1),mBark);m.position.set(AX+6.4,YA+12.9,AZ+5.6+d);m.castShadow=true;gA.add(m);return m});
   const at=(P,h)=>{for(let i=1;i<P.length;i++)if(h<=P[i][0]){const p=P[i-1],q=P[i];return p[1]+(q[1]-p[1])*(h-p[0])/(q[0]-p[0]||1)}return P[P.length-1][1]};
   const WB=[[0,.45],[3,.18],[4.5,.12],[4.9,0],[5,0],[5.45,1],[8,.9],[14.2,.65],[14.6,.9],[19,.65],[24,.45]],
-   WK=[[0,0],[4.9,0],[5.4,1],[8,.35],[14.1,.2],[14.5,1],[17.6,.35],[20,.12],[22,0],[24,0]],
+   WK=[[0,0],[4.9,0],[5.35,1],[5.9,.12],[8,.05],[14.2,0],[14.5,1],[15.1,.12],[17.6,.05],[19,0],[24,0]],   // המערכה השנייה: עצי תאנה שנעשים מיד גחלים לקטורת (תמיד ב:ה; הסרט 24:50)
    CH=[[0,.45],[4.9,.35],[5,1],[5.45,1],[8,.78],[14.2,.58],[14.6,.82],[19,.58],[24,.45]];
-  window.altarState=function(h,fk){h=((h%24)+24)%24;const w=[at(WB,h),Math.max(at(WK,h),fk?fk[1]*.6:0)],c=at(CH,h);
+  window.altarState=function(h,fk){h=((h%24)+24)%24;const w=[at(WB,h),at(WK,h),1],c=at(CH,h);
    woodSets.forEach((s,i)=>{s.lm.count=Math.round(w[i]*s.n);s.mats.forEach((m,j)=>m.color.copy(s.base[j]).multiplyScalar(c))});
    beds[0].im.count=Math.round((1-w[0]*.85)*beds[0].n);beds[1].im.count=w[1]>.05||(h>4.9&&h<22)?Math.round((1-w[1]*.85)*beds[1].n):0;
    const log2=(h>=5.4&&h<8)||(h>=14.55&&h<17);two.forEach(m=>m.visible=log2&&w[0]>.7);
@@ -533,7 +531,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
   c.beginPath();c.moveTo(w/2,0);c.bezierCurveTo(w*.72,h*.3,w*1.02,h*.55,w*.8,h*.82);c.bezierCurveTo(w*.7,h*.98,w*.3,h*.98,w*.2,h*.82);c.bezierCurveTo(-w*.02,h*.55,w*.28,h*.3,w/2,0);c.fill();
   const g2=c.createLinearGradient(0,h,0,h*.45);g2.addColorStop(0,'rgba(255,255,225,.95)');g2.addColorStop(1,'rgba(255,235,130,0)');c.fillStyle=g2;c.beginPath();c.ellipse(w/2,h*.8,w*.2,h*.17,0,0,6.3);c.fill()}),mFlS=new T.SpriteMaterial({map:tFl,transparent:true,depthWrite:false,fog:true});
  var fires=[];const fireAt=(x,z,n,k,y0,tag)=>rep(n,i=>{const f=new T.Group(),w=(5.4-i*.35)*k,h=(6.5+i*.8)*k,sp=new T.Sprite(mFlS);sp.scale.set(w,h,1);sp.position.y=h*.46;f.add(sp);f.position.set(x+(rand()-.5)*3*k,YA+y0-.5*k,z+(rand()-.5)*3*k);f.userData.tag=tag;f.userData.i=i;f.userData.n=n;gA.add(f);fires.push(f)});   // להבות: ספרייטים (מונפשים ב-ui.js)
- fireAt(AX+6.4,AZ+5.6,6,1,12.3,0);fireAt(AX-7.8,AZ+11.2,3,.55,10.9,1);fireAt(AX-7.5,AZ-5.6,2,.4,9.4,2);   // 0=המערכה הגדולה, 1=שנייה (קטורת), 2=שלישית (קיום האש); עוצמתן לפי שעה ויום ב-life.js
+ fireAt(AX+6.4,AZ+5.6,6,1,12.3,0);fireAt(AX-7.8,AZ+11.2,3,.55,10.9,1);fireAt(AX-7.5,AZ-5.6,2,.4,10.9,2);   // 0=המערכה הגדולה, 1=שנייה (קטורת), 2=שלישית (קיום האש); עוצמתן לפי שעה ויום ב-life.js
  var altarLight=new T.PointLight(0xff8a30,2,110);altarLight.position.set(AX,YA+14,AZ);gA.add(altarLight);
  [1].forEach(sg=>{const s2=new T.Shape();s2.moveTo(0,0);s2.lineTo(30.7,0);s2.lineTo(13,6);s2.lineTo(0,6);const m=new T.Mesh(new T.ExtrudeGeometry(s2,{depth:1,bevelEnabled:false}),mRamp2);   // רוחב אמה; 13 אמה גג במפלס הסובב ואז ירידה
   m.rotation.y=-Math.PI/2;m.position.set(sg>0?AX+9:AX-8,YA,AZ+15);m.castShadow=m.receiveShadow=true;gA.add(m);COL.push([AX+(sg>0?8:-9),AX+(sg>0?9:-8),AZ+15,AZ+28,YA,YA+6])});
@@ -799,7 +797,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
   {const zs=[-12,-13.7,-15.4,-17.1],n=Math.floor(39/.58),im=new T.InstancedMesh(new T.TorusGeometry(.34,.07,5,10),M.gold,zs.length*n),o=new T.Object3D();
    zs.forEach((d,j)=>rep(n,k=>{o.position.set(-77.9,YH+1.2+k*.58,ZC+d);o.rotation.set(0,k%2?Math.PI/2:0,0);o.updateMatrix();im.setMatrixAt(j*n+k,o.matrix)}));im.frustumCulled=false;gH.add(im)}}   // שרשראות זהב (הסרט 29:06–29:24)
  // ---------- ריהוט האולם: שולחנות שיש/זהב משני צדי הפתח, ספסלים, בית החליפות (סכינים) ובית הכלים (כלי זהב ומנורות)
- [-1,1].forEach(s=>{const m=s<0?M.gold:MV,x=-78.4,z=ZC+s*21.5;box(gH,x,YH+1.25,z,1.5,.2,2.5,m,{ns:1});[[-.6,-1.05],[.6,-1.05],[-.6,1.05],[.6,1.05]].forEach(([a,b])=>box(gH,x+a,YH,z+b,.16,1.25,.16,m,{ns:1}));[-.6,.6].forEach(a=>box(gH,x+a,YH+.3,z,.08,.08,2.1,m,{ns:1}));COL.push([x-.75,x+.75,z-1.25,z+1.25,YH,YH+1.45])});   // שולחן זהב בצפון ושולחן שיש בדרום, נמוכים (הסרט 29:06–29:12)
+ [-1,1].forEach(s=>{const m=s<0?MV:M.gold,x=-78.4,z=ZC+s*21.5;box(gH,x,YH+1.25,z,1.5,.2,2.5,m,{ns:1});[[-.6,-1.05],[.6,-1.05],[-.6,1.05],[.6,1.05]].forEach(([a,b])=>box(gH,x+a,YH,z+b,.16,1.25,.16,m,{ns:1}));[-.6,.6].forEach(a=>box(gH,x+a,YH+.3,z,.08,.08,2.1,m,{ns:1}));COL.push([x-.75,x+.75,z-1.25,z+1.25,YH,YH+1.45])});   // שולחן שיש (מוכסף) בצפון ושולחן זהב בדרום, לפי המצפן בסרטון 32:30; נמוכים (הסרט 29:06–29:12)
  fillCell('x',ZC-31.5,-79.7,1,24,3.2,YH,3);fillCell('x',ZC+25,-79.7,1,12,3.2,YH,0);fillCell('x',ZC+38,-79.7,1,12,3.2,YH,2);
  const il3=new T.PointLight(0xffd8a0,.35,45);il3.position.set(-74,YH+26,ZC);gH.add(il3);
  // ---------- פנים ההיכל: קירות זהב מובלט, רצפת שיש, תקרת זהב, פרוכת כפולה בלי כל פרט חסר
