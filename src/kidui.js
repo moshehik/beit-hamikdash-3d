@@ -157,12 +157,15 @@ ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0)
   if(run){const r=$('dayRate');if(r){r.value='0.05';r.dispatchEvent(new Event('change'))}}
   setAuto(!!run);try{LIFE.setHour(h)}catch(x){}
   const p=typeof pl=='string'?byName(pl):pl;if(p)goto([name,desc,src,p[3],p[4],p[5],p[6]]);else showCard(name,desc,src)};
- const box=document.createElement('div');box.className='kev';const t=document.createElement('b');t.className='kevt';t.textContent='🕰️ אירועים לפי שעה';box.appendChild(t);const g=document.createElement('div');g.className='kevg';box.appendChild(g);
- EV.slice().sort((x,y)=>x[0]-y[0]).forEach(e=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';b.className='kevb';
-  const h=document.createElement('i');h.textContent=hhmm(e[0]);const s=document.createElement('span');s.textContent=e[1];b.appendChild(h);b.appendChild(s);b.onclick=()=>go(e);c.appendChild(b);
-  if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
+ const ICO=['kohanim','kiyor','p_yisrael','mizbeach','mizbeach','heichal','p_slaughter','inside','p_nikanor','p_slaughter','kiyor','mizbeach'];   // סמל לכל אירוע, לפי סדר הרשימה
+ EV.forEach((e,i)=>{e.ic=ICO[i]});
+ const head=t=>{const d=document.createElement('div');d.className='kevh';d.textContent=t;return d};
+ const g=document.createElement('div');g.className='kpg kevg';   /* אותם אריחים כמו ברשת המקומות */
+ EV.slice().sort((x,y)=>x[0]-y[0]).forEach(e=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
+  const h=document.createElement('b');h.className='kevt';h.textContent=hhmm(e[0]);const s=document.createElement('span');s.textContent=e[1];b.appendChild(ico(e.ic,'🕰️'));b.appendChild(s);b.appendChild(h);b.onclick=()=>go(e);c.appendChild(b);
+  if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.setAttribute('aria-label','סיור: '+e[1]);q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
   g.appendChild(c)});
- pw.insertBefore(box,pg)}
+ pw.insertBefore(head('אירועים לפי שעה'),pg);pw.insertBefore(g,pg);pw.insertBefore(head('מקומות'),pg)}
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);
