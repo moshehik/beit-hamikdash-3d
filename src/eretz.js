@@ -136,7 +136,7 @@ const ERETZ=(()=>{
  try{earlyBtn()}catch(e){}
  /* ===== רקע קבוע: הארץ כולה כאופק רחוק (בקנה מידה אמיתי, במטרים; ראשית = הר הבית בקואורדינטות ירושלים) ===== */
  const B_LAT=31.7785,B_LON=35.2345,B_MX=111320*Math.cos(B_LAT*Math.PI/180),B_MZ=111200,B_PIV=740;   /* ראשית המודל המקומי (0,0) = B_LAT,B_LON; x מזרח, z דרום, אמה ≈ 0.5 מ'; גובה 0 ≈ 740 מ' */
- const BD_CFG={vex:2.2,r1:1750,r2:5500,gain:1.15,seam:.18,hmax:.86,hl:34000,hide:9000,m0:2600,m1:7500,near:[.80,.70,.50],nearK:.55};   /* vex: הגזמת גובה ההרים הרחוקים (נכנסת בהדרגה עם המרחק); r1/r2: מטרים מההר – עד r1 הגובה כמו השטח המקומי (terrH), ומ-r2 נתוני SRTM; seam/hmax/hl: ערפל אופק (בקצה השטח המקומי / רחוק מאוד / אורך אקספוננט, מ'); hide: גובה מצלמה (אמות) שמעליו הרקע כבוי */
+ const BD_CFG={vex:2.2,r1:1750,r2:5500,gain:1.15,seam:.18,hmax:.86,hl:34000,hide:3e6,maxZoom:1500000,m0:2600,m1:7500,near:[.80,.70,.50],nearK:.55};   /* vex: הגזמת גובה ההרים הרחוקים (נכנסת בהדרגה עם המרחק); r1/r2: מטרים מההר – עד r1 הגובה כמו השטח המקומי (terrH), ומ-r2 נתוני SRTM; seam/hmax/hl: ערפל אופק (בקצה השטח המקומי / רחוק מאוד / אורך אקספוננט, מ'); hide: גובה מצלמה (אמות) שמעליו הרקע כבוי */
  let bd=null,bdTried=false,bdTL=0;
  const bdEnabled=()=>{try{if(typeof LITE!='undefined'&&LITE)return false;if(/[?&]backdrop=0/.test(location.search))localStorage.setItem('bh_backdrop','0');if(/[?&]backdrop=1/.test(location.search))localStorage.removeItem('bh_backdrop');return localStorage.getItem('bh_backdrop')!=='0'}catch(e){return true}};
  const sm_=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
@@ -159,10 +159,10 @@ const ERETZ=(()=>{
  const plXZ=(lat,lon)=>({x:(lon-B_LON)*B_MX,z:-(lat-B_LAT)*B_MZ});
  function bdPlaces(sc){const g=new THREE.Group();g.name='eretzPlaces';g.visible=false;const list=[];
   PL.forEach(r=>{const p=byId[r[0]],q=plXZ(p.lat,p.lon),km=Math.hypot(q.x,q.z)/1000;
-   if(km<5.5||p.lat<box[2]||p.lat>box[3]||p.lon<box[0]||p.lon>box[1])return;   /* ירושלים והר המשחה כבר בדגם המקומי */
+   if((km<5.5&&p.id!='jerusalem')||p.lat<box[2]||p.lat>box[3]||p.lon<box[0]||p.lon>box[1])return;   /* ירושלים והר המשחה כבר בדגם המקומי */
    const y=bdY(q.x,q.z),m=marker(p);if(m){m.position.set(q.x,y,q.z);g.add(m)}
    const t=label([p.he,(p.conf=='estimated'?'משוער · ':'')+Math.round(km)+' ק״מ'],{fs:56,color:p.conf=='estimated'?'#ffd0a0':null});g.add(t);
-   list.push({id:p.id,rank:p.rank,km,base:new THREE.Vector3(q.x,y,q.z),m,t})});
+   list.push({id:p.id,rank:p.rank,km,farOnly:p.id=='jerusalem',base:new THREE.Vector3(q.x,y,q.z),m,t})});
   sc.add(g);return{g,list,v:new THREE.Vector3()}}
  function plButton(show){let b=$$('ertzPlaces');if(!b){if(!show)return;b=document.createElement('button');b.id='ertzPlaces';b.type='button';
    b.style.cssText='position:fixed;left:70px;bottom:12px;z-index:46;padding:7px 14px;border-radius:18px;border:1px solid #c9a24a;background:rgba(32,24,12,.82);color:#f6e6bd;font:700 14px Heebo,Arial,sans-serif;cursor:pointer;direction:rtl';
@@ -178,6 +178,7 @@ const ERETZ=(()=>{
    P.v.copy(o.t.position).project(c);let vis=P.v.z<1&&Math.abs(P.v.x)<1.1&&Math.abs(P.v.y)<1.1;
    if(vis){const x=(P.v.x+1)/2*W,y=(1-P.v.y)/2*Hh,hh=px*(o.rank<3?1.1:.95),w=hh*o.t.userData.ar,bx=[x-w/2,x+w/2,y-hh/2,y+hh/2];
     vis=!used.some(q=>bx[0]<q[1]&&bx[1]>q[0]&&bx[2]<q[3]&&bx[3]>q[2]);if(vis)used.push(bx)}
+   if(o.farOnly&&d<9000)vis=false;if(o.m)o.m.visible=!o.farOnly||d>=9000;
    o.t.visible=vis})}
  function bdBuild(){return new Promise((res,rej)=>{
   const X=bdAxis((box[0]-B_LON)*B_MX,(box[1]-B_LON)*B_MX,(box[1]-box[0])/(hw-1)*B_MX),Z=bdAxis(-(box[3]-B_LAT)*B_MZ,-(box[2]-B_LAT)*B_MZ,(box[3]-box[2])/(hh-1)*B_MZ),nx=X.length,nz=Z.length;
@@ -218,8 +219,12 @@ const ERETZ=(()=>{
    const dy=typeof day=='number'?day:1,lum=BD_CFG.gain*(.06+.94*Math.pow(dy,.85)),sc=typeof sun!='undefined'&&sun.color?sun.color:null;   /* תאורת יום/ערב/לילה: כמו השמש והשמיים */
    bd.mat.color.setRGB(lum*(sc?.55+.45*sc.r:1),lum*(sc?.55+.45*sc.g:1),lum*(sc?.55+.45*sc.b:1));
    try{plDraw(c,want,f)}catch(e){if(bd.pl)bd.pl.g.visible=false;bd.pl=null;console.warn('ERETZ places off:',e&&e.message||e)}
+   if(wide()&&controls.maxDistance<BD_CFG.maxZoom&&!(typeof WORLD!='undefined'&&WORLD.gOn))controls.maxDistance=BD_CFG.maxZoom;
+   const zk=sm_(9000,90000,camera.position.distanceTo(controls.target));   /* 0 = ליד, 1 = מבט על ארץ שלמה: פחות אובך */
+   bd.U.uMax.value=BD_CFG.hmax+(.12-BD_CFG.hmax)*zk;bd.U.uSeam.value=BD_CFG.seam*(1-zk);bd.U.uL.value=BD_CFG.hl+zk*900000;if(zk>0){bd.U.uFN.value=1e8;bd.U.uFF.value=2e8}
+   const away=Math.hypot(camera.position.x,camera.position.y,camera.position.z)>8500;
    renderer.autoClear=false;renderer.render(bd.sc,c);renderer.clearDepth();
-   scene.background=null;try{renderer.render(scene,camera)}finally{scene.background=bg}
+   if(!away){scene.background=null;try{renderer.render(scene,camera)}finally{scene.background=bg}}
   }catch(e){try{console.warn('ERETZ backdrop error, off:',e&&e.message||e)}catch(x){}bd.ready=false;bd.U.uFade.value=0;renderer.autoClear=ac;scene.background=bg;return false}
   finally{renderer.autoClear=ac}
   return true}
@@ -236,7 +241,11 @@ const ERETZ=(()=>{
     const c=camera.position,mid=[(c.x+s.pos[0])/2,Math.min(8200,Math.max(c.y,s.pos[1])+2600),(c.z+s.pos[2])/2],mt=[(controls.target.x+s.tg[0])/2,s.tg[1],(controls.target.z+s.tg[2])/2];
     window.fly(mid,mt,1.5);setTimeout(()=>{if(seq===goSeq)window.fly(s.pos,s.tg,1.7)},1550)};
   wait();return true}
- const onMap=()=>on||(typeof controls!='undefined'&&Math.hypot(controls.target.x,controls.target.z)>3500);   /* מצב מפה: תצוגת הארץ, או מבט רחוק מהר הבית */
+ const onMap=()=>on||(typeof controls!='undefined'&&(Math.hypot(controls.target.x,controls.target.z)>3500||camera.position.distanceTo(controls.target)>5000));   /* מצב מפה: תצוגת הארץ, או מבט רחוק מהר הבית */
+ const wide=()=>!!(bd&&bd.ready)&&bdEnabled()&&!on;
+ function goAll(){if(!bdEnabled())return false;goSeq++;const seq=goSeq;if(on)hide({restore:false});if(typeof walk!='undefined'&&walk&&typeof setWalk=='function')setWalk(false);bdStart();let n=0;
+  const wait=()=>{if(seq!==goSeq)return;if(!(bd&&bd.ready)){if(++n>150){note('');return}note('טוענים את ארץ ישראל…');return setTimeout(wait,200)}note('');controls.maxDistance=BD_CFG.maxZoom;
+   const q=plXZ(31.75,35.2),X=q.x*2,Z=q.z*2;window.fly([X,980000,Z+360000],[X,0,Z],2.8)};wait();return true}
  function backdrop(v){try{if(v===undefined)return !!(bd&&bd.ready)&&bdEnabled();if(v){localStorage.removeItem('bh_backdrop');bdStart()}else localStorage.setItem('bh_backdrop','0')}catch(e){}return !!(bd&&bd.ready)}
  function backdropInfo(){return bd?{ready:bd.ready,tris:bd.tris,verts:bd.verts,fade:bd.U.uFade.value}:null}
  try{bdSchedule()}catch(e){}
@@ -256,4 +265,4 @@ const ERETZ=(()=>{
    const h=Math.max(d*.02*(u.big?1.15:1),.9);s.scale.set(h*u.ar,h,1);s.visible=vis});
   marks.forEach(m=>{const d=camera.position.distanceTo(m.position),k=Math.max(1.4,Math.min(36,d*.008));m.scale.setScalar(k)})}
  requestAnimationFrame(frame);
- return{show,hide,load,bdDraw,backdrop,backdropInfo,cities,goPlace,spotOf,onMap,place,pos,elev,camAt,flyTo,kmUnit,K,J,EY,YOFF,places:Object.values(byId),regions:RG.map(r=>({id:r[0],he:r[1],lat:r[2],lon:r[3]})),get on(){return on},get loaded(){return built},get hiddenLocal(){return hiddenLocal}}})();
+ return{show,hide,load,bdDraw,backdrop,backdropInfo,cities,goPlace,goAll,wide,maxZoom:BD_CFG.maxZoom,spotOf,onMap,place,pos,elev,camAt,flyTo,kmUnit,K,J,EY,YOFF,places:Object.values(byId),regions:RG.map(r=>({id:r[0],he:r[1],lat:r[2],lon:r[3]})),get on(){return on},get loaded(){return built},get hiddenLocal(){return hiddenLocal}}})();

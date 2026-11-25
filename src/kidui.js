@@ -172,6 +172,8 @@ try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',pa
   PIC={caesarea:'d_city_caesarea',hebron:'d_city_hebron',jaffa:'d_city_jaffa',jericho:'d_city_jericho',shechem:'d_city_shechem',petra:'d_city_petra'},
   km=p=>Math.round(Math.hypot((p.lon-35.2345)*94.6,(p.lat-31.7785)*111.2));
  const g=document.createElement('div');g.className='kpg kevg kcity';
+ {const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';const s=document.createElement('span');s.textContent='כל הארץ מלמעלה';b.appendChild(ico('yerushalayim','🗺️'));b.appendChild(s);
+  b.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}if(!(ERETZ.goAll&&ERETZ.goAll()))ERETZ.show()};c.appendChild(b);g.appendChild(c)}
  ERETZ.places.filter(p=>KINDS[p.kind]).slice().sort((a,b)=>km(a)-km(b)).forEach(p=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
   const s=document.createElement('span');s.textContent=p.he+(p.conf=='estimated'?' (?)':'');const d=document.createElement('b');d.className='kevt';d.textContent=km(p)+' ק״מ';
   const ic=ico(PIC[p.id]?'':KINDS[p.kind],'🏙️');
