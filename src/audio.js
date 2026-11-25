@@ -67,16 +67,24 @@ const AUD=(()=>{
   H('play',()=>{if(tour())SV.play();else resume()});H('pause',()=>{if(tour())SV.pause();else pause()});H('stop',()=>{if(tour())SV.pause();else{stop();msState('paused')}});
   H('previoustrack',()=>{if(tour())SV.step(-1)});H('nexttrack',()=>{if(tour())SV.step(1)})}
  function msMeta(key){try{if(!navigator.mediaSession||typeof MediaMetadata=='undefined')return;const S=typeof SV!='undefined'&&SV.S;const st=S&&S.sc&&S.sc.steps[S.idx];navigator.mediaSession.metadata=new MediaMetadata({title:(S&&S.sc?S.sc.name:'הקראה')+(S?' · שלב '+(S.idx+1):''),artist:'בית המקדש השני',album:'סדרי העבודה'})}catch(e){}}
+ /* הודעה גלויה כשההקראה לא מתנגנת – כדי שיהיה ברור למה אין קול */
+ function warn(t){let d=document.getElementById('narrWarn');if(!d){d=document.createElement('div');d.id='narrWarn';d.style.cssText='position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:60;background:#5b1d12;color:#fff;border:1px solid #f0b38a;border-radius:10px;padding:8px 16px;font:15px Arial;direction:rtl;max-width:90vw';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent=t;clearTimeout(warn.t);warn.t=setTimeout(()=>d.remove(),9000)}
  function narr(key,rate,onEnd){stop(true);clearTimeout(duckT);const e=NR[key];if(!narrWanted||!e){setDuck(1);onEnd&&onEnd();return false}
   const a=new Audio(blobUrl(key,e[0]));a.playbackRate=Math.max(.5,Math.min(2,rate||1));const c={a,key,end:onEnd};cur=c;msInit();msMeta(key);msState('playing');
-  const fin=err=>{if(cur!==c)return;cur=null;clearTimeout(duckT);duckT=setTimeout(()=>{if(!cur)setDuck(1)},350);onEnd&&onEnd(err===true)};a.onended=()=>fin();a.onerror=()=>fin(true);
-  setDuck(.2);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>fin(true));return true}
+  const fin=err=>{if(cur!==c)return;cur=null;clearTimeout(duckT);duckT=setTimeout(()=>{if(!cur)setDuck(1)},350);onEnd&&onEnd(err===true)};let tried=false;
+  const recover=()=>{if(cur!==c||tried)return;tried=true;const u=e[0];setTimeout(()=>{if(cur===c&&!c.failed){warn('קובץ הקול של ההקראה לא נטען');fin(true)}},12000);
+   if(u.slice(0,5)=='data:'){warn('ההקראה לא התנגנה במחשב הזה');fin(true);return}
+   /* ניסיון שני: מורידים את הקובץ כנתונים ומנגנים אותו מהזיכרון (יש סינונים שחוסמים רק ניגון ישיר) */
+   fetch(u).then(r=>{if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw 0;return r.arrayBuffer()}).then(buf=>{if(cur!==c)return;c.failed=true;a.onerror=()=>fin(true);a.src=BU[key]=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));a.playbackRate=Math.max(.5,Math.min(2,rate||1));if(!c.userPaused)return a.play()})
+    .catch(()=>{if(cur!==c)return;delete BU[key];warn('קובץ הקול של ההקראה לא נטען – ייתכן שהסינון במחשב חוסם קבצי שמע');fin(true)})};
+  a.onended=()=>fin();a.onerror=recover;
+  setDuck(.2);const pr=a.play();if(pr&&pr.catch)pr.catch(x=>{if(cur!==c)return;const n=x&&x.name;if(n=='NotAllowedError'){warn('הדפדפן חסם את הקול – לחצו פעם אחת על המסך ואז הפעילו שוב את השלב');fin(true)}else if(n!='AbortError')recover()});return true}
  /* טעינה מוקדמת של הקראות חיצוניות (קבצי a/*.mp3) – השלב הבא כבר בדרך כשהנוכחי מסתיים */
  const PF={};function prefetch(key){const e=NR[key];if(!e||e[0].slice(0,5)=='data:'||PF[key])return;PF[key]=1;try{fetch(e[0]).then(r=>r.blob()).catch(()=>{delete PF[key]})}catch(x){}}
  const has=key=>!!NR[key];
  const dur=key=>NR[key]?NR[key][1]:0;
- function pause(){if(cur&&!cur.a.paused)cur.a.pause();msState('paused')}
- function resume(){if(cur&&cur.a.paused){const pr=cur.a.play();if(pr&&pr.catch)pr.catch(()=>{})}if(cur)msState('playing')}
+ function pause(){if(cur)cur.userPaused=true;if(cur&&!cur.a.paused)cur.a.pause();msState('paused')}
+ function resume(){if(cur)cur.userPaused=false;if(cur&&cur.a.paused){const pr=cur.a.play();if(pr&&pr.catch)pr.catch(()=>{})}if(cur)msState('playing')}
  function rate(r){if(cur)cur.a.playbackRate=Math.max(.5,Math.min(2,r))}
  function setNarr(on){narrWanted=on;LS.set('bh_narr',on?'1':'0');if(!on)stop();btn()}
  /* אתחול: לחיצה ראשונה בדף מפעילה מנגינה (מדיניות הדפדפן) */

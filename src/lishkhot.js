@@ -72,7 +72,7 @@ function door(d,x0,x1,z0,z1,t,y0){const al=d.s=='n'||d.s=='s',w=d.w,h=d.h,nz=d.s
  let p=at(0,io+.05),q=sz(w+3,t+.5);G(p[0],y0+h,p[1],q[0],.8,q[1]);
  const rad=w/2+.4,f=new T.Mesh(new T.CircleGeometry(rad,20,0,Math.PI),M.fan),fp=at(0,.1);f.position.set(fp[0],y0+h+.8,fp[1]);f.rotation.y=d.s=='n'?Math.PI:d.s=='s'?0:d.s=='e'?Math.PI/2:-Math.PI/2;g.add(f);
  q=sz(w+4.6,t+1.1);B(p[0],y0+h+.8+rad,p[1],q[0],.55,q[1],0xe9e1cc);
- [-1,1].forEach(s=>{const lp=at(s*(w/2-.2),w/4+.5),lq=sz(.28,w/2-.2);box(g,lp[0],y0,lp[1],lq[0],h-.3,lq[1],M.gdoor,{ns:1})})}
+ if(!d.noLeaf)[-1,1].forEach(s=>{const lp=at(s*(w/2-.2),w/4+.5),lq=sz(.28,w/2-.2);box(g,lp[0],y0,lp[1],lq[0],h-.3,lq[1],M.gdoor,{ns:1})})}
 function shell(x0,x1,z0,z1,h,doors,o){const t=o.t||1.5,y0=o.y0==null?Y:o.y0,Gs={n:[],s:[],e:[],w:[]};
  doors.forEach(d=>Gs[d.s].push({c:d.c,w:d.w,h:d.h,nd:1}));
  wall(g,'x',z0+t/2,x0+t,x1-t,y0,h,t,M.stone,Gs.n);wall(g,'x',z1-t/2,x0+t,x1-t,y0,h,t,M.stone,Gs.s);wall(g,'z',x0+t/2,z0,z1,y0,h,t,M.stone,Gs.w);wall(g,'z',x1-t/2,z0,z1,y0,h,t,M.stone,Gs.e);
@@ -91,7 +91,7 @@ const ladder=(x,z,ax,h,col)=>{const d=ax=='x';[-.8,.8].forEach(o=>B(d?x+o:x,Y,d?
 
 /* ================= בית המוקד (אולם מקומר; הוקטן ל-40×15 כדי לא לחפוף את גוף ההיכל שמתחיל ב-z=-107.5) ================= */
 {const cx=-76,cz=-117;
- shell(-96,-56,-125,-110,22,[{s:'n',c:-68,w:9,h:16,nf:1},{s:'e',c:-117,w:8,h:13},{s:'w',c:-117,w:6,h:10,nf:1}],{lin:mk(0xd9bfa8),ceil:mk(0xf1e3cc)});
+ shell(-96,-56,-125,-110,22,[{s:'n',c:-68,w:9,h:16,nf:1},{s:'e',c:-116,w:8,h:13,noLeaf:1},{s:'e',c:-122,w:2.2,h:5,nf:1},{s:'w',c:-117,w:6,h:10,nf:1}],{lin:mk(0xd9bfa8),ceil:mk(0xf1e3cc)});
  const md=new T.Mesh(new T.CylinderGeometry(5.6,5.6,.1,40),mMos);md.position.set(cx,Y+.1,cz);md.receiveShadow=true;g.add(md);              // ריצוף פסיפס עגול סביב המדורה
  Cy(cx,Y+.1,cz,1.3,.7,0x8a5a28);Cy(cx,Y+.8,cz,1.9,.4,0xa87438);Cy(cx,Y+1.2,cz,1.6,.1,0x1a120c);COL.push([cx-1.9,cx+1.9,cz-1.9,cz+1.9,Y,Y+1.6]);   // בור האש העגול
  const co=new T.Mesh(new T.CylinderGeometry(1.5,1.5,.12,18),mk(0x401408,{emissive:0x6a2008}));co.position.set(cx,Y+1.3,cz);g.add(co);
@@ -108,14 +108,20 @@ const ladder=(x,z,ax,h,col)=>{const d=ax=='x';[-.8,.8].forEach(o=>B(d?x+o:x,Y,d?
  rep(14,i=>{B(-93.3+i*2.3,Y+1.2,-110.9,1.3,.3,.7,0xdadbe0);B(-93.3+i*2.3,Y+1.5,-110.9,1.1,.25,.6,0xe8d9b8)});
  for(let k=0;k<5;k++){const p=(155+k*12.5)*Math.PI/180,bx=cx+4.2*Math.cos(p),bz=cz+4.2*Math.sin(p);B(bx,Y,bz,2.4,1.3,1.3,0xe2d3ba,{ry:-(p+Math.PI/2)});COL.push([bx-1.1,bx+1.1,bz-1.1,bz+1.1,Y,Y+1.3])}   // ספסל עגול סביב האש
  Jr(-59.2,Y,-112.2,3.2,0xa8522a);Jr(-60.9,Y,-111.8,2.6,0x8f4524);COL.push([-61.8,-58.3,-113.2,-110.8,Y,Y+3]);                       // כדים
- B(-60,Y+5,-123.2,5,3,.2,0x5a3a20);rep(8,i=>{G(-62+i*.62,Y+5.3,-123.0,.18,1.6,.12);G(-62+i*.62,Y+6.8,-123.0,.55,.5,.12)});   // לוח מפתחות העזרה
+ B(-66,Y,-117.2,1.15,.06,1.15,0xf6f2ea);{const r=new T.Mesh(new T.TorusGeometry(.17,.035,6,16),M.gold);r.rotation.x=-Math.PI/2;r.position.set(-66,Y+.1,-117.2);g.add(r)}   // מפתחות העזרה: תחת טבלת שיש ברצפה עם טבעת (הסרט 08:54, תמיד א:א)
+ // בית המוקד אל העזרה: הדלת הגדולה (סגורה בלילה) ולידה הפשפש שבו נכנסים לבלוש את העזרה (מידות א:ז; תמיד א:ג; הסרט 13:54)
+ doorPair(g,{name:'moked',ax:'z',fix:-56.45,c:-116,w:8,h:13,y:Y,mat:M.gdoor,in:-1,open:[[5.2,19]]});
+ doorPair(g,{name:'moked-pishpesh',ax:'z',fix:-56.35,c:-122,w:2.2,h:5,y:Y,mat:M.gdoor,in:-1,one:1,t:.25,reach:3.5,open:[[4.25,5.2]]});
+ [-55.9,-57.6].forEach(x=>{[-1.25,1.25].forEach(q=>box(g,x,Y,-122+q,.26,5.2,.28,M.gold,{ns:1}));box(g,x,Y+5.05,-122,.26,.3,2.8,M.gold,{ns:1});
+  const f=new T.Mesh(new T.TorusGeometry(1.1,.09,6,16,Math.PI),M.gold);f.rotation.y=Math.PI/2;f.position.set(x,Y+5.35,-122);g.add(f)});
+ rep(7,i=>B(-94.05,Y+1.5+i*.6,-121.6,.6,.15,.15,0x1c1712));   // טור יתדות בקיר (הסרט 07:12)
  B(-86,Y+7,-123.2,6,.2,.2,0x5a3a20);rep(6,i=>B(-88.2+i*.9,Y+3.2,-123.2,.7,3.6,.12,0xefe9dc));                                    // קולב בגדים ומגבות
  [-89,-83,-77,-71,-65].forEach(x=>box(g,x,Y+4,-110.65,5.2,12,.15,M.gdoor,{ns:1}));[-91.5,-85.5,-79.5].forEach(x=>box(g,x,Y+4,-123.35,5.2,12,.15,M.gdoor,{ns:1}));   // לוחות זהב מגולפים
  [-70,-86].forEach(x=>Tc(x,Y+9,-110.8));[-62,-92].forEach(x=>Tc(x,Y+9,-123.2));[-122.5,-112].forEach(z=>Tc(-57.9,Y+9,z));[-122,-112].forEach(z=>Tc(-94.1,Y+9,z));
  const dome=new T.Mesh(new T.SphereGeometry(1,28,10,0,6.283,0,Math.PI/2),mk(0xc9c0aa,{roughness:.9}));dome.scale.set(20.5,9,9);dome.position.set(cx,Y+22.5,cz);dome.castShadow=true;g.add(dome);ROOFS.push(dome);
  sph(g,cx,Y+31.8,cz,1.1,M.gold);
  lbl('לשכת בית המוקד · כיפה',cx,Y+34,cz,'azarah',170);lbl('מדורת בית המוקד',cx,Y+7,cz,'azarah',55);lbl('אצטבאות אבן · זקני בית אב ישנים',-85,Y+4,-113,'azarah',45);
- lbl('מפתחות העזרה',-60,Y+9,-123,'azarah',40);lbl('פתח למסיבה · יורדים לבית הטבילה',-95.5,Y+11,-117,'azarah',40);lbl('פתח לעזרה',-56,Y+14,-117,'azarah',40);lbl('ספסל עגול',-79,Y+3,-117,'azarah',35)}
+ lbl('מפתחות העזרה',-66,Y+3,-117.2,'azarah',40);lbl('פתח למסיבה · יורדים לבית הטבילה',-95.5,Y+11,-117,'azarah',40);lbl('פתח לעזרה',-56,Y+14,-117,'azarah',40);lbl('ספסל עגול',-79,Y+3,-117,'azarah',35)}
 /* ---- בית המוקד בולט החוצה מן הקיר הצפוני (תרשים התפארת ישראל: חצי בפנים וחצי בחוץ): החצי החיצוני (חול) 40×14, מחובר בפתח הצפוני אל האולם המקומר ---- */
 {const X0=-96,X1=-56,Z0=-139,Z1=-125;
  shell(X0,X1,Z0,Z1,22,[{s:'s',c:-68,w:9,h:16,nf:1}],{lin:mk(0xd9bfa8),ceil:mk(0xf1e3cc),fl:fMar});
@@ -309,11 +315,11 @@ light(0xffb870,1,48,SX+2.7,2,SZ);
   lbl('לשכת עושי חביתין',13.5,YI+13,c,'azarah',130);lbl('מחבתות חביתין',16,YI+7.5,c-5,'azarah',35);lbl('תנור וגחלים',15,YI+3,c+7.6,'azarah',35);lbl('כדי שמן',13.6,YI+3.5,c+6,'azarah',30)}});
 
 /* ================= דלתות ניקנור (ארד מגולף, פתוחות לתוך העזרה) ================= */
-[-1,1].forEach(s=>box(g,9.5,YI,ZC+s*5.1,5,19.4,.3,M.nikn,{ns:1}));
+doorPair(g,{name:'nicanor',ax:'z',fix:12.15,c:ZC,w:10,h:19.4,y:YI,mat:M.nikn,in:-1,open:[[5.2,19]]});
 
 /* ================= שערי הצפון והדרום: מסגרת, עמודי שיש, חלונות קשתיים, דלתות זהב פתוחות (לחיי המדרגות והכדורים נבנים ב-app.js: bal) ================= */
 {[[-151,'n'],[-121,'n'],[-116,'s'],[-43,'s'],[-27,'s'],[-11,'s']].forEach(([gx,sd])=>{const n=sd=='n',fz=n?-130:15,wz=n?-127.5:12.5,o=n?-1:1,ry=n?Math.PI:0;
-  [-1,1].forEach(s=>box(g,gx+s*4.75,Y,wz,.3,19.4,4.4,M.gdoor,{ns:1}));
+  doorPair(g,{name:'azarah-'+gx,ax:'x',fix:wz+o*2.3,c:gx,w:10,h:19.4,y:Y,mat:M.gdoor,in:-o,open:[[5.2,19]]});   // שערי העזרה: נפתחים עם שער ההיכל ונסגרים לערב
   [-1,1].forEach(s=>{Cy(gx+s*6.4,Y-.5,fz+o*.9,.85,20.7,0xe9e1cc);G(gx+s*6.4,Y+19.6,fz+o*.9,2.1,.7,2.1)});
   const GT=[[-151,'n'],[-121,'n'],[-116,'s'],[-43,'s'],[-27,'s'],[-11,'s']],free=(wx)=>!GT.some(([x2,s2])=>s2==sd&&x2!=gx&&Math.abs(wx-x2)<8.4);   // חלון לא יוצב מול פתח של שער שכן (היה תלוי באוויר)
   [8.8,11.8].forEach(d=>[-1,1].forEach(s=>{if(free(gx+s*d))Wn(gx+s*d,Y+5,fz,ry,1.1)}));[-1,0,1].forEach(k=>{if(free(gx+k*5))Wn(gx+k*5,Y+27,fz,ry,.9)})});

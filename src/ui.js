@@ -74,7 +74,7 @@ P.forEach(p=>{if(p[0]=='sec'){const d=document.createElement('div');d.className=
 /* ---------- טיסה למקום ---------- */
 let tw=null;
 function fly(pos,tg,dur=1.8){tw={t:0,dur,p0:camera.position.clone(),t0:controls.target.clone(),p1:new T.Vector3(...pos),t1:new T.Vector3(...tg)}}
-function goto(p){const [name,desc,src,cam,tg,wk,cut]=p;showCard(name,desc,src);
+function goto(p){try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(e){}const [name,desc,src,cam,tg,wk,cut]=p;showCard(name,desc,src);
  if(cut){$('cut').value=cut.k||cut.cut;$('cutv').value=cut.v;$('lRoof').checked=cut.roofs;ROOFS.forEach(r=>r.visible=cut.roofs)}
  else{if($('cut').value){$('cut').value='';}if(!$('lRoof').checked){$('lRoof').checked=true;ROOFS.forEach(r=>r.visible=true)}}
  applyCut();
@@ -97,12 +97,16 @@ function walkTo(x,z,yd,fl){const f1=fl===undefined?floorY(x,z):floorY(x,z,fl),d=
  let da=yd*Math.PI/180-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));wt={t:0,dur:Math.min(3.2,Math.max(.9,d/42)),x0:px,z0:pz,a0:yaw,da,x1:x,z1:z,fl:f1}}
 function teleport(x,z,yd,fl){wt=null;px=x;pz=z;yaw=yd*Math.PI/180;pitch=0;pfl=fl===undefined?floorY(x,z):floorY(x,z,fl);py=pfl+EYE}
 function stopTour(){try{if(typeof SV!='undefined'&&SV.isOpen)SV.stop()}catch(e){}}   /* מעבר למצב אחר באתר עוצר את הסיור וההקראה */
-function setWalk(on){if(on)stopTour();walk=on;controls.enabled=!on;$('bWalk').textContent=on?'🛰️ חזרה למבט־על':'🚶 טיול ברגל';$('lookb').style.display='none';$('hint').style.display=on?'block':'none';
+function setWalk(on){if(on)stopTour();walk=on;document.documentElement.dataset.walk=on?'1':'0';   /* הסרגל העליון קורא מכאן אם הולכים */controls.enabled=!on;$('bWalk').textContent=on?'🛰️ חזרה למבט־על':'🚶 טיול ברגל';$('lookb').style.display='none';$('hint').style.display=on?'block':'none';
  if(on){$('hint').textContent='חיצים: ↑↓ קדימה/אחורה, ←→ סיבוב · Shift+↑↓ מבט למעלה/למטה · רווח עצירה · גרירה ↕ קדימה/אחורה, החלקה צידה בשתי אצבעות – סיבוב · לחיצה על נקודה בקרקע – הולכים אליה · W A S D · כפתור ימני / Shift+גרירה – הסתכלות · Z ישר · Esc ליציאה · שלט: PageUp/PageDown פנייה, כפתור ריבוע הליכה/עצירה · 🎤 פקודות קול: קדימה, אחורה, ימינה, שמאלה, עצור';
   const pw=(pendingWalk&&pendingTg&&Math.hypot(controls.target.x-pendingTg[0],controls.target.z-pendingTg[2])<40)?pendingWalk:null;pendingWalk=null;   /* נקודת ההליכה של תחנה תקפה רק אם עדיין מסתכלים עליה */
   const w=pw||(()=>{const t=controls.target,c=camera.position,dx=t.x-c.x,dz=t.z-c.z;return[t.x,t.z,Math.hypot(dx,dz)>1?Math.atan2(dx,-dz)*180/Math.PI:0,t.y>8?t.y:undefined]})();   /* מעבר ממבט־על לטיול: נשארים באותו מקום (מרכז המבט) ובאותו כיוון מבט */let[x,z,y,fl]=w;teleport(x,z,y,fl);camera.rotation.order='YXZ'}
  else{const f=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));camera.rotation.set(0,0,0);const fy=(Math.abs(px)<252&&Math.abs(pz)<252&&pfl<0)?0:floorY(px,pz,pfl>0&&floorY(px,pz)<-5?pfl:undefined);controls.target.set(px,fy,pz);camera.position.set(px-f.x*60,fy+45,pz-f.z*60);controls.update()}}
 $('bWalk').onclick=()=>setWalk(!walk);
+/* "מלמעלה" כשכבר לא הולכים: מתרוממים אל מבט מלמעלה על המקום שמסתכלים בו; מרחוק – חוזרים אל המבט על הר הבית */
+function overView(){try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(e){}const t=controls.target,c=camera.position;
+ if(Math.hypot(t.x,t.z)>3500){const p=P.find(x=>x[0]!='sec'&&x[0].indexOf('מבט על')==0);if(p)goto(p);return}
+ const dx=c.x-t.x,dz=c.z-t.z,L=Math.hypot(dx,dz)||1,d=Math.max(90,c.distanceTo(t));fly([t.x+dx/L*d*.5,t.y+d*.87,t.z+dz/L*d*.5],[t.x,t.y,t.z],1.2)}
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Escape'){if(mapOpen)openMap(false);else if(kidOpen)openKids(false);else if(walk)setWalk(false)}if(e.code=='KeyH'){['side','ctl','mini'].forEach(i=>{const d=$(i);d.style.display=d.style.display=='none'?'':'none'})}});
 addEventListener('keyup',e=>keys[e.code]=0);
 /* ===== ניווט אחיד במבט־על ובטיול (משה, 24.11.2026) – כמו "גוגל ארת'" =====
@@ -117,7 +121,8 @@ function navOrbit(dt){if(walk||!controls.enabled||mapOpen||kidOpen)return;
  const sh=keys.ShiftLeft||keys.ShiftRight;let fw=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),tr=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),alt=(keys.NavUp?1:0)-(keys.NavDown?1:0);
  if(sh&&fw){alt+=fw;fw=0}
  if(!fw&&!tr&&!alt)return;userTook();const dist=camera.position.distanceTo(controls.target),sp=Math.max(8,dist*.7)*dt;
- if(tr)orbitRot(tr*1.1*dt);if(fw||alt)orbitMove(fw*sp,0,alt*Math.max(6,dist*.5)*dt)}
+ const map=mapMode();if(tr&&!map)orbitRot(tr*1.1*dt);if(fw||alt||(tr&&map))orbitMove(fw*sp,map?tr*sp:0,alt*Math.max(6,dist*.5)*dt)}   /* במצב מפה החיצים ימינה/שמאלה מזיזים לצדדים */
+function mapMode(){try{return typeof ERETZ!='undefined'&&!!ERETZ.onMap&&ERETZ.onMap()}catch(e){return false}}
 function navStop(){wt=null;tw=null;try{if(typeof REMOTE!='undefined')REMOTE.A.stop()}catch(e){}['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','NavUp','NavDown'].forEach(k=>keys[k]=0)}
 addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable);if(typ||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code=='Space'&&!(t&&t.tagName=='BUTTON')){e.preventDefault();navStop()}else if(e.code.startsWith('Arrow'))e.preventDefault()},true);
@@ -126,7 +131,7 @@ addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.ta
 let drag=false,lx=0,ly=0,dragLook=false,odrag=false;const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{if(!walk&&controls.enabled&&e.pointerType=='mouse'&&e.button==0){odrag=true;lx=e.clientX;ly=e.clientY;userTook();cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('pointermove',e=>{if(odrag&&!walk){const ddx=e.clientX-lx,ddy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const dist=camera.position.distanceTo(controls.target),k=Math.max(.05,dist*.0025);
-  if(e.shiftKey)orbitMove(ddy*k,-ddx*k,0);else orbitMove(ddy*k,0,0)}});
+  if(e.shiftKey||mapMode())orbitMove(ddy*k,-ddx*k,0);else orbitMove(ddy*k,0,0)}});   /* במצב מפה: גרירה לכל כיוון, גם לצדדים */
 ['pointerup','pointercancel'].forEach(ev=>cvs.addEventListener(ev,()=>odrag=false));
 cvs.addEventListener('pointerdown',e=>{if(walk){drag=true;dragLook=e.button==2||e.shiftKey;lx=e.clientX;ly=e.clientY;cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('contextmenu',e=>{if(walk)e.preventDefault()});
@@ -148,7 +153,7 @@ function clickWalk(e){camera.updateMatrixWorld();const r=cvs.getBoundingClientRe
  let da=Math.atan2(dx,-dz)-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));wt={t:0,dur:Math.min(14,Math.max(.6,L/20)),x0:px,z0:pz,a0:yaw,da,x1:ex,z1:ez,fl:ef}}
 cvs.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&!mapOpen&&!kidOpen){e.preventDefault();e.stopImmediatePropagation();userTook();const a=Math.max(-60,Math.min(60,e.deltaX))*.004;if(walk)yaw+=a;else orbitRot(a);return}if(walk){e.preventDefault();pitch=Math.max(-1.5,Math.min(1.5,pitch-Math.sign(e.deltaY)*.12))}},{passive:false,capture:true});
 [['lkU','KeyR'],['lkD','KeyF']].forEach(([i,k])=>{const b=$(i);['pointerdown'].forEach(ev=>b.addEventListener(ev,e=>{keys[k]=1;e.preventDefault()}));['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
-const blocked=(x,z,f)=>{for(const c of COL)if(!(c[6]&&!c[6].visible)&&f+1<c[5]&&f+4>c[4]&&x>c[0]-RAD&&x<c[1]+RAD&&z>c[2]-RAD&&z<c[3]+RAD)return true;return false};
+const blocked=(x,z,f)=>{if(typeof doorBlocks=='function'&&doorBlocks(x,z,f,RAD))return true;for(const c of COL)if(!(c[6]&&!c[6].visible)&&f+1<c[5]&&f+4>c[4]&&x>c[0]-RAD&&x<c[1]+RAD&&z>c[2]-RAD&&z<c[3]+RAD)return true;return false};
 const inBounds=(x,z)=>Math.abs(x)<3200&&Math.abs(z)<3200;
 function stepWalk(dt){if(wt&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight))wt=null;
  if(wt){wt.t+=dt;const u=Math.min(1,wt.t/wt.dur),e=u*u*(3-2*u);px=wt.x0+(wt.x1-wt.x0)*e;pz=wt.z0+(wt.z1-wt.z0)*e;yaw=wt.a0+wt.da*e;pfl=floorY(px,pz,pfl);const bob=Math.sin(wt.t*9)*.07*Math.sin(u*Math.PI);py+=(pfl+EYE+bob-py)*Math.min(1,dt*14);camera.position.set(px,py,pz);camera.rotation.set(pitch,-yaw,0);if(u>=1){pfl=wt.fl;wt=null}return}
@@ -199,6 +204,7 @@ const clock=new T.Clock();let fr=0;
 function loop(){requestAnimationFrame(loop);if(mapOpen||kidOpen)return;const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  if(tw){tw.t+=dt/tw.dur;const k=Math.min(1,tw.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
  SV.update(dt);if(walk)stepWalk(dt);else{navOrbit(dt);controls.update()}
+ if(typeof stars!='undefined'){stars.position.copy(camera.position);stars.visible=camera.position.y<500&&Math.hypot(camera.position.x,camera.position.z)<6000}   /* הכוכבים בשמיים, סביב הצופה – ולא כדור סביב ירושלים */
  LIFE.update(dt,t);CROWD.update(t,dt);if(typeof CITY2!='undefined')CITY2.update(dt,t);ambUpdate&&ambUpdate(t,dt);
  fires.forEach((f,i)=>{const kk=f.userData.k==null?1:f.userData.k;f.scale.set((1+.15*Math.sin(t*9+i))*kk,(1+.3*Math.sin(t*7+i*2))*kk,(1+.15*Math.cos(t*8+i))*kk);f.rotation.y=t*2+i});
  smoke.forEach(s=>{const p=(t*.045+s.userData.p)%1;s.position.set(-26+Math.sin(p*9+s.userData.p*20)*1.6*p,YA+16+p*120,-43+Math.cos(p*7)*1.4*p);const sc=6+p*26;s.scale.set(sc,sc,1);s.material.opacity=.55*(1-p)*Math.min(1,p*8)});
@@ -209,9 +215,23 @@ renderer.setSize(innerWidth,innerHeight);setTime(11);applyCut();
 PERIODS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n+' ('+p.yr+')';$('per').appendChild(o)});
 function setPeriod(i){curPer=+i;PGS.forEach(g=>{const u=g.userData;g.visible=curPer>=u.min&&curPer<=u.max});$('per').value=curPer;const P0=PERIODS[curPer];$('perChip').textContent='תקופה: '+P0.n+' · '+P0.yr+' – לחצו למפה';mapRefresh();renderer.shadowMap.needsUpdate=true;if(!mapOpen)showCard(P0.n+' · '+P0.yr,P0.txt+' '+P0.tem,'יוספוס · משנה · ממצאים ארכאולוגיים')}
 $('per').onchange=e=>setPeriod(e.target.value);
+/* "סיור מלמעלה": טיסה אוטומטית סביב הר הבית עם הסבר בכל צד; כל לחיצה, גלגלת או מקש עוצרים אותה */
+let flyTok=0;
+function flyOver(){const tok=++flyTok,i0=P.findIndex(p=>p[0]!='sec'&&p[0].indexOf('מבט על')==0);if(i0>=0)goto(P[i0]);
+ const pt=(deg,R,H)=>{const a=deg*Math.PI/180;return[R*Math.cos(a),H,-20+R*Math.sin(a)]},T0=[0,0,-20];   /* x מזרח, z דרום */
+ const L=[[0,620,360,T0,'ממזרח','שער המזרח של הר הבית, שעליו צורת שושן הבירה, ופנימה ממנו עזרת הנשים.','משנה, מידות א:ג'],[45,620,360,T0],
+  [90,620,360,T0,'מדרום','שני שערי חולדה, המשמשים כניסה ויציאה. רוב השטח הפנוי של הר הבית הוא בדרום.','משנה, מידות א:ג; ב:א'],[135,620,360,T0],
+  [180,620,360,T0,'ממערב','שער קיפונוס. מאחורי ההיכל נשאר המעט שבשטחים.','משנה, מידות א:ג; ב:א'],[225,620,360,T0],
+  [270,620,360,T0,'מצפון','שער טדי, שלא היה משמש כניסה רגילה.','משנה, מידות א:ג'],[315,520,320,T0],
+  [20,230,190,[-30,16,-57],'העזרה וההיכל','קרוב יותר: עזרת הנשים, שער ניקנור, העזרה, המזבח וההיכל.','משנה, מידות ב:ה–ו; ה:א'],
+  [0,620,420,T0,'הר הבית כולו','חמש מאות אמה על חמש מאות אמה. אפשר לבחור מקום ברשימת המקומות.','משנה, מידות ב:א']];
+ const stop=()=>{if(flyTok===tok){flyTok++;tw=null}off()},off=()=>['pointerdown','wheel','keydown'].forEach(ev=>removeEventListener(ev,stop,true));
+ let k=0;const next=()=>{if(flyTok!==tok)return off();if((typeof SV!='undefined'&&SV.isOpen)||walk||mapOpen||kidOpen){flyTok++;return off()}
+  if(k>=L.length)return off();const[deg,R,H,tg,name,text,src]=L[k++];fly(pt(deg,R,H),tg,name?4.2:3);if(name)showCard('סיור מלמעלה · '+name,text,src);setTimeout(next,name?7200:3100)};
+ setTimeout(()=>{if(flyTok!==tok)return;['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,stop,true));next()},1900)}
 /* דף כניסה: בחירת מסלול */
 {const L=$('landing'),hide=()=>{L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out'))L.style.display='none'},650)};
- const act={model:()=>{},top:()=>{const i=P.findIndex(p=>p[0]!='sec'&&p[0].indexOf('מבט על')==0);if(i>=0)goto(P[i]);if(typeof window.startTopTour=='function')window.startTopTour()},   /* "סיור מלמעלה": מבט־על על הר הבית; אם קיים window.startTopTour (סיור מצלמה אוטומטי) – מופעל */
+ const act={model:()=>{},top:()=>flyOver(),   /* "סיור מלמעלה": טיסה מעל הר הבית (לא סיור סדרי העבודה) */
   tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>openMap(true),kids:()=>openKids(true),about:()=>{$('about').style.display='flex'},
   ark:()=>{const c=$('lArk');c.checked=true;c.onchange();const i=P.findIndex(p=>p[0]=='קודש הקדשים');if(i>=0)goto(P[i])}};
  {const toBlob=u=>{try{const i=u.indexOf(','),s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))}catch(e){return null}};   /* תמונה מ-blob: ולא data-URI (נטפרי: blob מקומי עובר) */
