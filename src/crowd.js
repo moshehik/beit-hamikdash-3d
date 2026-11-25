@@ -549,7 +549,7 @@ let STOOL=null;
  /* רשימת ישויות חיות (לבדיקות tools/audit-people.mjs): כל דמות במופעים/יחידות + שחקני people.js */
  function entities(){const L=[];ALL.forEach(a=>{L.push({uid:a.uid,id:a.sp.id,x:a.x,y:a.y,z:a.z,mode:a.mode,why:(a.life&&!a.sp.why)?0:1,seated:!!a.sp.seated,sc:a.s,pop:a.sp.pop||a.sp.make})});
   ACTORS.forEach(c=>{if(c.state!='away')L.push({uid:'act:'+c.id+':'+c.gen,id:c.id,x:c.x,y:c.y,z:c.z,mode:c.state,why:1,seated:false,sc:1,pop:'actor',moving:c.moving})});return L}
- return{washNow,fireK,update,validate,plan,get S(){return S},set S(v){S=v},DAYS,DLIST,POOLS,ROUTES,blocked:(x,z,f,r)=>{if(!GRID)buildGrid();return blocked(x,z,f,r)},levelY,SAN_GAZIT,SAN_CHEL,get count(){let n=0;for(const k in POOLS)n+=POOLS[k].hi;return n},setQ:v=>{Qv=v;KEY=''},
+ return{walkers:()=>DYN,washNow,fireK,update,validate,plan,get S(){return S},set S(v){S=v},DAYS,DLIST,POOLS,ROUTES,blocked:(x,z,f,r)=>{if(!GRID)buildGrid();return blocked(x,z,f,r)},levelY,SAN_GAZIT,SAN_CHEL,get count(){let n=0;for(const k in POOLS)n+=POOLS[k].hi;return n},setQ:v=>{Qv=v;KEY=''},
   actor,hid,entities,get held(){return HELD},get ready(){return READY&&NAVR},get now(){return NOW},portals:()=>Object.values(NP).map(p=>({id:p.id,x:p.x,z:p.z})),
   setBoost:v=>{BOOSTF=v},setBudget:(ms,pc,fm)=>{FILLMS=ms;PCAPMAX=pc||4;if(fm)FIELDMS=fm},buildCrowdGeometry,
   nav:{ok:nOK,y:navY,fields:NF,pathFromPortal,pathOut,snapCell,get W(){return NW},get Y(){return NYa},N:NN,X0:NX0,Z0:NZ0,get ready(){return NAVR}}}

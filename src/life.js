@@ -41,6 +41,7 @@ const LIFE=(()=>{
   else if(hold&&tgt!=null){if(hf==null)hf=+tm.value;if(tgt<hf-12)hf-=24;else if(tgt>hf+12)hf+=24;hf+=(tgt-hf)*Math.min(1,dt*.5);H=((hf%24)+24)%24;tm.value=H;since+=dt;if(since>.08){since=0;setTime(H)}}else{H=+tm.value;hf=null}   /* בסיור: מעבר חלק לשעת השלב (עלות השחר) */
   if(clk){const hh=Math.floor(H),mm=Math.floor((H-hh)*60);clk.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
   /* הכיור */
+  if(typeof doorsUpdate=='function')doorsUpdate(dt,H);
   if(typeof KIYOR!='undefined'&&typeof mochniSync=='function')mochniSync(kiyorUp(H));   /* הרמה, סיבוב הזרוע והנחה (app.js) */
   /* המדורות לפי שעה ויום; מים זורמים בכיור בשעת קידוש ידיים ורגליים */
   if(typeof fires!='undefined'&&typeof CROWD!='undefined'&&CROWD.fireK){const dy=(CROWD.S&&CROWD.S.day)||'chol',fk=CROWD.fireK(dy,H);

@@ -141,6 +141,30 @@ function floorY(x,z,r){let y=(x>250||x<-250||z>250||z<-250)?terrH(x,z):0,U=null;
  return y}
 function lbl(t,x,y,z,g,r=250,big){if(!t)return;const el=document.createElement('div');el.className='lbl'+(big?' big':'');el.textContent=typeof nq=='function'?nq(t):t;document.body.appendChild(el);const e={el,x,y,z,g,r,big:big?1:0};LBL.push(e);return e}
 const rep=(n,f)=>{for(let i=0;i<n;i++)f(i)};
+/* ================= דלתות על צירים: פתוחות/סגורות לפי שעה, נפתחות כשאדם הולך אליהן, וחוסמות את המטייל כשהן סגורות =================
+   o: ax = כיוון הכותל ('x'/'z'), fix = מישור הדלת, c = אמצע הפתח, w,h,y, mat, in = לאן נפתחת (±1 בניצב לכותל), one = כנף אחת, swing = זווית (ברבעי מעגל/2), open = [[משעה,עד שעה],…] */
+const DOORS=[];
+function doorPair(g,o){const t=o.t||.35,leaves=[],sides=o.one?[-1]:[-1,1],lw=o.one?o.w:o.w/2;
+ sides.forEach(s=>{const hg=new T.Group(),hinge=o.c+s*o.w/2;
+  if(o.ax=='x')hg.position.set(hinge,o.y,o.fix);else hg.position.set(o.fix,o.y,hinge);
+  const m=new T.Mesh(new T.BoxGeometry(o.ax=='x'?lw-.04:t,o.h,o.ax=='x'?t:lw-.04),o.mat);
+  m.position.set(o.ax=='x'?-s*lw/2:0,o.h/2,o.ax=='x'?0:-s*lw/2);m.castShadow=false;m.receiveShadow=true;hg.add(m);
+  [.16,.5,.84].forEach(k=>{const b=new T.Mesh(new T.BoxGeometry(o.ax=='x'?lw*.86:t+.08,.16,o.ax=='x'?t+.08:lw*.86),M.gold);b.position.set(m.position.x,o.h*k,m.position.z);hg.add(b)});
+  g.add(hg);leaves.push({hg,th:(o.ax=='x'?1:-1)*o.in*s*Math.PI/2*(o.swing||1)})});
+ const d=Object.assign({a:0,near:false,leaves,openNow:false},o);DOORS.push(d);return d}
+function doorSet(d,a){d.a=a;d.leaves.forEach(l=>{l.hg.rotation.y=l.th*a})}
+const doorOpenAt=(d,h)=>(d.open||[]).some(p=>h>=p[0]&&h<p[1]);
+let _drT=0;
+function doorsUpdate(dt,h){_drT-=dt;
+ if(_drT<=0){_drT=.2;const who=[];
+  try{if(typeof SV!='undefined'&&SV.isOpen&&SV.S)for(const k in SV.S.actors){const A=SV.S.actors[k];if(A.root.visible)who.push(A)}}catch(e){}
+  try{if(typeof CROWD!='undefined'&&CROWD.walkers)for(const p of CROWD.walkers())if(p.on!==false&&p.sp&&(p.sp.t!='stand'||p.mode!='at'))who.push(p)}catch(e){}
+  for(const d of DOORS){d.near=false;if(d.never)continue;
+   for(const p of who){const al=d.ax=='x'?p.x:p.z,ac=d.ax=='x'?p.z:p.x;if(Math.abs(al-d.c)<d.w/2+.8&&Math.abs(ac-d.fix)<(d.reach||5.5)&&(p.y==null||Math.abs(p.y-d.y)<7)){d.near=true;break}}}}
+ for(const d of DOORS){const want=!d.never&&(d.near||doorOpenAt(d,h))?1:0;d.openNow=!!want;
+  if(d.a!==want){const step=dt*(d.near?2.6:.7);doorSet(d,want>d.a?Math.min(want,d.a+step):Math.max(want,d.a-step))}}}
+/* מטייל ברגל: דלת סגורה חוסמת */
+function doorBlocks(x,z,f,r){for(const d of DOORS){if(d.a>.55)continue;const al=d.ax=='x'?x:z,ac=d.ax=='x'?z:x;if(Math.abs(al-d.c)<d.w/2&&Math.abs(ac-d.fix)<(r||1.1)+.2&&f+1<d.y+d.h&&f+4>d.y)return true}return false}
 const cyl=(g,x,y,z,r,h,m,seg=16)=>{const me=new T.Mesh(new T.CylinderGeometry(r,r,h,seg),m);me.position.set(x,y+h/2,z);me.castShadow=me.receiveShadow=true;g.add(me);return me};
 const sph=(g,x,y,z,r,m)=>{const me=new T.Mesh(new T.SphereGeometry(r,12,8),m);me.position.set(x,y,z);g.add(me);return me};
 
@@ -248,7 +272,9 @@ stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.
  [-1,1].forEach(sg=>{const c=new T.Mesh(new T.PlaneGeometry(3.2,19),M.curt2);c.position.set(cx+.4,YI+9.5,ZC+sg*(sg<0?4.2:3.4));if(sg<0)c.scale.x=.55;c.rotation.y=Math.PI/2;gN.add(c)})   // הוילון הצפוני אסוף אל המזוזה
  // שני עמודי שיש עם כותרות זהב וקורה מעליהם, משני צדי שער ניקנור (הסרט 30:42)
  ;[-1,1].forEach(sg=>{const x=17.9,z=ZC+sg*6.5;cyl(gN,x,YN,z,1.3,YI-YN+.6,M.marble,14);cyl(gN,x,YN,z,.9,YI-YN+19,M.marble,14);cyl(gN,x,YI+19,z,1.35,1.2,M.gold,14);COL.push([x-.9,x+.9,z-.9,z+.9,YN,YI+19])});
- box(gN,17.7,YI+20.2,ZC,1.8,1.4,16,M.marble,{ns:1})}
+ box(gN,17.7,YI+20.2,ZC,1.8,1.4,16,M.marble,{ns:1});
+ // שני פשפשים לשער ניקנור, אחד מימינו ואחד משמאלו (מידות ב:ו)
+ [-8.6,8.6].forEach(o=>[[17.12,gN],[11.88,gA]].forEach(([x,g])=>{box(g,x,YI,ZC+o,.18,5,2,M.nDoor,{ns:1});[-1.15,1.15].forEach(q=>box(g,x,YI,ZC+o+q,.3,5.2,.28,M.gold,{ns:1}));box(g,x,YI+5.1,ZC+o,.3,.35,2.6,M.gold,{ns:1})}))}
 ZN.push({r:[12,17,-130,15],y:YI});
 /* ==== NZ-MAIN-BEGIN: החיל, הסורג, מעלות, חומות ושערי עזרת נשים, ארבע לשכות הפינות, מנורות השמחה (לפי הסרטון) ==== */
 const lampLights=[];
@@ -308,7 +334,7 @@ const lampLights=[];
  /* ---------- שערי עזרת נשים: מסגרת אבן, כותרת וזהב, דלתות זהב מעוטרות פתוחות ---------- */
  const gate=(ax,fix,c,w,h,y0,t)=>{const P=(a,wa,hh,yy,m,o)=>ax=='x'?box(gN,a,yy,fix,wa,hh,t+1.4,m,o):box(gN,fix,yy,a,t+1.4,hh,wa,m,o);
   P(c-w/2-.9,1.8,h+2,y0,M.nStoneL);P(c+w/2+.9,1.8,h+2,y0,M.nStoneL);P(c,w+3.6,2.2,y0+h,M.nStoneL);P(c,w+3.6,.5,y0+h+2.2,M.gold,{ns:1});
-  [-1,1].forEach(sg=>{const a=c+sg*(w/2-.25);ax=='x'?box(gN,a,y0,fix,.4,h,t*.9,M.nDoor,{ns:1}):box(gN,fix,y0,a,t*.9,h,.4,M.nDoor,{ns:1})})};
+  {const inw=ax=='x'?(fix<ZC?1:-1):-1;doorPair(gN,{name:'nashim',ax,fix:fix-inw*2.3,c,w,h,y:y0,mat:M.nDoor,in:inw,open:[[4.5,19.5]]})}};
  gate('x',-127.5,84.5,10,20,YN,5);gate('x',12.5,84.5,10,20,YN,5);gate('z',154.5,ZC,10,20,YN,5);
 
  /* ---------- חומות: מרלונים בחוץ + כרכוב; גזוזטרת הנשים (קורות עץ בולטות + רצפה) ---------- */
@@ -692,13 +718,13 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  // ---------- האולם: 100 רוחב × 11 עומק, גובה 90 – חזית טיח לבן, פנים שיש שמנת
  wall(gH,'z',-66.5,Z0,Z1,YH,90,5,MP,[{c:ZC,w:20,h:40}]);
  box(gH,-74.5,YH,Z0+2.5,11,90,5,MP,{c:1});box(gH,-74.5,YH,Z1-2.5,11,90,5,MP,{c:1});
- wall(gH,'z',-83,Z0+5,Z1-5,YH,90,6,MP,[{c:ZC,w:10,h:20}]);                  // קיר האולם האחורי = קיר ההיכל (פתח 10×20), סוגר גם את בית החליפות משני הצדדים
+ wall(gH,'z',-83,Z0+5,Z1-5,YH,90,6,MP,[{c:ZC-18.5,w:2.5,h:5,nd:1},{c:ZC,w:10,h:20}]);                  // קיר האולם האחורי = קיר ההיכל (פתח 10×20), סוגר גם את בית החליפות משני הצדדים
  ROOFS.push(box(gH,-72,YH+90,ZC,16.6,2,100.6,MP));
  box(gH,-65,YH+86,ZC,2,3,100,MP,{ns:1});                                    // מעקה
  box(gH,-64.3,YH+83,ZC,2.2,1.4,101,MP,{ns:1});box(gH,-63.3,YH+83.2,ZC,.6,.6,100.6,M.gold,{ns:1});   // כרכוב וסרט זהב
  {const cl=(x,y0,h,za,zb)=>box(gH,x,y0,(za+zb)/2,.25,h,zb-za,MV,{ns:1});                // חיפוי שיש מעורק בפנים
   cl(-69.12,YH,90,Z0+5,ZC-10);cl(-69.12,YH,90,ZC+10,Z1-5);cl(-69.12,YH+40,50,ZC-10,ZC+10);
-  cl(-79.88,YH,90,Z0+5,ZC-5);cl(-79.88,YH,90,ZC+5,Z1-5);cl(-79.88,YH+20,70,ZC-5,ZC+5);
+  cl(-79.88,YH,90,Z0+5,ZC-19.75);cl(-79.88,YH+5,85,ZC-19.75,ZC-17.25);cl(-79.88,YH,90,ZC-17.25,ZC-5);cl(-79.88,YH,90,ZC+5,Z1-5);cl(-79.88,YH+20,70,ZC-5,ZC+5);
   [Z0+5.12,Z1-5.12].forEach(z=>box(gH,-74.5,YH,z,11,90,.25,MV,{ns:1}));
   box(gH,-74.5,YH,ZC,11,.08,90,MF,{ns:1})}                                  // ריצוף שיש
  // לוחות זהב מובלט בחזית + מסגרת השער + שני עמודים
@@ -714,7 +740,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  // חלונות צרים בחזית (פס הטיח שמעל לוחות הזהב התחתונים)
  [-44,-33,-22,22,33,44].forEach(o=>win(-64,YH+47,ZC+o,'x',1,1.8,8));
  // ---------- גוף ההיכל: קירות טיח לבן; מרכז 45, תאים 33
- box(gH,-119.5,YH,ZC-13,67,45,6,MP,{c:1});box(gH,-119.5,YH,ZC+13,67,45,6,MP,{c:1});box(gH,-150,YH,ZC,6,45,32,MP,{c:1});
+ box(gH,-124.625,YH,ZC-13,56.75,45,6,MP,{c:1});box(gH,-89.875,YH,ZC-13,7.75,45,6,MP,{c:1});box(gH,-95,YH+5,ZC-13,2.5,40,6,MP,{c:1});   // פתח הפשפש בכותל הצפוני של ההיכלbox(gH,-119.5,YH,ZC+13,67,45,6,MP,{c:1});box(gH,-150,YH,ZC,6,45,32,MP,{c:1});
  ROOFS.push(box(gH,-116.5,YH+40,ZC,61,5,20,MP));                              // תקרת ההיכל (40 אמה) ורצפת העליה
  // ---------- 38 תאים: 3 קומות בצפון ובדרום (5/6/7 אמות), 8 במערב. הקומות חלולות ומלאות בתכולה; בחתך (הסתרת גגות) רואים פנימה
  const TYP=[[0,0,1,0,1],[1,1,0,1,0],[2,0,2,1,2]];
@@ -745,11 +771,17 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  {const sp=[];for(let z=Z0+2;z<=Z1-2;z+=2.5)sp.push([-65,YH+94,z]);for(let x=-153;x<=-86;x+=2.5){sp.push([x,YH+90,ZC-17.2],[x,YH+90,ZC+17.2])}
   const im=new T.InstancedMesh(new T.ConeGeometry(.22,1.6,5),M.gold,sp.length),m4=new T.Matrix4();sp.forEach((p,i)=>{m4.setPosition(p[0],p[1],p[2]);im.setMatrixAt(i,m4)});gH.add(im)}
  // ---------- פתח ההיכל (10×20) מצד האולם: דלתות זהב פתוחות, מסגרת, קורות ארז מדורגות, פרוכת בורדו מקופלת
- [-1,1].forEach(s=>{box(gH,-83,YH,ZC+s*4.75,5,20,.5,MG,{ns:1});   // זוג כנפיים מקופל בעובי הכותל
-  box(gH,-86.15,YH,ZC+s*7.5,.3,20,5,MG,{ns:1});[5.08,9.92].forEach(d=>box(gH,-86.33,YH,ZC+s*d,.08,20,.16,M.gold,{ns:1}));box(gH,-86.34,YH+2.6,ZC+s*5.5,.08,.5,.5,M.gold,{ns:1});   // זוג שני פתוח על הכותל מבפנים (הסרט 29:36–30:30)
+ [-1,1].forEach(s=>{   // זוג שני פתוח על הכותל מבפנים (הסרט 29:36–30:30)
  
   box(gH,-79.7,YH,ZC+s*5.3,.3,20,.7,M.gold,{ns:1})});
  box(gH,-79.7,YH+20,ZC,.3,.7,11,M.gold,{ns:1});
+ {const OP=[[5.2,17.9]];   // שער ההיכל: נפתח לפני שחיטת התמיד של שחר ונסגר אחרי עבודת בין הערביים (תמיד ג:ז)
+  doorPair(gH,{name:'hek-out',ax:'z',fix:-80.65,c:ZC,w:10,h:20,y:YH,mat:MG,in:-1,open:OP});
+  doorPair(gH,{name:'hek-in',ax:'z',fix:-86.2,c:ZC,w:10,h:20,y:YH,mat:MG,in:-1,swing:2,open:OP});
+  doorPair(gH,{name:'pishpesh-n',ax:'z',fix:-80.2,c:ZC-18.5,w:2.5,h:5,y:YH,mat:MG,in:-1,one:1,t:.25,reach:3.5,open:[[4.75,5.25]]});   // הפשפש הצפוני: ממנו אל התא ומן התא אל ההיכל (תמיד ג:ז, מידות ד:ב)
+  doorPair(gH,{name:'pishpesh-in',ax:'x',fix:ZC-10.15,c:-95,w:2.5,h:5,y:YH,mat:MG,in:1,one:1,t:.25,reach:3.5,open:[[4.75,5.25]]});
+  doorPair(gH,{name:'pishpesh-s',ax:'z',fix:-79.75,c:ZC+18.5,w:2.5,h:5,y:YH,mat:MG,in:-1,one:1,t:.25,never:1,open:[]});   // הפשפש הדרומי לא נכנס בו אדם מעולם
+  [-18.5,18.5].forEach(o=>{[-1.45,1.45].forEach(q=>box(gH,-79.75,YH,ZC+o+q,.3,5.2,.3,M.gold,{ns:1}));box(gH,-79.75,YH+5.1,ZC+o,.3,.35,3.2,M.gold,{ns:1})})}
  rep(5,i=>{box(gH,-79.3,YH+21.6+i*1.5,ZC,1.2,1,14+i*2,mDw,{ns:1});[-1,1].forEach(s=>box(gH,-79.3,YH+21.6+i*1.5,ZC+s*(7+i),1.3,1.05,.4,M.gold,{ns:1}))});
  {const when=(m,fn)=>{let on=true;Object.defineProperty(m,'visible',{get:()=>on&&fn(),set:v=>{on=v},configurable:true})};
   [-1,1].forEach(s=>when(curtain(3.2,20,6,.25,-85.2,YH+10,ZC+s*3.4,Math.PI/2,MCurt),()=>!!window.TOUR_ACTIVE));   // בזמן סיור: שני צדדים אסופים, שהמצלמה תראה פנימה
@@ -771,7 +803,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  fillCell('x',ZC-31.5,-79.7,1,24,3.2,YH,3);fillCell('x',ZC+25,-79.7,1,12,3.2,YH,0);fillCell('x',ZC+38,-79.7,1,12,3.2,YH,2);
  const il3=new T.PointLight(0xffd8a0,.35,45);il3.position.set(-74,YH+26,ZC);gH.add(il3);
  // ---------- פנים ההיכל: קירות זהב מובלט, רצפת שיש, תקרת זהב, פרוכת כפולה בלי כל פרט חסר
- [[-106,ZC-9.8],[-106,ZC+9.8]].forEach(a=>box(gH,-106,YH,a[1],40,40,.3,MG,{ns:1}));[[-137,ZC-9.8],[-137,ZC+9.8]].forEach(a=>box(gH,-137,YH,a[1],20,40,.3,MG,{ns:1}));
+ box(gH,-106,YH,ZC+9.8,40,40,.3,MG,{ns:1});box(gH,-109.875,YH,ZC-9.8,32.25,40,.3,MG,{ns:1});box(gH,-89.875,YH,ZC-9.8,7.75,40,.3,MG,{ns:1});box(gH,-95,YH+5,ZC-9.8,2.5,35,.3,MG,{ns:1});[[-137,ZC-9.8],[-137,ZC+9.8]].forEach(a=>box(gH,-137,YH,a[1],20,40,.3,MG,{ns:1}));
  box(gH,-146.8,YH,ZC,.3,40,20,MG,{ns:1});box(gH,-116.5,YH,ZC,61,.12,20,MF,{ns:1});
  box(gH,-85.85,YH,ZC-7.5,.3,40,5,MG,{ns:1});box(gH,-85.85,YH,ZC+7.5,.3,40,5,MG,{ns:1});box(gH,-85.85,YH+20,ZC,.3,20,10,MG,{ns:1});
  {const ce=new T.Mesh(new T.PlaneGeometry(61,20),MCe);const uv=ce.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*61/14,uv.getY(i)*20/14);
@@ -806,7 +838,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  }
  // לוח זהב ממוסגר בקיר הצפוני ודלת זהב קטנה (פשפש)
  box(gH,-110,YH+13,ZC-9.5,7,5,.3,M.gold,{ns:1});box(gH,-110,YH+13.6,ZC-9.4,5.8,3.8,.3,mDw,{ns:1});rep(4,i=>box(gH,-110,YH+14.2+i*.8,ZC-9.25,4.6,.22,.05,M.gold,{ns:1}));
- box(gH,-95,YH,ZC-9.5,3.6,8.6,.3,M.gold,{ns:1});box(gH,-95,YH,ZC-9.4,3,8,.3,MG,{ns:1});
+ [-1.45,1.45].forEach(q=>box(gH,-95+q,YH,ZC-9.55,.35,5.2,.3,M.gold,{ns:1}));box(gH,-95,YH+5.1,ZC-9.55,3.3,.35,.3,M.gold,{ns:1});
  // שני עמודונים קטנים לפני הפרוכת
  [-2.5,2.5].forEach(o=>{cyl(gH,-124.8,YH,ZC+o,.12,2.2,M.gold,6);cyl(gH,-124.8,YH+2.2,ZC+o,.3,.25,M.gold,8);sph(gH,-124.8,YH+2.7,ZC+o,.13,M.flame)});
  /* ===== כלי ההיכל לפי "קונטרס כלי המקדש" (פירוט ופערים: KLEI_HAMIKDASH_NOTES.md). 1 טפח = 1/6 אמה. מזבח הזהב 5×5 טפחים וגובה 12 (קצח); שולחן 2×1×1.5 אמה (רמב"ם, 12×6×9 טפחים) עם מסגרת למטה, רגליים מרובעות/עגולות, שתי מערכות של 6 חלות כ"תיבה פרוצה", 28 קנים, 4 סניפים, 2 בזיכים; מנורה 18 טפחים כדעת הרמב"ם: בסיס חצי כדור על 3 רגלים, 6 קנים ישרים באלכסון, 22 גביעים, 11 כפתורים, 9 פרחים, 7 נרות שפיותיהם למערב, ושלוש מעלות אבן במערבה ===== */
