@@ -148,12 +148,42 @@ const ERETZ=(()=>{
   return cr(r0,r1,r2,r3,fv)}
  function bdAxis(a,b,nat){   /* צירי הרשת: צפוף (120 מ') ליד הר הבית ומתרחב עד פי 2 מרזולוציית הנתון; כולל את הגבולות במדויק */
   const out=[0],st=d=>Math.min(2*nat,120+.035*d);let x=0;while(x<b-1){x=Math.min(b,x+st(x));out.push(x)}x=0;while(x>a+1){x=Math.max(a,x-st(-x));out.unshift(x)}return out}
+ function bdY(xx,zz){   /* גובה הרקע (מ') בנקודה: משמש גם את רשת השטח וגם את המקומות שעומדים עליה */
+  const lat=B_LAT-zz/B_MZ,lon=B_LON+xx/B_MX,r=Math.max(Math.abs(xx),Math.abs(zz)),cl=v=>Math.max(-3500,Math.min(3500,v));
+  const hv=(elevC(Math.max(box[2],Math.min(box[3],lat)),Math.max(box[0],Math.min(box[1],lon)))-B_PIV)*(1+(BD_CFG.vex-1)*sm_(3000,25000,r));
+  if(typeof terrH=='function'&&r<BD_CFG.r2){const k=sm_(BD_CFG.r1,BD_CFG.r2,r),hl=terrH(cl(xx*2),cl(zz*2))*.5;return hl+(hv-hl)*k}
+  return hv}
+ /* ===== מקומות על האופק: ערים, מבצרים והרים בתלת־ממד, בכיוון ובמרחק האמיתיים מהר הבית ===== */
+ const PL_CFG={minY:60,dot:.0055,txt:.022,lift:.03};   /* minY: גובה מצלמה (אמות) שממנו מוצגים; dot/txt: גודל זוויתי של הסמל והשם; lift: גובה השם מעל הסמל */
+ let plOn=true;try{const m=/[?&]places=([01])/.exec(location.search);if(m)localStorage.setItem('bh_places',m[1]);plOn=localStorage.getItem('bh_places')!=='0'}catch(e){}
+ const plXZ=(lat,lon)=>({x:(lon-B_LON)*B_MX,z:-(lat-B_LAT)*B_MZ});
+ function bdPlaces(sc){const g=new THREE.Group();g.name='eretzPlaces';g.visible=false;const list=[];
+  PL.forEach(r=>{const p=byId[r[0]],q=plXZ(p.lat,p.lon),km=Math.hypot(q.x,q.z)/1000;
+   if(km<5.5||p.lat<box[2]||p.lat>box[3]||p.lon<box[0]||p.lon>box[1])return;   /* ירושלים והר המשחה כבר בדגם המקומי */
+   const y=bdY(q.x,q.z),m=marker(p);if(m){m.position.set(q.x,y,q.z);g.add(m)}
+   const t=label([p.he,(p.conf=='estimated'?'משוער · ':'')+Math.round(km)+' ק״מ'],{fs:56,color:p.conf=='estimated'?'#ffd0a0':null});g.add(t);
+   list.push({id:p.id,rank:p.rank,km,base:new THREE.Vector3(q.x,y,q.z),m,t})});
+  sc.add(g);return{g,list,v:new THREE.Vector3()}}
+ function plButton(show){let b=$$('ertzPlaces');if(!b){if(!show)return;b=document.createElement('button');b.id='ertzPlaces';b.type='button';
+   b.style.cssText='position:fixed;left:70px;bottom:12px;z-index:46;padding:7px 14px;border-radius:18px;border:1px solid #c9a24a;background:rgba(32,24,12,.82);color:#f6e6bd;font:700 14px Heebo,Arial,sans-serif;cursor:pointer;direction:rtl';
+   b.onclick=()=>cities(!plOn);document.body.appendChild(b)}
+  b.style.display=show?'':'none';const t=plOn?'🏙️ ערי הארץ: מוצגות':'🏙️ ערי הארץ: מוסתרות';if(b.textContent!==t)b.textContent=t}
+ function cities(v){if(v===undefined)return plOn;plOn=!!v;try{localStorage.setItem('bh_places',plOn?'1':'0')}catch(e){}return plOn}
+ /* בחירת השמות בלי חפיפה: לפי חשיבות ואז קרבה */
+ function plDraw(c,want,fade){const P=bd.pl;if(!P)return;const can=want&&fade>.6&&camera.position.y>PL_CFG.minY&&!window.TOUR_ACTIVE;plButton(can);P.g.visible=can&&plOn;if(!P.g.visible)return;
+  c.updateMatrixWorld();const el=renderer.domElement,W=el.clientWidth||innerWidth,Hh=el.clientHeight||innerHeight,px=PL_CFG.txt/(2*Math.tan(c.fov*Math.PI/360))*Hh,used=[];
+  P.list.forEach(o=>{o.d=c.position.distanceTo(o.base)});
+  P.list.slice().sort((a,b)=>a.rank-b.rank||a.d-b.d).forEach(o=>{const d=o.d,h=d*PL_CFG.txt*(o.rank<3?1.1:.95);if(o.m)o.m.scale.setScalar(d*PL_CFG.dot);
+   o.t.position.set(o.base.x,o.base.y+d*PL_CFG.lift,o.base.z);o.t.scale.set(h*o.t.userData.ar,h,1);
+   P.v.copy(o.t.position).project(c);let vis=P.v.z<1&&Math.abs(P.v.x)<1.1&&Math.abs(P.v.y)<1.1;
+   if(vis){const x=(P.v.x+1)/2*W,y=(1-P.v.y)/2*Hh,hh=px*(o.rank<3?1.1:.95),w=hh*o.t.userData.ar,bx=[x-w/2,x+w/2,y-hh/2,y+hh/2];
+    vis=!used.some(q=>bx[0]<q[1]&&bx[1]>q[0]&&bx[2]<q[3]&&bx[3]>q[2]);if(vis)used.push(bx)}
+   o.t.visible=vis})}
  function bdBuild(){return new Promise((res,rej)=>{
   const X=bdAxis((box[0]-B_LON)*B_MX,(box[1]-B_LON)*B_MX,(box[1]-box[0])/(hw-1)*B_MX),Z=bdAxis(-(box[3]-B_LAT)*B_MZ,-(box[2]-B_LAT)*B_MZ,(box[3]-box[2])/(hh-1)*B_MZ),nx=X.length,nz=Z.length;
   const pos=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),tb=D.tbox||box,hasT=typeof terrH=='function',cl=(v,m)=>Math.max(-m,Math.min(m,v));let j=0;
   const rows=()=>{const t0=performance.now();try{while(j<nz&&performance.now()-t0<7){const zz=Z[j],lat=B_LAT-zz/B_MZ;for(let i=0;i<nx;i++){const xx=X[i],lon=B_LON+xx/B_MX,r=Math.max(Math.abs(xx),Math.abs(zz)),k=j*nx+i;
-     const hv=(elevC(Math.max(box[2],Math.min(box[3],lat)),Math.max(box[0],Math.min(box[1],lon)))-B_PIV)*(1+(BD_CFG.vex-1)*sm_(3000,25000,r));let y=hv;
-     if(hasT&&r<BD_CFG.r2){const s=sm_(BD_CFG.r1,BD_CFG.r2,r),hl=terrH(cl(xx*2,3500),cl(zz*2,3500))*.5;y=hl+(hv-hl)*s}
+     const y=bdY(xx,zz);
      pos[k*3]=xx;pos[k*3+1]=y;pos[k*3+2]=zz;uv[k*2]=(lon-tb[0])/(tb[1]-tb[0]);uv[k*2+1]=(lat-tb[2])/(tb[3]-tb[2])}j++}
     if(j<nz)return setTimeout(rows,0);fin()}catch(e){rej(e)}};
   const fin=()=>{try{const idx=new Uint32Array((nx-1)*(nz-1)*6);let n=0;for(let b=0;b<nz-1;b++)for(let a=0;a<nx-1;a++){const p=b*nx+a,q=p+1,r=p+nx,s=r+1;idx[n++]=p;idx[n++]=r;idx[n++]=q;idx[n++]=q;idx[n++]=r;idx[n++]=s}
@@ -166,7 +196,7 @@ const ERETZ=(()=>{
      '#ifdef USE_FOG\n float bdF=fogDepth<uD0?uSeam*fogDepth/uD0:uSeam+(uMax-uSeam)*(1.0-exp(-(fogDepth-uD0)/uL));\n bdF=max(bdF,smoothstep(uFN,uFF,fogDepth)*(1.0-smoothstep(uR.x,uR.y,bdR)));\n float bdE=min(min(vBdXZ.x-uBnd.x,uBnd.y-vBdXZ.x),min(vBdXZ.y-uBnd.z,uBnd.w-vBdXZ.y));\n bdF=max(bdF,1.0-smoothstep(0.0,30000.0,bdE));bdF=mix(1.0,bdF,uFade);\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,bdF);\n#endif')};
    const sc=new THREE.Scene();sc.fog=new THREE.Fog(0xbcd4ec,1,1e9);const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;sc.add(mesh);
    const cam=new THREE.PerspectiveCamera(camera.fov,camera.aspect,6,900000);
-   bd={sc,cam,mesh,mat,U,tris:n/3,verts:nx*nz,ready:false};
+   bd={sc,cam,mesh,mat,U,tris:n/3,verts:nx*nz,ready:false};try{bd.pl=bdPlaces(sc)}catch(e){console.warn('ERETZ places off:',e&&e.message||e)}
    getTex().then(t=>{mat.map=t;mat.color.set(0xffffff);mat.needsUpdate=true;bd.ready=true;res()},e=>{bd.ready=true;res()})}catch(e){rej(e)}};
   rows()})}
  function bdStart(){if(bdTried||!bdEnabled())return;bdTried=true;
@@ -177,7 +207,7 @@ const ERETZ=(()=>{
  function bdDraw(){
   if(!bd||!bd.ready)return false;
   const cy=camera.position.y,want=bdEnabled()&&!on&&!(typeof WORLD!='undefined'&&(WORLD.gOn))&&cy<BD_CFG.hide,now=performance.now(),dt=Math.min(.2,(now-bdTL)/1000);bdTL=now;
-  let f=bd.U.uFade.value;f=want?Math.min(1,f+dt/1.6):Math.max(0,f-dt/.6);bd.U.uFade.value=f;if(f<=0)return false;
+  let f=bd.U.uFade.value;f=want?Math.min(1,f+dt/1.6):Math.max(0,f-dt/.6);bd.U.uFade.value=f;if(f<=0){if(bd.pl){bd.pl.g.visible=false;plButton(false)}return false}
   const bg=(scene.background&&scene.background.isColor)?scene.background:(scene.fog?scene.fog.color:null);if(!bg)return false;
   const ac=renderer.autoClear;
   try{
@@ -187,6 +217,7 @@ const ERETZ=(()=>{
    bd.sc.background=bg;bd.sc.fog.color.copy(scene.fog?scene.fog.color:bg);if(scene.fog){bd.U.uFN.value=scene.fog.near*.5;bd.U.uFF.value=scene.fog.far*.5}
    const dy=typeof day=='number'?day:1,lum=BD_CFG.gain*(.06+.94*Math.pow(dy,.85)),sc=typeof sun!='undefined'&&sun.color?sun.color:null;   /* תאורת יום/ערב/לילה: כמו השמש והשמיים */
    bd.mat.color.setRGB(lum*(sc?.55+.45*sc.r:1),lum*(sc?.55+.45*sc.g:1),lum*(sc?.55+.45*sc.b:1));
+   try{plDraw(c,want,f)}catch(e){if(bd.pl)bd.pl.g.visible=false;bd.pl=null;console.warn('ERETZ places off:',e&&e.message||e)}
    renderer.autoClear=false;renderer.render(bd.sc,c);renderer.clearDepth();
    scene.background=null;try{renderer.render(scene,camera)}finally{scene.background=bg}
   }catch(e){try{console.warn('ERETZ backdrop error, off:',e&&e.message||e)}catch(x){}bd.ready=false;bd.U.uFade.value=0;renderer.autoClear=ac;scene.background=bg;return false}
@@ -211,4 +242,4 @@ const ERETZ=(()=>{
    const h=Math.max(d*.02*(u.big?1.15:1),.9);s.scale.set(h*u.ar,h,1);s.visible=vis});
   marks.forEach(m=>{const d=camera.position.distanceTo(m.position),k=Math.max(1.4,Math.min(36,d*.008));m.scale.setScalar(k)})}
  requestAnimationFrame(frame);
- return{show,hide,load,bdDraw,backdrop,backdropInfo,place,pos,elev,camAt,flyTo,kmUnit,K,J,EY,YOFF,places:Object.values(byId),regions:RG.map(r=>({id:r[0],he:r[1],lat:r[2],lon:r[3]})),get on(){return on},get loaded(){return built},get hiddenLocal(){return hiddenLocal}}})();
+ return{show,hide,load,bdDraw,backdrop,backdropInfo,cities,place,pos,elev,camAt,flyTo,kmUnit,K,J,EY,YOFF,places:Object.values(byId),regions:RG.map(r=>({id:r[0],he:r[1],lat:r[2],lon:r[3]})),get on(){return on},get loaded(){return built},get hiddenLocal(){return hiddenLocal}}})();
