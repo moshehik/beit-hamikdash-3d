@@ -489,7 +489,7 @@ let STOOL=null;
   else if(sp.t=='stand')a.yaw=a.base;
   if(a.easeT>0){a.easeT=Math.max(0,a.easeT-dt);if(sp.t=='stand'){a.yaw=a.pyaw+angd(a.pyaw,a.yaw)*sm01(1-a.easeT/.7)}
    if(!a.easeT&&sp.t=='stand'&&!sp.anim){DYN.delete(a);STAT.push(a)}}
-  if(sp.bow&&bowAmt>.002){const m=bowMode=='prost'?1.45:1.15;a.pit+=bowAmt*m;a.dy-=bowAmt*(bowMode=='prost'?.35:.05)}
+  if(sp.bow&&bowAmt>.002){const m=bowMode=='prost'?1.45:1.15;a.pit+=bowAmt*m;if(!RL(a))a.dy-=bowAmt*(bowMode=='prost'?.35:.05)}   // תמונות: לא שוקעים ברצפה (נראה כאילו צצים מהאדמה) – ההשתחוויה מקוצרת בשיידר
   writeAgent(a,t)}
  /* ---- שחקנים כלליים (people.js): דמות מתוזמנת שנכנסת מן השער כשרוצים אותה, עושה את מעשיה במקומה (או לאורך מסלול משלה – step), ויוצאת הולכת. אותם כללי הסתרה ---- */
  const ACTORS=[];let _aid=0;

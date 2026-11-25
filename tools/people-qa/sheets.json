@@ -1,0 +1,4 @@
+{
+ "skip": ["sit-tri-c.jpg:1"],
+ "flip": ["sage-quad-a.jpg:1:side", "woman-quad-f.jpg:1:side2"]
+}
