@@ -53,7 +53,7 @@ const LAYOUT={
  ulam:{x0:-52,x1:-64},ulamDoor:{x:-66.5,z:ZC},heichalDoor:{x:-80,z:ZC},nicanor:{x:14.5,z:ZC},
  gazit:{x:-25.5,zDoor:-112,zIn:-120,s:-1},   // לשכת הגזית בצפון־מזרח: s = כיוון z פנימה (לפנים מן הפתח); הפתח לעזרה בדרומה
  moked:{x:-76,z:-117,doorX:-56},
- menorah:{x:-100,z:ZC+6},table:{x:-100,z:ZC-6},goldAltar:{x:-116,z:ZC}};
+ menorah:{x:-119,z:ZC+6.5},table:{x:-119,z:ZC-7},goldAltar:{x:-114.5,z:ZC}};   // שלושתם בשליש הפנימי; המזבח ביניהם ומשוך לחוץ (יומא לג:, רמב״ם בית הבחירה ג:יז)
 const SVL=(()=>{const L=LAYOUT,AX=L.altar.x,AZ=L.altar.z,R=L.rings;return{L,AX,AZ,TOP:YA+9,SOV:YA+6,
  ramp:{foot:L.rampFoot,top:L.rampTop},E:AX+4,W:AX-4,           // נתיבי עליה (מזרח, ימין) וירידה (מערב, שמאל) בכבש הגדול – "עולין דרך ימין ויורדין דרך שמאל" (זבחים ו:ג)
  smallE:AX+8.5,smallW:AX-8.5,                                  // הכבשים הקטנים (רוחב אמה) בשני צדי הכבש הגדול
@@ -65,7 +65,7 @@ const SVL=(()=>{const L=LAYOUT,AX=L.altar.x,AZ=L.altar.z,R=L.rings;return{L,AX,A
  ringMorn:[R.x[0],R.z[4]],ringEve:[R.x[3],R.z[4]],             // טבעת שנייה (מן הקצה הצפוני) בקרן צפונית־מערבית / צפונית־מזרחית של בית המטבחיים
  tableRow:[R.x[0]+4,L.tables.z[0]],pillar:[R.x[1],L.pillars.z[0]],
  gazit:[L.gazit.x,L.gazit.zDoor],gazitIn:[L.gazit.x,L.gazit.zIn],moked:[L.moked.x,L.moked.z],mokedDoor:[L.moked.doorX,L.moked.z],
- hekDoor:[L.heichalDoor.x,L.heichalDoor.z],ulamDoor:[L.ulamDoor.x,L.ulamDoor.z],menorah:[L.menorah.x,L.menorah.z],table:[L.table.x,L.table.z],goldAlt:[L.goldAltar.x,L.goldAltar.z]}})();
+ hekDoor:[L.heichalDoor.x,L.heichalDoor.z],ulamDoor:[L.ulamDoor.x,L.ulamDoor.z],menorah:[L.menorah.x,L.menorah.z],table:[L.table.x,L.table.z],goldAlt:[L.goldAltar.x,L.goldAltar.z],menWay:[[L.menorah.x+2.5,ZC+2.8],[L.menorah.x-1,ZC+3.6]]}})();   // menWay: הגישה אל מעלות המנורה, בין המזבח למנורה
 /* עזרים לתסריטים: נקודות מסלול (עם y מפורש, כך שההליכה על הכבש/הסובב אינה תלויה בגובה הרצפה) */
 const SVH={
  upPts:(lane)=>{const v=SVL;return[[lane,v.ramp.foot+1.5,YA],[lane,v.ramp.top,YA+9],[lane,v.topS,YA+9]]},          // עליה בכבש הגדול עד מסדרון ראש המזבח

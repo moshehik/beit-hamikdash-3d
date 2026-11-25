@@ -4,7 +4,7 @@
  const stairs=[[-48,ZC_],[-52,ZC_],[-66,ZC_],[V.hekDoor[0]-3,ZC_]];   // מפתח המעלות, האולם ופתח ההיכל
  const inTo=(x,z)=>[...stairs,[x,z]],outFrom=(x,z)=>[[x,z],...stairs.slice().reverse().slice(0,3),[-48,ZC_+2]];
  const heCam={pos:[V.hekDoor[0]-8,YH_+5,ZC_+7.5],tgt:[GX+2,YH_+2.5,ZC_]};
- const M=V.menorah,mx=-101.0,lz=i=>M[1]+(i-3)*.30556,YS=YH_+1.5;                  // המנורה: הכהן עומד במערבה על העליונה משלוש מעלות האבן (YS), פניו מזרחה; הכוז על המעלה השנייה; i=0 הצפוני ... 6 הדרומי
+ const M=V.menorah,mx=M[0]-1,lz=i=>M[1]+(i-3)*.30556,YS=YH_+1.5;                  // המנורה: הכהן עומד במערבה על העליונה משלוש מעלות האבן (YS), פניו מזרחה; הכוז על המעלה השנייה; i=0 הצפוני ... 6 הדרומי
  const toDsh=[[-46,ZC_+4],[-46,5],[-14.2,5],V.deshenStand],fromDsh=[[-14.2,5],[-46,5],[-46,ZC_+4]];   // מן האולם אל בית הדשן (מזרח הכבש) ובחזרה, לפי החצר
  SERVICES.push({id:'ketoret',name:'הקטרת הקטרת',cat:'תמידין',src:'משנה תמיד ה:ב–ז:ב · רמב״ם תמידין ומוספין ג:א–ט',
   actors:{k1:'k',k2:'k',k3:'k',k4:'k',k5:'k'},main:'k1',
@@ -31,9 +31,9 @@
     actions:[{who:'k1',walk:inTo(GX+2.4,ZC_),speed:6.5,face:'w'},{who:'k4',pose:'rh'},{who:'k4',walk:inTo(GX+3.6,ZC_+1.3),speed:6.5,face:'w'},{who:'k4',take:'bazach',id:'bz',hand:'R'},{wait:1.2},{item:'kf',on:true}]},
    {text:'לא היה המקטיר מקטיר עד שהממנה אומר לו "הקטר" (ואם כהן גדול – "אישי כהן גדול, הקטר"). אחר כך פורש כל העם מן ההיכל ומבין האולם למזבח, והמקטיר משליך את הקטורת על האש בנחת ומשתחווה.',src:'משנה, תמיד ו:ג · רמב״ם ג:ג, ט',cam:heCam,
     actions:[{wait:1},{who:'k1',pose:'rh'},{who:'k1',anim:'sprinkle',dur:1.2},{spawn:'fire',id:'kf1',opts:{s:.28},at:[GX,ZC_,AT]},{wait:1.2},{who:'k1',anim:'bow'}]},
-   {text:'אחרי עשן הקטורת חוזר הזוכה במנורה אל ההיכל, מטיב את שני הנרות המזרחיים – האחרונים – והוא והמקטיר משתחווים בפישוט ידיים ורגליים. אחר כך הוא נוטל את הכוז ויוצא. בינתיים יורד המדשן אל בית הדשן, מזרחית לכבש, ושופך שם את הדשן – והוא נבלע בנס.',src:'משנה, תמיד ו:א–ג · רמב״ם ג:ז, ט',cam:{pos:[-90,YH_+6,ZC_-1],tgt:[M[0],YH_+3.2,M[1]]},
-    actions:[[{seq:[{who:'k5',pose:'rh'},{who:'k5',walk:[...stairs,[-92,ZC_+1],[mx,lz(5),YS]],speed:6.5,face:'e'},{who:'k5',pose:'high'},{who:'k5',anim:'press',dur:1.2},{who:'k5',walk:[[mx,lz(6),YS]],speed:3.5,face:'e'},{who:'k5',anim:'press',dur:1.2},{who:'k5',pose:'rh'},{who:'k5',walk:[[mx,lz(5),YS]],speed:3.5,face:'e'},
-      [{who:'k5',anim:'bow',dur:2.2},{who:'k1',anim:'bow',dur:2.2}],{who:'k5',take:'kz',hand:'R'},{who:'k5',walk:[[-92,ZC_+1],...stairs.slice().reverse().slice(0,3),[-48,ZC_-2]],speed:6.5}]},
+   {text:'אחרי עשן הקטורת חוזר הזוכה במנורה אל ההיכל, מטיב את שני הנרות המזרחיים – האחרונים – והוא והמקטיר משתחווים בפישוט ידיים ורגליים. אחר כך הוא נוטל את הכוז ויוצא. בינתיים יורד המדשן אל בית הדשן, מזרחית לכבש, ושופך שם את הדשן – והוא נבלע בנס.',src:'משנה, תמיד ו:א–ג · רמב״ם ג:ז, ט',cam:{pos:[M[0]+10,YH_+6,ZC_-1],tgt:[M[0],YH_+3.2,M[1]]},
+    actions:[[{seq:[{who:'k5',pose:'rh'},{who:'k5',walk:[...stairs,[-92,ZC_+1],...V.menWay,[mx,lz(5),YS]],speed:6.5,face:'e'},{who:'k5',pose:'high'},{who:'k5',anim:'press',dur:1.2},{who:'k5',walk:[[mx,lz(6),YS]],speed:3.5,face:'e'},{who:'k5',anim:'press',dur:1.2},{who:'k5',pose:'rh'},{who:'k5',walk:[[mx,lz(5),YS]],speed:3.5,face:'e'},
+      [{who:'k5',anim:'bow',dur:2.2},{who:'k1',anim:'bow',dur:2.2}],{who:'k5',take:'kz',hand:'R'},{who:'k5',walk:[...[...V.menWay].reverse(),[-92,ZC_+1],...stairs.slice().reverse().slice(0,3),[-48,ZC_-2]],speed:6.5}]},
       {seq:[{who:'k3',walk:[[-48,ZC_+2],...toDsh],speed:7,face:'w'},{who:'k3',anim:'sprinkle',dur:1},{spawn:'coals',id:'dp',opts:{s:.45},at:[V.deshen[0],V.deshen[1]]},{wait:.7},{remove:'dp'},{who:'k3',walk:[...fromDsh,[-50,ZC_+2]],speed:7}]}]]},
    {text:'ואז יוצאים הכהנים מן ההיכל, ועומדים חמישה מהם על מעלות האולם, והכלים בידם – להראות לאחיהם שנעשתה עבודתם: כף הקטורת, המחתה, התני, הכוז והבזך. אחר כך נכנסים כל הכהנים אל ההיכל להשתחוות.',src:'משנה, תמיד ז:ב',cam:view(-57,ZC_,YA+6,24,8,70),
     actions:[[{who:'k1',walk:outFrom(GX+2.4,ZC_),speed:6.5},{who:'k4',walk:outFrom(GX+3.6,ZC_+1.3),speed:6.5}],
