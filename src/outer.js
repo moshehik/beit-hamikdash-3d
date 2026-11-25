@@ -1,4 +1,4 @@
-/* ===== מחוץ לחצרות: שערי הר הבית ודלתותיהם, ונדבך המסד שברגל החומה (נטען אחרי app.js ו-lishkhot.js, לפני jerusalem.js)
+/* ===== מחוץ לחצרות: שערי הר הבית ודלתותיהם, נדבך המסד שברגל החומה ופרטי הסטווים (נטען אחרי app.js ו-lishkhot.js, לפני jerusalem.js)
    לפי ניתוח סרטון "אל המקדש: הר הקודש והמקדש" (חותמות הזמן בהערות). מקורות קודמים לסרטון. אין שימוש ב-rand() המשותף, כדי לא לשנות את שאר העולם. */
 {
 const MS=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:.8},o||{}));
@@ -76,3 +76,27 @@ const column=(x,z,y0,r,h,shaft,cap)=>{cyl(gM,x,y0,z,r*1.35,r*.55,shaft,14);cyl(g
   for(let k=0;k<uv.count;k++)uv.setXY(k,p.getX(k)/lw+.5,p.getY(k)/H+.5);
   const leaf=l.hg.children[0];leaf.geometry.dispose();leaf.geometry=geo;l.hg.children[3].position.y=H*.64})}
 }
+
+/* ---------- סטווים: איצטבאות (ספסלי אבן בחצי טבעת וסלסול בקצותיהם, "ישנו בכל צד את האיצטבאות" 06:30–06:40), תקרת קסטות כהה, פס זהב באפריז וטבעות זהב בבסיסי העמודים ---------- */
+{
+const merge=list=>{const P=[],N=[];list.forEach(g0=>{const q=g0.index?g0.toNonIndexed():g0,p=q.attributes.position,n=q.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i))}});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return g};
+const half=(r0,r1,y,h)=>{const s=new T.Shape();s.moveTo(-r1,0);s.absarc(0,0,r1,Math.PI,Math.PI*2,false);s.lineTo(r0,0);s.absarc(0,0,r0,Math.PI*2,Math.PI,true);s.lineTo(-r1,0);
+ const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:12});g.rotateX(-Math.PI/2);g.translate(0,y,0);return g};   // הקמר אל ‎+z
+const scr=s=>{const g=new T.CylinderGeometry(.5,.5,1.35,10);g.rotateZ(Math.PI/2);g.translate(s*2.75,1.05,-.1);return g};
+const bg=merge([half(2.2,3.3,0,.85),half(2.95,3.35,.85,.85),scr(-1),scr(1)]);
+const L=[],bench=(x,z,dx,dz)=>{L.push([x,z,Math.atan2(dx,dz)]);   // (dx,dz) = הכיוון אל החומה (גב הספסל)
+ const ax=x+dx*2.45,az=z+dz*2.45,hx=dx?.9:2.8,hz=dz?.9:2.8;COL.push([ax-hx,ax+hx,az-hz,az+hz,0,1.7,gSt])};
+for(let z=-200;z<=164;z+=16){if(Math.abs(z-ZC)>=14&&(z<-102||z>-66))bench(220,z,1,0);if(Math.abs(z+100)>=14)bench(-220,z,-1,0)}
+for(let x=-200;x<=200;x+=16)if(Math.abs(x+101)>=14)bench(x,-220,0,-1);
+const im=new T.InstancedMesh(bg,M.nMarb,L.length),o=new T.Object3D();L.forEach((a,i)=>{o.position.set(a[0],0,a[1]);o.rotation.set(0,a[2],0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+im.castShadow=im.receiveShadow=true;im.frustumCulled=false;gSt.add(im);
+const tx=cv(128,128,(c,w,h)=>{c.fillStyle='#5a4128';c.fillRect(0,0,w,h);c.fillStyle='#2c1e11';c.fillRect(12,12,w-24,h-24);c.fillStyle='#3d2a18';c.fillRect(24,24,w-48,h-48);c.fillStyle='#20150b';c.fillRect(36,36,w-72,h-72);
+ c.strokeStyle='#8a6c34';c.lineWidth=3;c.strokeRect(12,12,w-24,h-24);c.strokeRect(36,36,w-72,h-72);c.fillStyle='#a8863e';c.beginPath();c.arc(w/2,h/2,8,0,6.283);c.fill()});
+const cm=new T.MeshStandardMaterial({map:tx,roughness:.9,emissive:0x140d06});
+const ceil=(x0,x1,z0,z1)=>{const g=new T.PlaneGeometry(x1-x0,z1-z0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/6,uv.getY(i)*(z1-z0)/6);g.rotateX(Math.PI/2);
+ const me=new T.Mesh(g,cm);me.position.set((x0+x1)/2,27.96,(z0+z1)/2);me.receiveShadow=true;gSt.add(me);ROOFS.push(me)};
+ceil(212,242,-208,174);ceil(-242,-212,-208,174);ceil(-242,242,-242,-212);
+[212,-212].forEach(x=>box(gSt,x,26.2,-17,1.75,.2,382,M.gold,{ns:1}));box(gSt,0,26.2,-212,484,.2,1.75,M.gold,{ns:1});
+const side=cols.filter(c=>c[3]==28),ir=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,14,1,true),M.gold,side.length),m4=new T.Matrix4();
+side.forEach((c,i)=>{m4.makeScale(c[4]*1.25,.24,c[4]*1.25);m4.setPosition(c[0],c[2]+c[4]*.75,c[1]);ir.setMatrixAt(i,m4)});ir.frustumCulled=false;gSt.add(ir)}

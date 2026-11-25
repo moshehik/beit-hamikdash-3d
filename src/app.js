@@ -209,9 +209,9 @@ gateFr('x',246,10,12,14,0,[-1]);gateFr('x',246,40,12,14,0,[-1]);gateFr('z',-246,
 const gSt=new T.Group();gSt.userData={min:5,max:99};gM.add(gSt);GRP.stoa=gSt;PGS.push(gSt);
 // סטווים (יוספוס): עמודים באינסטנסינג
 const gap=(v,c)=>Math.abs(v-c)<9;
-for(let z=-204;z<=170;z+=8)if(!gap(z,ZC))[14,30].forEach(o=>cols.push([242-o,z,0,28,1.1]));
-for(let z=-204;z<=170;z+=8)if(!gap(z,-100))[14,30].forEach(o=>cols.push([-242+o,z,0,28,1.1]));
-for(let x=-242;x<=242;x+=8)if(!gap(x,-100))[14,30].forEach(o=>cols.push([x,-242+o,0,28,1.1]));
+for(let z=-204;z<=170;z+=8)if(!gap(z,ZC))[14,30].forEach(o=>cols.push([242-o,z,0,28,1.1,o==14]));   // השדה השישי: השורה הפנימית (הקרובה לחומה) – כותרת גוש פשוטה
+for(let z=-204;z<=170;z+=8)if(!gap(z,-100))[14,30].forEach(o=>cols.push([-242+o,z,0,28,1.1,o==14]));
+for(let x=-242;x<=242;x+=8)if(!gap(x,-100))[14,30].forEach(o=>cols.push([x,-242+o,0,28,1.1,o==14]));
 ROOFS.push(box(gSt,227,28,-17,30,1.5,382,M.sroof),box(gSt,-227,28,-17,30,1.5,382,M.sroof),box(gSt,0,28,-227,484,1.5,30,M.sroof));
 box(gSt,212,26.4,-17,1.6,1.6,382,M.marble,{ns:1});box(gSt,-212,26.4,-17,1.6,1.6,382,M.marble,{ns:1});box(gSt,0,26.4,-212,484,1.6,1.6,M.marble,{ns:1});   // אפריז לפני העמודים
 // הסטיו המלכותי: 4 שורות, בית אמצעי גבוה
@@ -909,8 +909,10 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
 // כותרות זהב ובסיסי שיש לעמודי הסטווים (מהסרטון: עמודי שיש עם כותרת מוזהבת)
 {const g1=new T.CylinderGeometry(1.5,1,1,12),g2=new T.CylinderGeometry(1.2,1.35,1,12);g1.translate(0,.5,0);g2.translate(0,.5,0);
  const ic=new T.InstancedMesh(g1,M.gold,cols.length),ib=new T.InstancedMesh(g2,M.marble,cols.length),m4=new T.Matrix4();
- cols.forEach((c,i)=>{m4.makeScale(c[4],c[4]*1.6,c[4]);m4.setPosition(c[0],c[2]+c[3]-c[4]*1.6,c[1]);ic.setMatrixAt(i,m4);m4.makeScale(c[4],c[4]*.7,c[4]);m4.setPosition(c[0],c[2],c[1]);ib.setMatrixAt(i,m4)});
- ic.castShadow=ib.castShadow=true;gSt.add(ic,ib)}
+ cols.forEach((c,i)=>{const k=c[5]?0:1;m4.makeScale(c[4]*k,c[4]*1.6*k,c[4]*k);m4.setPosition(c[0],c[2]+c[3]-c[4]*1.6,c[1]);ic.setMatrixAt(i,m4);m4.makeScale(c[4],c[4]*.7,c[4]);m4.setPosition(c[0],c[2],c[1]);ib.setMatrixAt(i,m4)});
+ ic.castShadow=ib.castShadow=true;gSt.add(ic,ib);
+ const pl=cols.filter(c=>c[5]),ia=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mk(0xb89a60,{roughness:.85}),pl.length);   // כותרות הגוש בגוון שחום־אוקר (הסרטון 06:30–06:40)
+ pl.forEach((c,i)=>{m4.makeScale(c[4]*2.6,c[4],c[4]*2.6);m4.setPosition(c[0],c[2]+c[3]-c[4]*.5,c[1]);ia.setMatrixAt(i,m4)});ia.castShadow=true;gSt.add(ia)}
 // עשן המערכה – עמוד ישר
 const smoke=[];{const t=cv(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
  rep(26,i=>{const s=new T.Sprite(new T.SpriteMaterial({map:t,color:0xcfc8c0,transparent:true,depthWrite:false,fog:true}));s.userData={p:i/26};gA.add(s);smoke.push(s)})}
