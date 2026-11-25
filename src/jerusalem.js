@@ -71,15 +71,16 @@ function tube(g,a,b,w,hh,mat,y0){box(g,(a[0]+b[0])/2,y0,(a[1]+b[1])/2,Math.abs(b
 const mkP=(n,min,max=99)=>{const g=new T.Group();g.userData={min,max};gE.add(g);GRP[n]=g;PGS.push(g);return g};
 const gUp=mkP('pUp',4),gLow=mkP('pLow',0),gOph=mkP('pOph',4),gNew=mkP('pNew',5),gTyr=mkP('pTyr',4),gW1=mkP('pW1',4),gWN=mkP('pWN',0,3),gW2=mkP('pW2',4),gW3=mkP('pW3',6,6),gPal=mkP('pPal',5),gAnt=mkP('pAnt',5),gBar=mkP('pBar',0,4),gAkr=mkP('pAkr',3,4),gBeth=mkP('pBeth',2),gHer=mkP('pHer',5),gHas=mkP('pHas',4);
 /* ---------- שכונות (אינסטנסים) ---------- */
+const NGDN=q=>!(q.x>-490&&q.x<-372&&q.z>-228&&q.z<-104);   // בלי בתים בתוך גינת הוורדים (סינון אחרי הפיזור – סדר ה-rand נשמר)
 const matH=new T.MeshStandardMaterial({color:0xb4a98e,roughness:.95});
-{const h=scatter(-1350,-350,-300,1280,700,13,30,7,17);inst(gUp,h,matH);HOUSES.push([gUp,h])}                              // העיר העליונה
+{const h=scatter(-1350,-350,-300,1280,700,13,30,7,17).filter(NGDN);inst(gUp,h,matH);HOUSES.push([gUp,h])}                              // העיר העליונה
 {const h=scatter(-120,330,330,1300,520,10,22,6,12,(x,z)=>terrH(x,z)>-200);inst(gLow,h,matH);HOUSES.push([gLow,h])}        // עיר דוד והעיר התחתית
 inst(gOph,scatter(-250,250,265,420,24,30,60,12,22),matH);                                  // האופל
 {const h=scatter(-560,320,-1000,-380,230,13,30,7,14);inst(gNew,h,matH);HOUSES.push([gNew,h])}                               // בית חדתא (העיר החדשה)
-{const h=scatter(-420,-275,-250,260,130,10,22,6,12);inst(gTyr,h,matH);HOUSES.push([gTyr,h])}                                // השוק בגיא הטיופויון
+{const h=scatter(-420,-275,-250,260,130,10,22,6,12).filter(NGDN);inst(gTyr,h,matH);HOUSES.push([gTyr,h])}                                // השוק בגיא הטיופויון
 {const tr=[];rep(380,()=>{const x=520+rand()*900,z=-500+rand()*900,h=terrH(x,z);if(h>-150&&!EX.some(e=>x>e[0]&&x<e[1]&&z>e[2]&&z<e[3]))tr.push({x,y:h-.5,z,sx:7,sy:5,sz:7,c:new T.Color().setHSL(.22,.3,.3+rand()*.12)})});
  rep(70,()=>{const x=330+rand()*120,z=-100+rand()*500;tr.push({x,y:terrH(x,z)-.5,z,sx:6,sy:5,sz:6,c:new T.Color().setHSL(.24,.35,.3)})});
- inst(gE,tr,new T.MeshStandardMaterial({color:0xffffff,roughness:1}),new T.SphereGeometry(.5,7,5))}                    // זיתים בהר הזיתים ובקדרון
+ inst(gE,tr.filter(q=>!(q.x>795&&q.x<876&&q.z>-94&&q.z<-22)),new T.MeshStandardMaterial({color:0xffffff,roughness:1}),new T.SphereGeometry(.5,7,5))}                    // זיתים בהר הזיתים ובקדרון
 
 /* ---------- חומות: ראשונה (עיר עליונה ועיר דוד), שנייה (אל אנטוניה), שלישית (אגריפס) ---------- */
 function wallPath(pts,hgt,th,every,col,g=gE){const P=pts.map(p=>[p[0]*2,p[1]*2]),it=[],tw=[];let acc=0;
@@ -186,15 +187,57 @@ const AZAZEL=(()=>{const ZB=-57.5,pz=x=>ZB+(x<800?0:70*Math.sin((x-800)/340)),pa
   rep(50,k=>{const x=2735+rr_(0,90),z=cz+rr_(-300,300),y=terrH(x,z),s=rr_(2,7),m=new T.Mesh(new T.DodecahedronGeometry(s,0),rock);m.position.set(x,y+s*.3,z);m.rotation.set(rr_(0,3),rr_(0,3),0);m.scale.set(1,.7,1);m.castShadow=true;gE.add(m)})}}
 // גשר פרה אדומה: הר הבית – הר המשחה
 {box(gE,486,-3,ZC,472,3,11,M.terr);[-5,5].forEach(o=>{box(gE,486,0,ZC+o,472,2.6,.9,M.stone,{ns:1});box(gE,486,2.6,ZC+o,472,.4,1.5,M.wood,{ns:1})});   // משטח מרוצף ומעקות אבן גבוהים עם כיפה מעץ (כמו בסרטון)
- const xs=[];for(let k=0;k<15;k++)xs.push(253.5+32*k);arcade(gE,xs,ZC,9,-3,M.stone,7);   // 14 קשתות (בעמקים – כמה קומות) כמו בסרטון
+ /* "כיפין על גבי כיפין, וכיפה כנגד האוטם" (פרה ג:ו) והסרטון 04:40–04:42: שתי קומות של קשתות, העליונות מוסטות בחצי מפתח – כל קשת עליונה מעל עמוד תחתון; רוחב העמוד כרוחב הפתח */
+ {const x0=250,x1=707,s=22,r=s/4;
+  [[-3,-39,0],[-39,-142,s/2]].forEach(([yT,yB,off])=>{const sh=new T.Shape();sh.moveTo(x0,yB);sh.lineTo(x0,yT);sh.lineTo(x1,yT);sh.lineTo(x1,yB);
+   for(let k=Math.floor((x1-x0)/s);k>=0;k--){const cx=x0+off+s*k,ys=yT-4-r;if(cx-r<x0+.5||cx+r>x1-.5||terrH(cx,ZC)>ys-1)continue;sh.lineTo(cx+r,yB);sh.lineTo(cx+r,ys);sh.absarc(cx,ys,r,0,Math.PI,false);sh.lineTo(cx-r,yB)}
+   sh.lineTo(x0,yB);const geo=new T.ExtrudeGeometry(sh,{depth:9,bevelEnabled:false,curveSegments:14}),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/8,uv.getY(i)/8);
+   const m=new T.Mesh(geo,M.stone);m.position.z=ZC-4.5;m.castShadow=m.receiveShadow=true;gE.add(m)});
+  box(gE,(x0+x1)/2,-39.6,ZC,x1-x0,1.2,10,M.stone,{ns:1})}   // כרכוב בין הקומות
  {const g=terrH(714,ZC)-3;box(gE,714.5,g,ZC,19,-3-g,9,M.stone)}}
 
-/* גן הפרחים ('עבודת הגן', ליד שער קיפונוס) כמו בסרטון + שבילי עפר מתפתלים על הר הזיתים */
+/* מקום שריפת הפרה בהר המשחה (הסרטון 04:15; משוער): רחבה מרוצפת בראש הגשר שקצה מעוקל, בור מערכה מרופד לבנים, שני כתלים מעוקלים משני צדי ראש הגשר, ובית טבילה (פרה ג:ז).
+   הכול צמוד לשיפוע הקרקע, בלי לשנות את מפלסי ההליכה; השביל אל המדבר עובר באמצע */
+{let q=913;const R=()=>(q=q*16807%2147483647)/2147483647;
+ const sm=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:.95},o||{}));
+ const tp=cv(256,256,(c,w,h)=>{c.fillStyle='#7d6a4c';c.fillRect(0,0,w,h);const n=6,s=w/n,P=[];for(let i=0;i<=n;i++){P.push([]);for(let j=0;j<=n;j++)P[i].push([i*s+((i%n)?(R()-.5)*s*.6:0),j*s+((j%n)?(R()-.5)*s*.6:0)])}
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=(R()-.5)*30;c.fillStyle='rgb('+(188+k|0)+','+(164+k|0)+','+(126+k|0)+')';c.beginPath();[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]].forEach((p,m)=>m?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.strokeStyle='#7d6a4c';c.lineWidth=4;c.stroke()}});
+ const drape=(nu,nv,pt,lift,mat)=>{const pos=[],uv=[],idx=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const p=pt(i/nu,j/nv);pos.push(p[0],terrH(p[0],p[1])+lift,p[1]);uv.push(p[0]/12,p[1]/12)}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new T.Mesh(g,mat);m.receiveShadow=true;gE.add(m)};
+ const po=o=>Object.assign({roughness:1,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},o||{});
+ drape(30,16,(u,v)=>{const x=802+64*u,w=x<=842?24:24*Math.sqrt(Math.max(0,1-Math.pow((x-842)/24,2)));return[x,ZC+(2*v-1)*w]},.85,new T.MeshStandardMaterial(po({map:tp})));
+ const px=838,pz=ZC-11,pw=8,pd=11,rect=(w,d)=>(u,v)=>[px-w/2+w*u,pz-d/2+d*v];
+ drape(8,8,rect(pw,pd),1.0,sm(0x9a4a2c,po()));drape(6,8,rect(pw-2.2,pd-2.2),1.08,sm(0x2a1c12,po()));
+ const many=(list,mat,w,h,d)=>{const im=new T.InstancedMesh(new T.BoxGeometry(w,h,d),mat,list.length),o=new T.Object3D();list.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.rotation.set(0,a[3],0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=im.receiveShadow=true;gE.add(im)};
+ const br=[],bk=(x,z,ry)=>br.push([x,terrH(x,z)+1.25,z,ry]);
+ for(let x=px-pw/2;x<=px+pw/2+.01;x+=pw/7){bk(x,pz-pd/2,0);bk(x,pz+pd/2,0)}for(let k=1;k<10;k++){const z=pz-pd/2+pd*k/10;bk(px-pw/2,z,Math.PI/2);bk(px+pw/2,z,Math.PI/2)}
+ many(br,sm(0xc0643a),1.05,.8,.6);
+ /* כתלי אבן כהה מעוקלים משני צדי ראש הגשר, ועליהם כיפת עץ */
+ const wl=[],cp=[];[-1,1].forEach(sd=>{let prev=null;for(let i=0;i<=10;i++){const t=i/10,p=[803+27*t,ZC+sd*(7+16*Math.sin(t*Math.PI/2))];
+   if(prev){const mx=(p[0]+prev[0])/2,mz=(p[1]+prev[1])/2,ry=-Math.atan2(p[1]-prev[1],p[0]-prev[0]),y=terrH(mx,mz);wl.push([mx,y+1.2,mz,ry]);cp.push([mx,y+3.55,mz,ry]);COL.push([mx-1.4,mx+1.4,mz-1.4,mz+1.4,y,y+3.6,null])}prev=p}});
+ many(wl,sm(0x4a4238),3.9,4.4,1.5);many(cp,sm(0xa8824a),3.9,.35,2.2);
+ /* בית הטבילה: אגן לבן ובו מים, מימין למי שפונה אל המקדש (צפון) */
+ {const bx=832,bz=ZC-20,y0=terrH(bx-3.5,bz)-1,y1=terrH(bx+3.5,bz)+1,wh=sm(0xece6d8,{roughness:.6});
+  box(gE,bx,y0,bz,7,y1-y0,5.6,wh,{ns:1});[[0,-2.55,7,.5],[0,2.55,7,.5],[-3.25,0,.5,4.6],[3.25,0,.5,4.6]].forEach(a=>box(gE,bx+a[0],y1,bz+a[1],a[2],.6,a[3],wh,{ns:1}));box(gE,bx,y1,bz,6,.25,4.6,M.water,{ns:1});
+  lbl('בית טבילה (פרה ג:ז)',bx,y1+3,bz,'env',420,0)}
+ lbl('מקום שריפת הפרה בהר המשחה (משוער)',844,terrH(844,ZC)+12,ZC,'env',1400,0)}
+
+/* גינת הוורדים (ליד שער קיפונוס) כמו בסרטון + שבילי עפר מתפתלים על הר הזיתים */
 {const mkT=(a,b,c)=>cv(128,64,(g,w,h)=>{g.fillStyle='#4f6b2a';g.fillRect(0,0,w,h);for(let i=0;i<300;i++){const q=rand();g.fillStyle=q<.5?a:q<.8?b:c;g.beginPath();g.arc(rand()*w,rand()*h,1.5+rand()*2.2,0,6.283);g.fill()}}),
- tx=[mkT('#c8321e','#e0562a','#e8c030'),mkT('#e8802a','#f0a838','#c8321e'),mkT('#e8c030','#f2dc58','#e8802a')];tx.forEach(t=>t.repeat.set(10,1));
- rep(7,k=>{const cz=-192+k*9,L=80,cx=-430,g=new T.PlaneGeometry(L,5,28,1);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,terrH(cx+p.getX(i),cz+p.getZ(i))+.5);g.computeVertexNormals();
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tx[k%3],roughness:1}));m.position.set(cx,0,cz);m.receiveShadow=true;gHer.add(m)});
- lbl('עבודת הגן – ערוגות פרחים',-430,12,-160,'pHer',700,0);
+ tx=[mkT('#c8321e','#8a3aa8','#e8c030'),mkT('#e8802a','#f0a838','#c8321e'),mkT('#e8c030','#f2dc58','#e8802a')];tx.forEach(t=>t.repeat.set(10,1));
+ /* 15 ערוגות מוגבהות ומקבילות באלכסון, רחבות וצרות לסירוגין, ורצועות דשא ביניהן (06:25). "גנות ורדים שהיו מימות נביאים הראשונים" (בבא קמא פב ע״ב) */
+ {const L=60,a=.35,ca=Math.cos(a),sa=Math.sin(a),cx=-430,cz=-165,W=76.6,at=(u,v)=>[cx+u*ca-v*sa,cz+u*sa+v*ca];
+  const strip=(list,mat)=>{const pos=[],uv=[],idx=[];list.forEach(([v0,w,nu,nv,lift,hi])=>{const b=pos.length/3,ex=hi?0:2;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=-L/2-ex+(L+2*ex)*i/nu,q=at(u,v0+w*j/nv);
+     pos.push(q[0],terrH(q[0],q[1])+lift+(j>0&&j<nv?hi:0),q[1]);uv.push(i/nu,j/nv)}
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const p=b+i*(nv+1)+j,n=p+nv+1;idx.push(p,p+1,n,n,p+1,n+1)}});
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+   const m=new T.Mesh(g,mat);m.receiveShadow=true;gHer.add(m)};
+  const beds=[[],[],[]];let v=-W/2;for(let k=0;k<15;k++){const w=k%2?2.2:5.2;beds[k%3].push([v,w,20,3,.65,.55]);v+=w+1.4}
+  beds.forEach((b,k)=>{tx[k].repeat.set(7,1);strip(b,new T.MeshStandardMaterial({map:tx[k],roughness:1,side:T.DoubleSide}))});
+  strip([[-W/2-2,W+4,24,28,.42,0]],new T.MeshStandardMaterial({color:0x5c7a32,roughness:1,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))}
+ lbl('גינת הוורדים – מימות נביאים הראשונים (בבא קמא פב ע״ב)',-430,12,-160,'pHer',700,0);
  const ribbon=(pts,w,col)=>{const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],0,p[1]))),N=Math.ceil(cu.getLength()/7),pos=[],idx=[];
   for(let i=0;i<=N;i++){const t=i/N,c=cu.getPoint(t),tg=cu.getTangent(t),ln=Math.hypot(tg.x,tg.z)||1,nx=-tg.z/ln,nz=tg.x/ln;
    [-1,1].forEach(sg=>{const x=c.x+sg*nx*w/2,z=c.z+sg*nz*w/2;pos.push(x,terrH(x,z)+1.1,z)});if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
