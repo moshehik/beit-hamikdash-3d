@@ -209,6 +209,8 @@ let STOOL=null;
  /* ---------------- ו. הצבת סוכן לפי מפרט (spec) ---------------- */
  const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
  const angd=(a,b)=>((b-a+PI)%TAU+TAU)%TAU-PI;
+ const turnTo=(a,ty,dt,k,mx)=>{const s=angd(a.yaw,ty)*Math.min(1,dt*k),m=mx*dt;a.yaw+=s>m?m:s<-m?-m:s};   // סיבוב הדרגתי עם תקרת מהירות זוויתית (רד/ש') – בלי "קפיצת כיוון"
+ const RL=a=>!!(a.pool&&a.pool.real&&a.pool.real.visible&&typeof REALP!='undefined'&&REALP.on);   // דמות בהמון מוצגת כתמונה: הקפיצה/הנדנוד של הגוף נעשים בשיידר לפי שלב הצעד (לא כפול ולא בלי סנכרון)
  function faceOf(sp,x,z){const f=sp.face;if(f==null)return rr(0,TAU);if(typeof f=='number')return f;if(f=='altar')return yawTo(x,z,-26,-43);if(f=='east')return PI/2;if(f=='west')return -PI/2;if(f=='north')return PI;if(f=='south')return 0;if(f=='center')return yawTo(x,z,sp.cx!=null?sp.cx:-26,sp.cz!=null?sp.cz:-43);if(f=='out')return yawTo(sp.cx,sp.cz,x,z);if(f=='rand')return rr(0,TAU);return 0}
  /* ---- מחזור החיים של דמות: 'in' (נכנסת הולכת מן השער אל מקומה) → 'at' (עושה את מעשיה) → 'out' (יוצאת הולכת אל שער ההר). אין scale מן הרצפה ואין היעלמות פתאומית:
     דמות נוצרת/נעלמת "במקום" רק אם מקומה מוסתר מן המצלמה (הרצה מקדימה – כבר שם), אחרת – בשער, הולכת. ---- */
@@ -461,7 +463,7 @@ let STOOL=null;
   a.ps+=a.pspd*BOOST*dt;
   if(a.ps>=pa.len){if(a.mode=='in'){arrive(a);writeAgent(a,t)}else release(a);return}
   const q=pAt(pa,a.ps,a.pseg);a.pseg=q[3];a.x=q[0];a.z=q[1];if(a.lat){const k=a.lat*Math.min(1,(a.mode=='in'?pa.len-a.ps:a.ps)/3);a.x+=Math.cos(q[2])*k;a.z-=Math.sin(q[2])*k}   // סטייה צדדית קלה (מתמעטת בהגעה/בהתחלת יציאה) – שלא ילכו בדיוק על אותו קו
-  a.y+=(navY(q[0],q[1])-a.y)*Math.min(1,dt*10);a.yaw+=angd(a.yaw,q[2])*Math.min(1,dt*6);const w=t*4.2+a.ph;a.dy=Math.abs(Math.sin(w))*.07;a.roll=Math.sin(w)*.03;a.pit=0;
+  a.y+=(navY(q[0],q[1])-a.y)*Math.min(1,dt*10);turnTo(a,q[2],dt,6,5);const w=t*4.2+a.ph,rl=RL(a);a.dy=rl?0:Math.abs(Math.sin(w))*.07;a.roll=rl?0:Math.sin(w)*.03;a.pit=0;
   if(a.mode=='out'){a.chk-=dt;if(a.chk<=0){a.chk=.6;if(hid(a.x,a.y,a.z)){release(a);return}}}
   writeAgent(a,t)}
  function agentStep(a,t,dt){
@@ -473,12 +475,12 @@ let STOOL=null;
   if(a.r){const r=a.r;if(a.wait>0){a.wait-=dt}else{a.d+=a.dir*a.spd*dt;moving=true;
     if(sp.loop){if(a.d>r.len)a.d-=r.len;if(a.d<0)a.d+=r.len}else if(a.d>=r.len){a.d=r.len;a.dir=-1;a.wait=rr(2.5,7);moving=false}else if(a.d<=0){a.d=0;a.dir=1;a.wait=rr(2,6);moving=false}}
    const p=routePos(r,a.d,a.seg);a.seg=p[3];routeLane(a,p,dt);a.y=r.flat!=null?r.flat:(sp.y!=null?sp.y:levelY(a.x,a.z));
-   const ty=p[2]+(a.dir<0?PI:0);a.yaw+=angd(a.yaw,ty)*Math.min(1,dt*5)}
+   const ty=p[2]+(a.dir<0?PI:0);turnTo(a,ty,dt,5,4)}
   else if(sp.t=='wander'){if(a.wait>0){a.wait-=dt}else if(a.tx===a.x&&a.tz===a.z||Math.hypot(a.tx-a.x,a.tz-a.z)<.2){let ok=false;for(let i=0;i<6;i++){const p=sample(sp.rect,{ex:sp.ex,y:sp.y,free:1});if(!p)continue;if(Math.hypot(p.x-a.x,p.z-a.z)>22)continue;if(segClear(a.x,a.z,p.x,p.z,a.y,.7)){a.tx=p.x;a.tz=p.z;ok=true;break}}if(!ok)a.wait=rr(2,6)}
-   else{const dx=a.tx-a.x,dz=a.tz-a.z,L=Math.hypot(dx,dz),st=Math.min(L,(sp.spd||1)*dt*rr(.9,1.1));a.x+=dx/L*st;a.z+=dz/L*st;moving=true;a.yaw+=angd(a.yaw,Math.atan2(dx,dz))*Math.min(1,dt*4);if(L<=st+.01){a.wait=rr(3,12);a.tx=a.x;a.tz=a.z}}}
+   else{const dx=a.tx-a.x,dz=a.tz-a.z,L=Math.hypot(dx,dz),hd=Math.atan2(dx,dz),al=Math.max(0,Math.cos(angd(a.yaw,hd))),st=Math.min(L,(sp.spd||1)*(a.sk||(a.sk=rr(.9,1.1)))*dt*al*al*al);a.x+=dx/L*st;a.z+=dz/L*st;moving=al>.5;turnTo(a,hd,dt,4.5,3.4);if(L<=st+.01){a.wait=rr(3,12);a.tx=a.x;a.tz=a.z}}}   // קודם מסתובבים אל היעד ורק אז הולכים (בלי החלקה הצידה/אחורה); מהירות קבועה לכל דמות (בלי רעד)
   // תנועות
   const an=sp.anim,ph=a.ph;a.dy=0;a.pit=0;a.roll=0;
-  if(an=='walk'||(moving&&sp.t=='wander')){if(moving){a.dy=Math.abs(Math.sin(t*4.2+ph))*.07;a.roll=Math.sin(t*4.2+ph)*.03}}
+  if(an=='walk'||(moving&&sp.t=='wander')){if(moving&&!RL(a)){a.dy=Math.abs(Math.sin(t*4.2+ph))*.07;a.roll=Math.sin(t*4.2+ph)*.03}}
   else if(an=='dance'){a.dy=Math.abs(Math.sin(t*5+ph))*.4;a.roll=Math.sin(t*5+ph)*.12;a.yaw+=Math.sin(t*2.3+ph)*.04;a.pit=Math.sin(t*2.5+ph)*.06}
   else if(an=='bounce'){a.dy=Math.abs(Math.sin(t*3.3+ph))*.22;a.roll=Math.sin(t*3.3+ph)*.06}
   else if(an=='sing'){a.dy=Math.abs(Math.sin(t*2+ph))*.05;a.roll=Math.sin(t*1.6+ph)*.05;a.yaw=a.base+Math.sin(t*.9+ph)*.2}
