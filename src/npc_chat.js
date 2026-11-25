@@ -243,7 +243,7 @@ const NPC_CHAT=(()=>{
   const rcm=new THREE.Raycaster(),tp=new THREE.Vector3(),dr=new THREE.Vector3(),ST=new Map();let lastT=performance.now();
   const chainVis=o=>{for(;o;o=o.parent)if(o.visible===false)return false;return true};
   const blocked=(cp,x,y,z)=>{tp.set(x,y,z);dr.copy(tp).sub(cp);const dist=dr.length();if(dist<2)return false;rcm.set(cp,dr.normalize());rcm.far=dist;
-   const hs=rcm.intersectObjects(occ,false);for(const h of hs){if(h.distance<dist-1.5&&chainVis(h.object))return true}return false};
+   const hs=occHits(rcm);for(const h of hs){if(h.distance<dist-1.5&&chainVis(h.object))return true}return false};
   const wallBetween=(cp,x,y,z)=>blocked(cp,x,y+1.6,z)&&blocked(cp,x,y+3.2,z);
   (function tick(){requestAnimationFrame(tick);
    try{const bd=document.body,L=el('landing');

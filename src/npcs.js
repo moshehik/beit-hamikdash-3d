@@ -34,7 +34,7 @@ const NPCS=(()=>{
   if(!best)return null;
   /* הסתרה ע"י קיר/אבן בין המצלמה לדמות (רק כשנמצא מכשול ברור קרוב יותר) */
   try{let tp=best.pt;if(!tp){const q=posOf(best.n,new THREE.Vector3());if(q){q.y+=2;tp=q}}if(typeof occ!=='undefined'&&tp){const dir=tp.clone().sub(camera.position),dist=dir.length();rcast.set(camera.position,dir.normalize());rcast.far=dist;
-    const hs=rcast.intersectObjects(occ,false);for(const h of hs){if(h.distance<dist-3&&chainVis(h.object))return null}}}catch(e){}
+    const hs=occHits(rcast);for(const h of hs){if(h.distance<dist-3&&chainVis(h.object))return null}}}catch(e){}
   return best}
  return{list,sv,
   register(n){return reg(list,n)},

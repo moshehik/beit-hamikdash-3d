@@ -263,7 +263,7 @@ const lampLights=[];
  const flush=()=>{for(const k in NZ){const o=NZ[k],n=o.list.length;if(!n)continue;const im=new T.InstancedMesh(o.geo,o.mat,n);let hc=false;
   o.list.forEach((a,i)=>{mm.compose(vv.set(a[0],a[1],a[2]),qq.setFromEuler(ee.set(a[6],a[7],a[8],'YXZ')),ss.set(a[3],a[4],a[5]));im.setMatrixAt(i,mm);if(a[9]!==undefined)hc=true});
   if(hc)o.list.forEach((a,i)=>im.setColorAt(i,cc.set(a[9]!==undefined?a[9]:0xffffff).convertSRGBToLinear()));
-  im.frustumCulled=false;im.castShadow=o.sh;im.receiveShadow=true;gN.add(im)}};
+  im.frustumCulled=false;im.userData.st=1;im.castShadow=o.sh;im.receiveShadow=true;gN.add(im)}};
  const MESH=(geo,mat,x,y,z,o)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=!(o&&o.ns);m.receiveShadow=true;if(o&&o.r)m.rotation.set(o.r[0],o.r[1],o.r[2]);if(o&&o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);(o&&o.g||gN).add(m);return m};
  const metalD=new T.MeshStandardMaterial({color:0x0b0a09,metalness:.6,roughness:.4,side:T.DoubleSide});
  // סולם עץ: שני קורות + שלבים מופעים; נשען בכיוון ry בזווית tilt
@@ -536,7 +536,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
   const ropeY=YA+5.75;bx2((mx+kx)/2,ropeY-.05,kz,Math.abs(mx-kx)+.4,.28,.28,mWd);   // קורת מנוף אופקית מעל הכיור
   const rUp=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);rUp.position.set(mx,YA+4.4,kz+(mz-kz)*.0);gA.add(rUp);
   const rHz=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);rHz.rotation.z=Math.PI/2;rHz.position.set((mx+kx)/2,ropeY+.12,kz);rHz.scale.y=Math.abs(mx-kx);gA.add(rHz);
-  const rDn=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);gA.add(rDn);
+  const rDn=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);gA.add(rDn);if(typeof MERGE!='undefined')MERGE.keep.add(rUp).add(rHz).add(rDn);
   rUp.scale.y=ropeY+.12-(YA+3.0);rUp.position.set(mx,(ropeY+.12+YA+3.0)/2,mz);
   window.mochniSync=function(){const K=typeof KIYOR!='undefined'?KIYOR:null;if(!K)return;const dy=K.position.y-YA;   // dy=0 למעלה, -5.6 למטה
    MOCH.rotation.x=dy/1.0;                                   // רדיוס התוף 1: סיבוב לפי אורך החבל
@@ -614,7 +614,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  const IM=(geo,mat)=>{const a=[];return{add(x,y,z,sx,sy,sz,ry){a.push(x,y,z,sx,sy,sz,ry||0)},
   fin(g){const n=a.length/7;if(!n)return;const im=new T.InstancedMesh(geo,mat,n),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3();
    for(let i=0;i<n;i++){const o=i*7;e.set(0,a[o+6],0);q.setFromEuler(e);p.set(a[o],a[o+1],a[o+2]);s.set(a[o+3],a[o+4],a[o+5]);m.compose(p,q,s);im.setMatrixAt(i,m)}
-   im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;g.add(im);return im}}};
+   im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;im.userData.st=1;g.add(im);return im}}};
  const I={};const mi=(n,g,m)=>(I[n]=IM(g,m));
  mi('wood',uB,M.wood);mi('gB',uB,M.gold);mi('gC',uC,M.gold);mi('sB',uB,mSil);mi('sC',uC,mSil);mi('cC',uC,mClay);mi('cS',uS,mClay);mi('wC',uC,mWax);mi('fl',uS,M.flame);
  mi('bag',uS,mBag);mi('dk',uB,mDw);mi('wf',uB,M.gold);mi('wg',uB,mGl);mi('lf',uO,M.gold);mi('grp',uS,mGr);
@@ -767,7 +767,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  /* ===== כלי ההיכל לפי "קונטרס כלי המקדש" (פירוט ופערים: KLEI_HAMIKDASH_NOTES.md). 1 טפח = 1/6 אמה. מזבח הזהב 5×5 טפחים וגובה 12 (קצח); שולחן 2×1×1.5 אמה (רמב"ם, 12×6×9 טפחים) עם מסגרת למטה, רגליים מרובעות/עגולות, שתי מערכות של 6 חלות כ"תיבה פרוצה", 28 קנים, 4 סניפים, 2 בזיכים; מנורה 18 טפחים כדעת הרמב"ם: בסיס חצי כדור על 3 רגלים, 6 קנים ישרים באלכסון, 22 גביעים, 11 כפתורים, 9 פרחים, 7 נרות שפיותיהם למערב, ושלוש מעלות אבן במערבה ===== */
  {const TF=1/6,gm=mk(0xf0c040,{metalness:.72,roughness:.26,emissive:0x3a2600}),gm2=mk(0xd9a52a,{metalness:.7,roughness:.32,emissive:0x2c1c00}),gd=mk(0xf0c040,{metalness:.72,roughness:.26,emissive:0x3a2600,side:T.DoubleSide}),dk=mk(0x1a1208,{roughness:1}),
   bread=mk(0xc98a3c,{roughness:.85}),inc=mk(0xf6efd8,{roughness:.9}),dm=new T.Object3D(),BXG=new T.BoxGeometry(1,1,1),
-  inst=(geo,m,L,g)=>{const im=new T.InstancedMesh(geo,m,L.length);L.forEach((a,i)=>{dm.position.set(a[0],a[1],a[2]);dm.rotation.set(a[3]||0,a[4]||0,a[5]||0);dm.scale.set(a[6]==null?1:a[6],a[7]==null?1:a[7],a[8]==null?1:a[8]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});im.frustumCulled=false;(g||gH).add(im);return im},
+  inst=(geo,m,L,g)=>{const im=new T.InstancedMesh(geo,m,L.length);L.forEach((a,i)=>{dm.position.set(a[0],a[1],a[2]);dm.rotation.set(a[3]||0,a[4]||0,a[5]||0);dm.scale.set(a[6]==null?1:a[6],a[7]==null?1:a[7],a[8]==null?1:a[8]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});im.frustumCulled=false;im.userData.st=1;(g||gH).add(im);return im},
   lathe=(pts,m,x,y,z,g)=>{const me=new T.Mesh(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),14),m);me.position.set(x,y,z);(g||gH).add(me);return me};
   /* מזבח הזהב (מזבח הקטורת): עץ שיטים מצופה זהב; הכרעת המחבר: רוחב 5 טפחים (אמה בת 5) וגובה 12 טפחים כולל הקרנות; קרנות טפח על טפח ברום טפח, חלולות; זר זהב גבוה משהו סביב הגג; בבית עולמים אין טבעות */
   {const GX=-116,GW=5*TF,BH=2-TF;box(gH,GX,YH,ZC,GW,BH,GW,gm,{c:1});
@@ -827,12 +827,12 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
 
 /* ---- עמודים (מופע חוזר) + אינסטנס ---- */
 {const geo=new T.CylinderGeometry(1,1,1,14);geo.translate(0,.5,0);const im=new T.InstancedMesh(geo,M.marble,cols.length),m4=new T.Matrix4();
- cols.forEach((c,i)=>{m4.makeScale(c[4],c[3],c[4]);m4.setPosition(c[0],c[2],c[1]);im.setMatrixAt(i,m4);COL.push([c[0]-c[4],c[0]+c[4],c[1]-c[4],c[1]+c[4],c[2],c[2]+c[3],gSt])});im.castShadow=im.receiveShadow=true;gSt.add(im)}
+ cols.forEach((c,i)=>{m4.makeScale(c[4],c[3],c[4]);m4.setPosition(c[0],c[2],c[1]);im.setMatrixAt(i,m4);COL.push([c[0]-c[4],c[0]+c[4],c[1]-c[4],c[1]+c[4],c[2],c[2]+c[3],gSt])});im.castShadow=im.receiveShadow=true;im.userData.st=1;gSt.add(im)}
 // כותרות זהב ובסיסי שיש לעמודי הסטווים (מהסרטון: עמודי שיש עם כותרת מוזהבת)
 {const g1=new T.CylinderGeometry(1.5,1,1,12),g2=new T.CylinderGeometry(1.2,1.35,1,12);g1.translate(0,.5,0);g2.translate(0,.5,0);
  const ic=new T.InstancedMesh(g1,M.gold,cols.length),ib=new T.InstancedMesh(g2,M.marble,cols.length),m4=new T.Matrix4();
  cols.forEach((c,i)=>{m4.makeScale(c[4],c[4]*1.6,c[4]);m4.setPosition(c[0],c[2]+c[3]-c[4]*1.6,c[1]);ic.setMatrixAt(i,m4);m4.makeScale(c[4],c[4]*.7,c[4]);m4.setPosition(c[0],c[2],c[1]);ib.setMatrixAt(i,m4)});
- ic.castShadow=ib.castShadow=true;gSt.add(ic,ib)}
+ ic.castShadow=ib.castShadow=true;ic.userData.st=ib.userData.st=1;gSt.add(ic,ib)}
 // עשן המערכה – עמוד ישר
 const smoke=[];{const t=cv(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
  rep(26,i=>{const s=new T.Sprite(new T.SpriteMaterial({map:t,color:0xcfc8c0,transparent:true,depthWrite:false,fog:true}));s.userData={p:i/26};gA.add(s);smoke.push(s)})}

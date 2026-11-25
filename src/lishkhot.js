@@ -29,7 +29,7 @@ const Tc=(x,y,z)=>{G(x,y,z,.35,.9,.35);Fl(x,y+1.25,z,.32,.55,.32)};            /
 const Wn=(x,y0,z,ry,s,dark)=>{ad(PWg,x,y0-.12*s,z,s*1.2,s*1.07,.7,0xf2c350,ry);ad(dark?PWd:PWs,x,y0,z,s,s,1,dark?0x2a2118:0xffffff,ry)};
 const fin=p=>{if(!p.a.length)return;const im=new T.InstancedMesh(p.geo,p.m,p.a.length);
  p.a.forEach((a,i)=>{dm.position.set(a[0],a[1],a[2]);dm.rotation.set(a[9],a[7],a[8]);if(a[10])dm.quaternion.premultiply(qy.setFromAxisAngle(yv,a[10]));dm.scale.set(a[3],a[4],a[5]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,tc.set(a[6]))});
- im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;g.add(im)};
+ im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.userData.st=1;g.add(im)};
 const light=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d);l.position.set(x,y,z);g.add(l);lampLights.push(l)};
 /* ---- הזזה/סיבוב של לשכה שלמה אחרי בנייתה (פריסה לפי תרשים התפארת ישראל): S=snap() לפני הבלוק, mv(S,מרכז-מקורי x,z, סיבוב במעלות (0/90/180/270; 180 = הדלת מתהפכת צפון/דרום), מרכז-חדש x,z) בסופו.
    מזיז את כל מה שנוצר מאז ה-snap: רשתות, התנגשויות (COL), רצפות (ZN), תוויות ומופעים (POOL). ---- */

@@ -26,7 +26,7 @@ function terrH(x,z){const mx=x/2,mz=z/2;
 /* ---------- עזרים ---------- */
 function inst(g,items,mat,geo=new T.BoxGeometry(1,1,1)){const im=new T.InstancedMesh(geo,mat,items.length),o=new T.Object3D();
  items.forEach((q,i)=>{o.position.set(q.x,q.y+q.sy/2,q.z);o.rotation.set(0,q.ry||0,0);o.scale.set(q.sx,q.sy,q.sz);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(q.c)im.setColorAt(i,q.c)});
- im.castShadow=im.receiveShadow=true;g.add(im);
+ im.castShadow=im.receiveShadow=true;im.userData.st=1;g.add(im);
  if(mat===matH)items.forEach(q=>{if(q.sy<2)return;const cs=Math.abs(Math.cos(q.ry||0)),sn=Math.abs(Math.sin(q.ry||0)),hw=(cs*q.sx+sn*q.sz)/2,hd=(sn*q.sx+cs*q.sz)/2;COL.push([q.x-hw,q.x+hw,q.z-hd,q.z+hd,q.y,q.y+q.sy,g.userData&&g.userData.min!==undefined?g:null])});
  return im}
 const palette=[0xe6d7b4,0xdccaa0,0xd2bd92,0xe9dec3,0xcdb88a].map(c=>new T.Color(c));
@@ -220,7 +220,7 @@ const CC=(h,v=.1)=>(h&&h.isColor)?h:new T.Color(h).multiplyScalar(1-v/2+R()*v);
 const o3=new T.Object3D();o3.rotation.order='YXZ';
 function flush(g,L,geo,mat,col,sh=true){if(!L.length)return null;const im=new T.InstancedMesh(geo,mat,L.length);
  L.forEach((q,i)=>{o3.position.set(q.x,q.y,q.z);o3.rotation.set(q.rx||0,q.ry||0,q.rz||0);o3.scale.set(q.sx,q.sy,q.sz);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);if(col)im.setColorAt(i,q.c)});
- im.castShadow=sh;im.receiveShadow=true;g.add(im);return im}
+ im.castShadow=sh;im.receiveShadow=true;im.userData.st=1;g.add(im);return im}
 function Bt(g){const B={g,b:[],c:[],s:[],w:[],wc:[],f:[],r:[]};            // מקבץ מופעים: קופסאות, גלילים, כדורים, מים, אש, גגות (הגגות ניתנים להסתרה)
  B.box=(x,y0,z,w,h,d,c,ry=0,rx=0,rz=0)=>{if(w>0&&h>0&&d>0)B.b.push({x,y:y0+h/2,z,sx:w,sy:h,sz:d,ry,rx,rz,c:CC(c)})};
  B.cyl=(x,y0,z,r,h,c)=>B.c.push({x,y:y0+h/2,z,sx:2*r,sy:h,sz:2*r,c:CC(c)});

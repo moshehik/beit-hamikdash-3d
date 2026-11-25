@@ -19,7 +19,7 @@ const CITY2=(typeof LITE!='undefined'&&LITE)?{update(){},count(){return{lite:1}}
  /* מקבץ מופעים סטטי: add(x,yMרכז,z,sx,sy,sz,ry,צבע,rx,rz) */
  function Batch(geo,material){const L=[];return{L,add(x,y,z,sx,sy,sz,ry,c,rx,rz){L.push({x,y,z,sx,sy,sz,ry:ry||0,rx:rx||0,rz:rz||0,c:c||WH})},
   done(par){if(!L.length)return null;const im=new T.InstancedMesh(geo,material,L.length);L.forEach((q,i)=>{o3.position.set(q.x,q.y,q.z);o3.rotation.set(q.rx,q.ry,q.rz);o3.scale.set(q.sx,q.sy,q.sz);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);im.setColorAt(i,q.c)});
-   im.frustumCulled=false;im.castShadow=false;im.receiveShadow=false;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;(par||g).add(im);return im}}}
+   im.frustumCulled=false;im.castShadow=false;im.receiveShadow=false;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.userData.st=1;(par||g).add(im);return im}}}
  /* גובה הקרקע כפי שהיא מצוירת (רשת 220×220 על 7000 – אינטרפולציה בין קודקודים), כדי שאנשים, דוכנים ושבילים ייגעו בקרקע ולא יצללו בה */
  const GS=7000/220,G0=-3500,_vh=new Map();
  const vH=(i,k)=>{const key=i*4096+k;let v=_vh.get(key);if(v===undefined){v=terrH(G0+i*GS,G0+k*GS);_vh.set(key,v)}return v};
