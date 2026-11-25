@@ -57,7 +57,7 @@ const LIFE=(()=>{
   const dusk=Math.max(0,1-Math.abs(s)*4);sunS.visible=s>-.12;sunS.material.opacity=Math.min(1,(s+.12)*6);sunS.material.color.set(0xffffff).lerp(new T.Color(0xff9a50),dusk*.9);
   moonS.visible=s<.12;moonS.material.opacity=Math.min(1,(.12-s)*6);
   /* עננים */
-  const dayK=typeof day!='undefined'?day:1,near=Math.hypot(cp.x,cp.y,cp.z)<5000;   /* מרחוק (מבט על הארץ) אין עננים ויונים סביב ירושלים */
+  const dayK=typeof day!='undefined'?day:1,near=Math.hypot(cp.x,cp.y,cp.z)<5000&&cp.y<450;   /* מרחוק (מבט על הארץ) אין עננים ויונים סביב ירושלים */
   clouds.forEach(c=>{c.position.x+=c.userData.v*dt;if(c.position.x>2800)c.position.x=-2800;c.material.opacity=.15+.65*dayK;c.material.color.set(0x3c4468).lerp(new T.Color(0xffffff),dayK).lerp(new T.Color(0xffc8a0),dusk*.5);c.visible=near});
   /* יונים */
   birds.forEach((g,i)=>{const u=g.userData,vis=dayK>.25&&near;g.visible=vis;if(!vis)return;

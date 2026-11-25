@@ -154,14 +154,14 @@ const ERETZ=(()=>{
   if(typeof terrH=='function'&&r<BD_CFG.r2){const k=sm_(BD_CFG.r1,BD_CFG.r2,r),hl=terrH(cl(xx*2),cl(zz*2))*.5;return hl+(hv-hl)*k}
   return hv}
  /* ===== מקומות על האופק: ערים, מבצרים והרים בתלת־ממד, בכיוון ובמרחק האמיתיים מהר הבית ===== */
- const PL_CFG={minY:60,dot:.0055,txt:.022,lift:.03};   /* minY: גובה מצלמה (אמות) שממנו מוצגים; dot/txt: גודל זוויתי של הסמל והשם; lift: גובה השם מעל הסמל */
+ const PL_CFG={minY:60,dot:.008,txt:.05,lift:.055};   /* minY: גובה מצלמה (אמות) שממנו מוצגים; dot/txt: גודל זוויתי של הסמל והשם; lift: גובה השם מעל הסמל */
  let plOn=true;try{const m=/[?&]places=([01])/.exec(location.search);if(m)localStorage.setItem('bh_places',m[1]);plOn=localStorage.getItem('bh_places')!=='0'}catch(e){}
  const plXZ=(lat,lon)=>({x:(lon-B_LON)*B_MX,z:-(lat-B_LAT)*B_MZ});
  function bdPlaces(sc){const g=new THREE.Group();g.name='eretzPlaces';g.visible=false;const list=[];
   PL.forEach(r=>{const p=byId[r[0]],q=plXZ(p.lat,p.lon),km=Math.hypot(q.x,q.z)/1000;
    if((km<5.5&&p.id!='jerusalem')||p.lat<box[2]||p.lat>box[3]||p.lon<box[0]||p.lon>box[1])return;   /* ירושלים והר המשחה כבר בדגם המקומי */
    const y=bdY(q.x,q.z),m=marker(p);if(m){m.position.set(q.x,y,q.z);g.add(m)}
-   const t=label([p.he,(p.conf=='estimated'?'משוער · ':'')+Math.round(km)+' ק״מ'],{fs:56,color:p.conf=='estimated'?'#ffd0a0':null});g.add(t);
+   const t=label([p.he,(p.conf=='estimated'?'משוער · ':'')+Math.round(km)+' ק״מ'],{fs:84,bg:'rgba(24,14,4,.95)',border:'#ffd66b',color:p.conf=='estimated'?'#ffd0a0':'#ffffff'});g.add(t);
    list.push({id:p.id,rank:p.rank,km,farOnly:p.id=='jerusalem',base:new THREE.Vector3(q.x,y,q.z),m,t})});
   sc.add(g);return{g,list,v:new THREE.Vector3()}}
  function plButton(show){let b=$$('ertzPlaces');if(!b){if(!show)return;b=document.createElement('button');b.id='ertzPlaces';b.type='button';
@@ -222,9 +222,13 @@ const ERETZ=(()=>{
    if(wide()&&controls.maxDistance<BD_CFG.maxZoom&&!(typeof WORLD!='undefined'&&WORLD.gOn))controls.maxDistance=BD_CFG.maxZoom;
    const zk=sm_(9000,90000,camera.position.distanceTo(controls.target));   /* 0 = ליד, 1 = מבט על ארץ שלמה: פחות אובך */
    bd.U.uMax.value=BD_CFG.hmax+(.12-BD_CFG.hmax)*zk;bd.U.uSeam.value=BD_CFG.seam*(1-zk);bd.U.uL.value=BD_CFG.hl+zk*900000;if(zk>0){bd.U.uFN.value=1e8;bd.U.uFF.value=2e8}
+   const hk=Math.max(sm_(500,2500,camera.position.y),onMap()?1:0);   /* מבט מגבוה / מפה: בלי "טבעת אובך" סביב ירושלים, והארץ מוארת גם בלילה */
+   if(hk>0){if(scene.fog&&zk<=0){bd.U.uFN.value=scene.fog.near*.5*(1+hk*60);bd.U.uFF.value=scene.fog.far*.5*(1+hk*60)}
+    bd.U.uMax.value=Math.min(bd.U.uMax.value,BD_CFG.hmax+(.35-BD_CFG.hmax)*hk);const floor=.62*hk,m=bd.mat.color;if(m.r<floor)m.r=floor;if(m.g<floor)m.g=floor;if(m.b<floor)m.b=floor}
    const away=Math.hypot(camera.position.x,camera.position.y,camera.position.z)>8500;
    renderer.autoClear=false;renderer.render(bd.sc,c);renderer.clearDepth();
-   if(!away){scene.background=null;try{renderer.render(scene,camera)}finally{scene.background=bg}}
+   if(!away){scene.background=null;const fg=scene.fog,fn=fg&&fg.near,ff=fg&&fg.far;if(fg&&hk>0){fg.near=fn*(1+hk*6);fg.far=ff*(1+hk*6)}
+    try{renderer.render(scene,camera)}finally{scene.background=bg;if(fg){fg.near=fn;fg.far=ff}}}
   }catch(e){try{console.warn('ERETZ backdrop error, off:',e&&e.message||e)}catch(x){}bd.ready=false;bd.U.uFade.value=0;renderer.autoClear=ac;scene.background=bg;return false}
   finally{renderer.autoClear=ac}
   return true}
