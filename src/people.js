@@ -130,15 +130,18 @@ const PRIESTS=[];let mkPriest=null,ambUpdate=null;   // mkPriest: מוצא את 
  /* --- הצבת הכהנים --- */
  /* ---- לווים קרובים (20.11): עד 8 הלווים הקרובים למצלמה (≤26 אמות) מוחלפים בדמות FIG מלאה (שלד, פנים, כלי נגינה אמיתי ואנימציית נגינה/שירה/הליכה);
     השאר – גיאומטריה ממוזגת (FIG.crowdGeometry) עם הכלי בידיים. מקור התפקידים: ערכין ב:ג,ה,ו (נבלים 2–6, חלילים 2–12, כנורות ≥9, צלצל אחד, ושירה בפה); תמיד ז:ג (בן ארזא בצלצל). ---- */
- const LEVNEAR=(()=>{const POOL=[],MAXN=8,R2=26*26;
+ /* LEVPICK-START (טהור – נבדק ב-node: tools/levpick-test.cjs) – 25.11 "מתחלף": לוי שכבר מוצג כדמות מלאה נשאר כך עד שהוא רחוק מ-32 אמות; חדש נכנס רק מתחת ל-24 ורק למקום פנוי (קודם: כל תזוזת מצלמה החליפה דמויות הלוך ושוב) */
+ const LEVPICK=(cand,MAXN)=>{const by=(a,b)=>a.d-b.d,keep=cand.filter(c=>c.on&&c.d<32*32).sort(by).slice(0,MAXN),add=cand.filter(c=>!c.on&&c.d<24*24).sort(by).slice(0,Math.max(0,MAXN-keep.length));return keep.concat(add)};
+ /* LEVPICK-END */
+ const LEVNEAR=(()=>{const POOL=[],MAXN=8,R2=32*32;
   const lab={kinor:'לוי נגן בכינור (עשרה מיתרים, פריטה בפלקטרון – קדמוניות ז׳ 12.3; ערכין ב:ה)',nevel:'לוי נגן בנבל (שנים עשר קולות, באצבעות; ערכין ב:ג – לא יותר משישה נבלים)',chalil:'לוי חלילן – חליל קנה (ערכין ב:ג)',tziltzal:'בן ארזא – מקיש בצלצל נחושת (תמיד ז:ג; ערכין ב:ה)',singer:'לוי משורר בפה (ערכין ב:ו)'};
   const fig=(role,hair)=>{for(const p of POOL)if(!p.ent&&p.role==role&&p.hair==hair)return p;const f=FIG.make('levite',role=='singer'?'singer':role,{hair,seed:POOL.length+1,instr:role=='singer'?null:role});f.visible=false;gA.add(f);const p={fig:f,role,hair,ent:null,i:-1};POOL.push(p);return p};
   const rel=p=>{if(p.ent){p.ent.nr.delete(p.i);p.ent=null}p.fig.visible=false};
   const tick=t=>{if(typeof FIG=='undefined'||typeof camera=='undefined'||typeof CROWD=='undefined'||!CROWD.ready)return;
    const cp=camera.position,cand=[],held=CROWD.held;
    if(!held)LEV.forEach(ent=>{if(!ent.nr)ent.nr=new Set();ent.pl.forEach((q,i)=>{const c=ent.act[i];if(!c||!c.present||c.frozen||(ent.fr.has(i)&&!ent.nr.has(i)))return;if(ent.ns&&ent.ns.some(n=>n.i===i))return;
-    const dx=c.x-cp.x,dy=c.y+2-cp.y,dz=c.z-cp.z,d=dx*dx+dy*dy+dz*dz;if(d<R2)cand.push({ent,i,c,d})})});
-   cand.sort((a,b)=>a.d-b.d);const want=cand.slice(0,MAXN),keep=new Set();
+    const dx=c.x-cp.x,dy=c.y+2-cp.y,dz=c.z-cp.z,d=dx*dx+dy*dy+dz*dz;if(d<R2)cand.push({ent,i,c,d,on:POOL.some(p=>p.ent===ent&&p.i===i)})})});
+   const want=LEVPICK(cand,MAXN),keep=new Set();
    want.forEach(w=>{const k=LEV.indexOf(w.ent)+'-'+w.i;keep.add(k);w.k=k});
    POOL.forEach(p=>{if(p.ent&&!keep.has(LEV.indexOf(p.ent)+'-'+p.i))rel(p)});
    want.forEach(w=>{let p=POOL.find(p=>p.ent===w.ent&&p.i===w.i);if(!p){p=fig(w.ent.role,w.ent.hair);p.ent=w.ent;p.i=w.i;w.ent.nr.add(w.i);w.ent.im.instanceMatrix.array.fill(0,w.i*16,w.i*16+16);w.ent.im.instanceMatrix.needsUpdate=true;p.fig.visible=true;p.fig.userData.ph=w.i*1.7}
