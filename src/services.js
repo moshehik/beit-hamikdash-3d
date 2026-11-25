@@ -29,7 +29,7 @@
    {who,take:'מזהה_או_סוג',hand:'R'|'L',id?,opts?}       נטילת אביזר ליד (R=ימין). אם אין אביזר בשם הזה – נוצר חדש מהסוג (id/opts אופציונליים)
    {who,drop:'id',at:[x,z,y?]}                            הנחה במקום (ברירת מחדל: ליד השחקן);  {who,give:'id',to:'k2',hand:'R'} מסירה לשחקן אחר
   אביזרים/בעלי חיים:
-   {spawn:'sheep',id:'a1',at:[x,z,y?],face:'w',opts:{...}}   יצירה. סוגים: sheep ram bull goat dove pigeon | knife mizrak tray bowl jar kaf bazach machta kuz tani rake tzenor flask loaf logs torch fire coals meat saltpile blood pool basket cloth lampcap key trumpet broom vtable paskhter
+   {spawn:'sheep',id:'a1',at:[x,z,y?],face:'w',opts:{...}}   יצירה. סוגים: sheep ram bull goat dove pigeon | knife mizrak tray bowl jar jug kaf bazach machta kuz tani rake tzenor flask loaf logs torch fire coals meat saltpile blood pool basket cloth lampcap key trumpet broom vtable paskhter
    {move:'id',to:[x,z,y?],speed:5,face:'w',arc:3}            הזזה/הליכה של אביזר או חיה (arc = גובה קשת בנקודת האמצע, לזריקה)
    {item:'id',state:'lay'|'stand'|'hung'|'skinned'|'live',dur} מצב חיה (lay=שוכב על צד שמאל, hung=תלוי בווים, skinned=מופשט)
    {item:'id',on:false}   (לאש/לפיד)   {show:'id'} {hide:'id'}   {remove:'id'|['id',...]}
@@ -103,8 +103,8 @@ const SV=(()=>{
  const B={};
  const bowlG=(r,h,fill)=>{const g=grp(mesh(lathe([[0,0],[r*.45,0],[r,h*.55],[r*1.05,h]],18),fill.m,0,0,0));g.children[0].material=fill.m;return g};
  B.knife=()=>{const g=grp(mesh(BOX,WOOD,0,0,-.05,.08,.08,.34),mesh(BOX,SIL,0,0,.5,.03,.13,.95),mesh(BOX,GLD,0,0,.13,.12,.12,.04));g.userData.grip=[0,.02,.1];return g};
- B.mizrak=(o={})=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.08,.04],[.22,.16],[.34,.3],[.36,.34]].map(p=>new T.Vector2(p[0],p[1])),16),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.34,.3));
-  if(o.blood)g.add(mesh(new T.CircleGeometry(.33,14),BLOOD,0,-.02,.3,1,1,1,-Math.PI/2));g.userData.grip=[0,0,0];return g};
+ B.mizrak=(o={})=>{const g=grp(mesh(new T.LatheGeometry([[0,-.34],[.07,-.28],[.17,-.12],[.21,.1],[.2,.17],[.28,.26]].map(p=>new T.Vector2(p[0],p[1])),12),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600,flatShading:true}),0,0,.3),mesh(new T.TorusGeometry(.1,.022,5,12),GLD,0,.07,.02,1,1,1,0,Math.PI/2));   // מזרק: תחתיתו חדה (אין לו שולים, שלא יניחנו – פסחים ה:ה), צלעות לאורכו וידית לולאה (הסרט 31:02, 48:36)
+  if(o.blood)g.add(mesh(new T.CircleGeometry(.2,12),BLOOD,0,.18,.3,1,1,1,-Math.PI/2));g.userData.grip=[0,0,0];return g};
  B.tray=()=>grp(mesh(CYL,SIL,0,0,0,.55,.04,.55),mesh(new T.TorusGeometry(.55,.03,5,22),SIL,0,.03,0,1,1,1,Math.PI/2));
  B.bowl=(o={})=>{const fill={solet:0xf7efd8,levonah:0xf2e4b0,salt:0xffffff,oil:0xd6b24a,wine:0x7a1830,flour:0xf7efd8,coal:0xff5a1a,ketoret:0xc9a050,blood:0xa01818,water:0x5a9ad0}[o.fill];const r=o.r||.36;
   const g=grp(mesh(new T.LatheGeometry([[0,0],[r*.5,0],[r*.95,r*.55],[r,r*.6]].map(p=>new T.Vector2(p[0],p[1])),16),mat(o.col||0xdde1e6,{metalness:.6,roughness:.3,side:T.DoubleSide,emissive:0x23262a}),0,-r*.6+.02,0));
@@ -112,15 +112,20 @@ const SV=(()=>{
  B.jar=(o={})=>{const c=o.col||0xa8522a,s=o.s||1;const g=grp(mesh(lathe([[0,0],[.18,0],[.28,.08],[.4,.3],[.43,.5],[.36,.72],[.2,.85],[.17,.95],[.24,1.02],[.2,1.06]],12),mat(c,{side:T.DoubleSide,roughness:.7})));g.scale.setScalar(.7*s);g.userData.grip=[0,-.2,.1];return g};
  B.kaf=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.2,0],[.44,.12],[.5,.2]].map(p=>new T.Vector2(p[0],p[1])),20),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.2,.2),mesh(BOX,GLD,0,-.1,-.45,.1,.07,.8),
    mesh(new T.LatheGeometry([[0,0],[.14,0],[.2,.16]].map(p=>new T.Vector2(p[0],p[1])),12),GLD,0,-.04,.2),mesh(SPH,mat(0xc9a050),0,.14,.2,.18,.1,.18));g.userData.grip=[0,0,0];return g};
- B.bazach=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.1,0],[.2,.17],[.22,.22]].map(p=>new T.Vector2(p[0],p[1])),12),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.1,0),mesh(SPH,mat(0xc9a050),0,.12,0,.2,.1,.2));g.userData.grip=[0,0,0];return g};
- B.machta=(o={})=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.3,0],[.5,.12],[.52,.16]].map(p=>new T.Vector2(p[0],p[1])),18),o.gold?GLD:SIL,0,-.1,.25),mesh(BOX,o.gold?GLD:SIL,0,0,-.55,.07,.07,1.0));
-  if(o.coals)g.add(mesh(SPH,mat(0xff5a1a,{emissive:0xff3a00}),0,.02,.25,.38,.09,.38));g.userData.grip=[0,0,0];return g};
+ B.bazach=(o={})=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.1,0],[.2,.17],[.22,.22]].map(p=>new T.Vector2(p[0],p[1])),12),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.1,0),mesh(SPH,mat(0xc9a050),0,.12,0,.2,.1,.2));if(o.lid)g.add(mesh(new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),GLD,0,.12,0,.23,.15,.23),mesh(SPH,GLD,0,.3,0,.05,.05,.05));   // כיסוי הבזך (תמיד ה:ד)
+  g.userData.grip=[0,0,0];return g};
+ B.machta=(o={})=>{const m=o.gold?GLD:SIL,L=o.long?1.8:1.1,g=grp(mesh(BOX,m,0,-.08,.3,.82,.05,.76),mesh(BOX,m,0,-.01,-.07,.82,.16,.04),mesh(BOX,m,-.4,-.025,.28,.04,.12,.72),mesh(BOX,m,.4,-.025,.28,.04,.12,.72),
+   mesh(CYL,m,0,0,-.08-L/2,.04,L,.04,Math.PI/2),mesh(SPH,m,0,0,-.1-L,.09,.09,.09));
+  for(let i=0;i<5;i++)g.add(mesh(new T.TorusGeometry(.052,.015,5,10),m,0,0,-.4-i*(L-.45)/5));   // מחתה: מגש מלבני שטוח עם ידית ארוכה מעוטרת (הסרט 19:12–20:06); ביום הכיפורים ידיתה ארוכה (יומא ד:ד)
+  if(o.coals)g.add(mesh(SPH,mat(0xff5a1a,{emissive:0xff3a00}),0,-.02,.28,.32,.09,.3));g.userData.grip=[0,0,0];return g};
  B.kuz=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.12,0],[.2,.34],[.22,.4]].map(p=>new T.Vector2(p[0],p[1])),12),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.2,0),mesh(new T.TorusGeometry(.12,.025,5,10),GLD,.26,0,0));g.userData.grip=[0,0,.05];return g};
  B.tani=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.3,0],[.55,.25],[.6,.45]].map(p=>new T.Vector2(p[0],p[1])),18),mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),0,-.22,.1));g.userData.grip=[0,0,.2];return g};
  B.rake=()=>{const g=grp(limbm([0,0,-1.1],[0,0,1.1],.035,WOOD),mesh(BOX,mat(0x555a60),0,-.04,1.15,.7,.06,.3));g.userData.grip=[0,0,0];return g};
  function limbm(a,b,r,m){return limb(a,b,r,r,m)}
  B.tzenor=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.3,0],[.45,.25]].map(p=>new T.Vector2(p[0],p[1])),14),mat(0x6b7078,{metalness:.6,roughness:.4,side:T.DoubleSide}),0,-.1,.2),mesh(BOX,WOOD,0,0,-.4,.06,.06,.7));g.userData.grip=[0,0,0];return g};
  B.flask=()=>{const g=grp(mesh(lathe([[0,0],[.14,0],[.2,.1],[.16,.55],[.09,.62],[.1,.72],[.14,.76]],12),mat(0xdde1e6,{metalness:.7,roughness:.28,emissive:0x23262a,side:T.DoubleSide}),0,-.3,0));g.userData.grip=[0,0,.1];return g};
+ B.jug=()=>{const m=mat(0xf0c040,{metalness:.65,roughness:.3,side:T.DoubleSide,emissive:0x3a2600}),g=grp(mesh(lathe([[0,0],[.15,0],[.13,.04],[.07,.1],[.2,.22],[.25,.38],[.18,.55],[.08,.63],[.07,.76],[.12,.82]],12),m,0,-.35,0),
+   mesh(new T.TorusGeometry(.17,.025,5,12,Math.PI),GLD,0,.2,-.13,1,1,1,0,Math.PI/2,-Math.PI/2),mesh(CONE,GLD,0,.43,.17,.06,.22,.06,Math.PI/3));g.userData.grip=[0,0,.1];return g};   // כד יין של זהב עם ידית וזרבובית (הסרט 46:54–48:12)
  B.loaf=()=>{const g=grp(mesh(SPH,mat(0xc88a3c),0,0,0,.34,.15,.42));g.userData.grip=[0,0,.1];return g};
  B.logs=()=>{const g=new T.Group(),m=mat(0x6a4a2c,{roughness:1});for(let i=0;i<5;i++){const L=mesh(CYL,m,(i%3-1)*.2,(i>2?.2:0),0,.1,1.5,.1,Math.PI/2,0,0);L.rotation.y=.2*(i-2);g.add(L)}g.userData.grip=[0,0,.4];return g};
  B.torch=()=>{const g=grp(limbm([0,0,-.3],[0,.9,.1],.045,WOOD),flame(0,.98,.12,.55,.95));g.userData.flick=1;g.userData.grip=[0,0,0];return g};
@@ -139,13 +144,13 @@ const SV=(()=>{
  B.basket=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.3,0],[.45,.3],[.5,.36]].map(p=>new T.Vector2(p[0],p[1])),12),mat(0xb98a4a,{side:T.DoubleSide,roughness:1}),0,-.2,0),mesh(SPH,mat(0xf7efd8),0,.1,0,.36,.1,.36));g.userData.grip=[0,0,.2];return g};
  B.cloth=()=>{const g=grp(mesh(BOX,WHITE,0,0,0,.5,.03,.5));g.userData.grip=[0,0,.1];return g};
  B.lampcap=()=>grp(mesh(SPH,mat(0x3a2a14),0,0,0,.16,.12,.16));
- B.key=()=>{const g=grp(mesh(BOX,GLD,0,0,.18,.04,.04,.5),mesh(new T.TorusGeometry(.09,.025,5,10),GLD,0,0,-.1),mesh(BOX,GLD,0,-.05,.38,.03,.1,.05),mesh(BOX,GLD,0,-.04,.3,.03,.08,.05));g.userData.grip=[0,0,0];return g};   // מפתח זהב קטן
+ B.key=()=>{const g=grp(mesh(new T.TorusGeometry(.09,.025,5,10),GLD,0,0,-.1));[-1,1].forEach(s=>{const k=grp(mesh(BOX,GLD,0,0,.28,.04,.04,.5),mesh(BOX,GLD,0,-.05,.48,.03,.1,.05),mesh(BOX,GLD,0,-.04,.4,.03,.08,.05));k.position.set(0,0,-.1);k.rotation.y=s*.22;g.add(k)});g.userData.grip=[0,0,0];return g};   // שני מפתחות זהב על טבעת אחת (הסרט 28:36–28:54)
  B.trumpet=()=>{const g=grp(mesh(new T.CylinderGeometry(.035,.035,2.6,8),SIL,0,0,.5,1,1,1,Math.PI/2,0,0),mesh(new T.CylinderGeometry(.2,.035,.55,12,1,true),mat(0xdde1e6,{metalness:.7,roughness:.28,side:T.DoubleSide}),0,0,1.78,1,1,1,Math.PI/2,0,0));g.userData.grip=[0,0,-.2];return g};   // חצוצרת כסף ישרה
  B.broom=()=>{const g=grp(limbm([0,0,-.4],[0,-.05,.4],.03,WOOD),mesh(BOX,mat(0x8a6a3a),0,-.06,.48,.22,.05,.22));g.userData.grip=[0,0,0];return g};   // מכבדת (מטאטא קטן)
  B.vtable=(o={})=>{const g=new T.Group();g.add(mesh(BOX,SIL,0,1.05,0,3.2,.14,1.6));[[-1.4,-.65],[1.4,-.65],[-1.4,.65],[1.4,.65]].forEach(p=>g.add(mesh(BOX,SIL,p[0],.5,p[1],.12,1,.12)));
   for(let i=0;i<7;i++){const x=-1.2+(i%4)*.8,z=-.4+Math.floor(i/4)*.8;g.add(mesh(CYL,i%2?GLD:SIL,x,1.2+(i>3?.0:0),z,.28,.1,.28))}g.add(mesh(CYL,GLD,.2,1.32,.1,.3,.1,.3));g.add(mesh(CYL,SIL,.2,1.42,.1,.24,.08,.24));return g};   // שולחן כלי שרת מתכת עם כלים
- B.paskhter=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.9,0],[1.7,.7],[1.95,1.1]].map(p=>new T.Vector2(p[0],p[1])),22),mat(0xb8782e,{metalness:.65,roughness:.35,side:T.DoubleSide,emissive:0x2a1608}),0,.15,0),mesh(new T.TorusGeometry(1.95,.07,6,24),CU,0,1.25,0,1,1,1,Math.PI/2));
-  [-1,1].forEach(s=>{for(let i=0;i<5;i++)g.add(mesh(new T.TorusGeometry(.09,.025,4,8),mat(0x555a60),s*(1.95+i*.16),1.15-i*.15,0,1,1,1,i%2?0:Math.PI/2))});return g};   // פסכתר: כלי נחושת עגול ושרשרת בכל אחד משני צדיו
+ B.paskhter=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.55,.05],[1.15,.27],[1.55,.58],[1.8,.9],[1.78,1.0],[1.95,1.1]].map(p=>new T.Vector2(p[0],p[1])),22),mat(0xb8782e,{metalness:.65,roughness:.35,side:T.DoubleSide,emissive:0x2a1608}),0,.15,0),mesh(new T.TorusGeometry(1.95,.07,6,24),CU,0,1.25,0,1,1,1,Math.PI/2));
+  const link=new T.TorusGeometry(.1,.028,4,8);[-1,1].forEach(s=>{for(let i=0;i<9;i++)g.add(mesh(link,CU,s*(1.95+i*.15),Math.max(.06,1.2-i*.15),0,1,1,1,i%2?0:Math.PI/2))});return g};   // פסכתר: כלי נחושת עגול תחתית ושרשרת נחושת עד הרצפה משני צדיו (הסרט 20:42–21:18)
  /* ---------- אביזרי סיור ראש השנה (RH) ---------- */
  B.shofar=(o={})=>{const g=new T.Group(),hm=mat(o.cow?0x5a4a3a:0xcdbb94,{roughness:.6,side:T.DoubleSide}),gold=o.silver?mat(0xdde1e6,{metalness:.7,roughness:.28}):GLD,L=o.straight?[[0,0,0],[0,.02,.9],[0,.06,1.8]]:[[0,0,0],[0,.04,.5],[0,.18,1.0],[0,.45,1.4],[0,.85,1.5]],n=L.length-1;
   for(let i=0;i<n;i++){const r1=.08+.14*(i/n)*(o.cow?1.4:1),r2=.08+.14*((i+1)/n)*(o.cow?1.4:1);g.add(limb(L[i],L[i+1],r1,r2,hm))}

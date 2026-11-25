@@ -93,7 +93,7 @@
   57:()=>({a:seq(place('k4','bull','w'),anim(HP,'press',2),pose(HP,'up'),wait(2)),c:C('bull',60,11,4)}),
   58:()=>({a:seq(anim(HP,'slaughter',1.6),{item:'pr',state:'lay',dur:.8},spawn('bazach','bz2','bull',1.2,.6,YA+1.2),spawn('blood','bl','bull',.6,1,YA+.05)),c:C('bull',60,10,4)}),
   59:()=>({a:seq({who:'k2',take:'bz2',hand:'R'},walkTo('k2','door','w',270),pose('k2','hold'),wait(1.5)),c:C('door',90,16,7)}),
-  60:()=>({a:seq(walkTo(HP,'ws','n',90),spawn('machta','mh','ws',2,0,YA+1.3),{who:HP,take:'mh',hand:'R'},walkTo(HP,'top',5.5)),c:view(V.AX,V.AZ+14,YA+4,30,14,200)}),
+  60:()=>({a:seq(walkTo(HP,'ws','n',90),spawn('machta','mh','ws',2,0,YA+1.3,{gold:true,long:true}),{who:HP,take:'mh',hand:'R'},walkTo(HP,'top',5.5)),c:view(V.AX,V.AZ+14,YA+4,30,14,200)}),
   61:()=>({a:seq(pose(HP,'rh'),wait(2.2)),c:view(V.AX,V.AZ+8,YA+5,22,10,180)}),
   62:()=>({a:seq(spawn('coals','cl2','top',-3,-3,TOP+.4,{s:.3}),anim(HP,'press',1.6),wait(1)),c:view(V.AX,V.AZ,YA+9,20,9,30)}),
   63:()=>({a:seq(walkTo(HP,'ulam','w',270),{who:HP,drop:'mh',at:[ND.ulam[0]-3,ND.ulam[1]-1.2]},pose(HP,'idle')),c:C('ulam',90,14,6)}),
