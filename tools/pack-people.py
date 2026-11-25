@@ -60,7 +60,7 @@ def people_of(path, pos=False):
         crop = rgba[sl].copy(); crop[..., 3] = np.where(ndi.binary_dilation(m, iterations=2), crop[..., 3], 0)
         img = Image.fromarray(crop, 'RGBA'); bb = img.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
         if not bb: continue
-        touch = sl[0].start <= 2 or sl[1].start <= 2 or sl[0].stop >= H - 2 or sl[1].stop >= W - 2
+        ys, xs = np.nonzero(m); touch = sl[0].start + ys.min() <= 2 or sl[1].start + xs.min() <= 2 or sl[0].start + ys.max() >= H - 3 or sl[1].start + xs.max() >= W - 3   # the real pixels, not the dilated box
         if touch: print('  skip (touches the frame):', os.path.basename(path), sl); continue
         out.append((sl[1].start, sl[0].start, img.crop(bb), (sl[1].start + sl[1].stop) / 2 / W, (sl[0].start + sl[0].stop) / 2 / H))
     out.sort(key=lambda t: (round(t[1] / (H / 2.2)), t[0]))   # row-major
