@@ -97,12 +97,16 @@ function walkTo(x,z,yd,fl){const f1=fl===undefined?floorY(x,z):floorY(x,z,fl),d=
  let da=yd*Math.PI/180-yaw;da=Math.atan2(Math.sin(da),Math.cos(da));wt={t:0,dur:Math.min(3.2,Math.max(.9,d/42)),x0:px,z0:pz,a0:yaw,da,x1:x,z1:z,fl:f1}}
 function teleport(x,z,yd,fl){wt=null;px=x;pz=z;yaw=yd*Math.PI/180;pitch=0;pfl=fl===undefined?floorY(x,z):floorY(x,z,fl);py=pfl+EYE}
 function stopTour(){try{if(typeof SV!='undefined'&&SV.isOpen)SV.stop()}catch(e){}}   /* מעבר למצב אחר באתר עוצר את הסיור וההקראה */
-function setWalk(on){if(on)stopTour();walk=on;controls.enabled=!on;$('bWalk').textContent=on?'🛰️ חזרה למבט־על':'🚶 טיול ברגל';$('lookb').style.display='none';$('hint').style.display=on?'block':'none';
+function setWalk(on){if(on)stopTour();walk=on;document.documentElement.dataset.walk=on?'1':'0';   /* הסרגל העליון קורא מכאן אם הולכים */controls.enabled=!on;$('bWalk').textContent=on?'🛰️ חזרה למבט־על':'🚶 טיול ברגל';$('lookb').style.display='none';$('hint').style.display=on?'block':'none';
  if(on){$('hint').textContent='חיצים: ↑↓ קדימה/אחורה, ←→ סיבוב · Shift+↑↓ מבט למעלה/למטה · רווח עצירה · גרירה ↕ קדימה/אחורה, החלקה צידה בשתי אצבעות – סיבוב · לחיצה על נקודה בקרקע – הולכים אליה · W A S D · כפתור ימני / Shift+גרירה – הסתכלות · Z ישר · Esc ליציאה · שלט: PageUp/PageDown פנייה, כפתור ריבוע הליכה/עצירה · 🎤 פקודות קול: קדימה, אחורה, ימינה, שמאלה, עצור';
   const pw=(pendingWalk&&pendingTg&&Math.hypot(controls.target.x-pendingTg[0],controls.target.z-pendingTg[2])<40)?pendingWalk:null;pendingWalk=null;   /* נקודת ההליכה של תחנה תקפה רק אם עדיין מסתכלים עליה */
   const w=pw||(()=>{const t=controls.target,c=camera.position,dx=t.x-c.x,dz=t.z-c.z;return[t.x,t.z,Math.hypot(dx,dz)>1?Math.atan2(dx,-dz)*180/Math.PI:0,t.y>8?t.y:undefined]})();   /* מעבר ממבט־על לטיול: נשארים באותו מקום (מרכז המבט) ובאותו כיוון מבט */let[x,z,y,fl]=w;teleport(x,z,y,fl);camera.rotation.order='YXZ'}
  else{const f=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));camera.rotation.set(0,0,0);const fy=(Math.abs(px)<252&&Math.abs(pz)<252&&pfl<0)?0:floorY(px,pz,pfl>0&&floorY(px,pz)<-5?pfl:undefined);controls.target.set(px,fy,pz);camera.position.set(px-f.x*60,fy+45,pz-f.z*60);controls.update()}}
 $('bWalk').onclick=()=>setWalk(!walk);
+/* "מלמעלה" כשכבר לא הולכים: מתרוממים אל מבט מלמעלה על המקום שמסתכלים בו; מרחוק – חוזרים אל המבט על הר הבית */
+function overView(){try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(e){}const t=controls.target,c=camera.position;
+ if(Math.hypot(t.x,t.z)>3500){const p=P.find(x=>x[0]!='sec'&&x[0].indexOf('מבט על')==0);if(p)goto(p);return}
+ const dx=c.x-t.x,dz=c.z-t.z,L=Math.hypot(dx,dz)||1,d=Math.max(90,c.distanceTo(t));fly([t.x+dx/L*d*.5,t.y+d*.87,t.z+dz/L*d*.5],[t.x,t.y,t.z],1.2)}
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Escape'){if(mapOpen)openMap(false);else if(kidOpen)openKids(false);else if(walk)setWalk(false)}if(e.code=='KeyH'){['side','ctl','mini'].forEach(i=>{const d=$(i);d.style.display=d.style.display=='none'?'':'none'})}});
 addEventListener('keyup',e=>keys[e.code]=0);
 /* ===== ניווט אחיד במבט־על ובטיול (משה, 24.11.2026) – כמו "גוגל ארת'" =====

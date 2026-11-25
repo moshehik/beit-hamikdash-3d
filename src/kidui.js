@@ -30,10 +30,10 @@ const mk=(key,emo,lb,fn,id)=>{const b=document.createElement('button');if(id)b.i
 /* התפריט העליון (24.11.2026, בקשת משה): רק בית · סיור · מתג מצב (ללכת / מלמעלה) · מוזיקה · בחירת יום. הכפתורים הדגם/מפות/שבטים הוסרו מהשורה (המפות נפתחות מדף הבית) */
 mk('home','🏠','בית',()=>$('bHome').click());
 mk('tours','🕎','סיור',()=>$('bSvc').click(),'kTour');
-const inWalk=()=>{const l=$('lookb');return !!l&&getComputedStyle(l).display!=='none'};
+const inWalk=()=>document.documentElement.dataset.walk==='1';
 const modeBox=document.createElement('div');modeBox.id='kmode';modeBox.setAttribute('role','group');modeBox.setAttribute('aria-label','מצב תצוגה');top.appendChild(modeBox);
 modeBox.appendChild(mk('walk','🚶','ללכת',()=>{if(!inWalk())$('bWalk').click()},'kWalk'));
-modeBox.appendChild(mk('har','🕍','מלמעלה',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}if(inWalk())$('bWalk').click()},'kModel'));
+modeBox.appendChild(mk('har','🕍','מלמעלה',()=>{try{openMap(false)}catch(e){}try{openKids(false)}catch(e){}try{SV.show(false)}catch(e){}try{if($('about'))$('about').style.display='none'}catch(e){}if(inWalk())$('bWalk').click();else overView()},'kModel'));
 const mkMus=mk('music','🎵','מוזיקה',()=>$('bMus').click(),'kMus');
 /* ---------- איזה יום? (בחירת סוג היום לפעילות בעזרה; בא במקום הבורר מהפאנל הישן) ---------- */
 const DAYS=[['chol','🗓️','יום חול'],['shabbat','🕯️','שבת'],['rc','🌙','ראש חודש'],['erev-pesach','🐑','ערב פסח'],['pesach','🍞','פסח'],['shavuot','🌾','שבועות'],['rh','📯','ראש השנה'],['yk','🤍','יום כיפור'],['sukkot','🌿','סוכות']];
@@ -251,7 +251,7 @@ const ovOpen=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).displ
 setInterval(()=>{const o=ovOpen();if(ovWas&&!o&&fromHome){const k=fromHome;fromHome=null;const L=$('landing');if(L&&L.style.display=='none'||(L&&L.classList.contains('out')))$('bHome').click()}if(o)ovWas=true;else ovWas=false},250);
 /* ---------- מה מוצג מתי ---------- */
 const busy=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'};const L=$('landing');return (L&&L.style.display!=='none'&&!L.classList.contains('out'))||v('mapov')||v('kidov')||v('about')};
-setInterval(()=>{const hide=busy(),sv=$('svc')&&getComputedStyle($('svc')).display!=='none',walk=!!$('lookb')&&getComputedStyle($('lookb')).display!=='none';
+setInterval(()=>{const hide=busy(),sv=$('svc')&&getComputedStyle($('svc')).display!=='none',walk=inWalk();
  body.classList.toggle('kbusy',hide);body.classList.toggle('ksv',!!sv);body.classList.toggle('kwalk',walk);
  const w=$('kWalk'),u=$('kModel');if(w){w.classList.toggle('on',walk);w.setAttribute('aria-pressed',walk?'true':'false')}if(u){u.classList.toggle('on',!walk);u.setAttribute('aria-pressed',walk?'false':'true')}
  {const t=tourOn();body.classList.toggle('ktour',t);if(t!==wasTour){wasTour=t;if(!t)card.style.display='none'}}
