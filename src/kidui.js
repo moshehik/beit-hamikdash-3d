@@ -156,6 +156,7 @@ ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0)
   const d=$('dayType');if(d&&d.value!='chol'){d.value='chol';d.dispatchEvent(new Event('change'))}
   if(run){const r=$('dayRate');if(r){r.value='0.05';r.dispatchEvent(new Event('change'))}}
   setAuto(!!run);try{LIFE.setHour(h)}catch(x){}
+  try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(x){}
   const p=typeof pl=='string'?byName(pl):pl;if(p)goto([name,desc,src,p[3],p[4],p[5],p[6]]);else showCard(name,desc,src)};
  const ICO=['kohanim','kiyor','p_yisrael','mizbeach','mizbeach','heichal','p_slaughter','inside','p_nikanor','p_slaughter','kiyor','mizbeach'];   // סמל לכל אירוע, לפי סדר הרשימה
  EV.forEach((e,i)=>{e.ic=ICO[i]});
@@ -166,6 +167,26 @@ ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0)
   if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.setAttribute('aria-label','סיור: '+e[1]);q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
   g.appendChild(c)});
  pw.insertBefore(head('אירועים לפי שעה'),pg);pw.insertBefore(g,pg);pw.insertBefore(head('מקומות'),pg)}
+/* ---------- ערי ארץ ישראל: אותם אריחים; לחיצה פותחת את ארץ ישראל בתלת־ממד וטסה אל העיר ---------- */
+try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',palm:'p_irdavid',harbor:'p_wilson',fortress:'p_antonia'},
+  PIC={caesarea:'d_city_caesarea',hebron:'d_city_hebron',jaffa:'d_city_jaffa',jericho:'d_city_jericho',shechem:'d_city_shechem',petra:'d_city_petra'},
+  km=p=>Math.round(Math.hypot((p.lon-35.2345)*94.6,(p.lat-31.7785)*111.2));
+ const g=document.createElement('div');g.className='kpg kevg kcity';
+ ERETZ.places.filter(p=>KINDS[p.kind]).slice().sort((a,b)=>km(a)-km(b)).forEach(p=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
+  const s=document.createElement('span');s.textContent=p.he+(p.conf=='estimated'?' (?)':'');const d=document.createElement('b');d.className='kevt';d.textContent=km(p)+' ק״מ';
+  const ic=ico(PIC[p.id]?'':KINDS[p.kind],'🏙️');
+  if(PIC[p.id]){const put=()=>{const u=typeof mapPic=='function'&&mapPic(PIC[p.id]);if(!u)return;const im=new Image();im.alt='';im.draggable=false;im.onload=()=>{ic.textContent='';ic.classList.add('pic');ic.appendChild(im)};im.src=u};
+   if(typeof MAP_IMG!='undefined')put();else if(typeof onMapImgs=='function')onMapImgs(put)}
+  b.appendChild(ic);b.appendChild(s);b.appendChild(d);
+  b.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}
+   ERETZ.show({fly:false});ERETZ.load().then(()=>ERETZ.flyTo(p.id,{height:700,tilt:38,dur:2.6})).catch(()=>{});
+   showCard(p.he,(p.note?p.note+' · ':'')+km(p)+' ק״מ מהר הבית.'+(p.conf=='estimated'?' הזיהוי או המיקום משוער.':''),'מיקום האתר הארכאולוגי המקובל')};
+  c.appendChild(b);g.appendChild(c)});
+ const h=document.createElement('div');h.className='kevh';h.textContent='ערי ארץ ישראל';pw.appendChild(h);pw.appendChild(g);
+ /* קיצורים בראש החלון אל שלושת החלקים */
+ const tabs=document.createElement('div');tabs.className='kevtabs';
+ [['אירועים',0],['מקומות',1],['ערי ארץ ישראל',2]].forEach(([t,i])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const el=pw.querySelectorAll('.kevh')[i];if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};tabs.appendChild(b)});
+ pw.insertBefore(tabs,pw.querySelector('.kevh'))}}catch(e){console.warn('cities menu',e&&e.message)}
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);

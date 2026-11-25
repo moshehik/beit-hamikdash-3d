@@ -74,7 +74,7 @@ P.forEach(p=>{if(p[0]=='sec'){const d=document.createElement('div');d.className=
 /* ---------- טיסה למקום ---------- */
 let tw=null;
 function fly(pos,tg,dur=1.8){tw={t:0,dur,p0:camera.position.clone(),t0:controls.target.clone(),p1:new T.Vector3(...pos),t1:new T.Vector3(...tg)}}
-function goto(p){const [name,desc,src,cam,tg,wk,cut]=p;showCard(name,desc,src);
+function goto(p){try{if(typeof ERETZ!='undefined'&&ERETZ.on)ERETZ.hide({restore:false})}catch(e){}const [name,desc,src,cam,tg,wk,cut]=p;showCard(name,desc,src);
  if(cut){$('cut').value=cut.k||cut.cut;$('cutv').value=cut.v;$('lRoof').checked=cut.roofs;ROOFS.forEach(r=>r.visible=cut.roofs)}
  else{if($('cut').value){$('cut').value='';}if(!$('lRoof').checked){$('lRoof').checked=true;ROOFS.forEach(r=>r.visible=true)}}
  applyCut();
