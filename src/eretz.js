@@ -224,11 +224,13 @@ const ERETZ=(()=>{
    bd.U.uMax.value=BD_CFG.hmax+(.12-BD_CFG.hmax)*zk;bd.U.uSeam.value=BD_CFG.seam*(1-zk);bd.U.uL.value=BD_CFG.hl+zk*900000;if(zk>0){bd.U.uFN.value=1e8;bd.U.uFF.value=2e8}
    const hk=Math.max(sm_(500,2500,camera.position.y),onMap()?1:0);   /* מבט מגבוה / מפה: בלי "טבעת אובך" סביב ירושלים, והארץ מוארת גם בלילה */
    if(hk>0){if(scene.fog&&zk<=0){bd.U.uFN.value=scene.fog.near*.5*(1+hk*60);bd.U.uFF.value=scene.fog.far*.5*(1+hk*60)}
-    bd.U.uMax.value=Math.min(bd.U.uMax.value,BD_CFG.hmax+(.35-BD_CFG.hmax)*hk);const floor=.62*hk,m=bd.mat.color;if(m.r<floor)m.r=floor;if(m.g<floor)m.g=floor;if(m.b<floor)m.b=floor}
+    bd.U.uMax.value=Math.min(bd.U.uMax.value,BD_CFG.hmax+(.16-BD_CFG.hmax)*hk);bd.U.uSeam.value*=1-.9*hk;const floor=.62*hk,m=bd.mat.color;if(m.r<floor)m.r=floor;if(m.g<floor)m.g=floor;if(m.b<floor)m.b=floor}
    const away=Math.hypot(camera.position.x,camera.position.y,camera.position.z)>8500;
    renderer.autoClear=false;renderer.render(bd.sc,c);renderer.clearDepth();
+   const gr=window.localGround,gk=sm_(.15,.85,hk);   /* מגבוה: משטח הקרקע המקומי (ריבוע) נמוג והארץ שמתחתיו נראית ברצף; המבנים נשארים */
    if(!away){scene.background=null;const fg=scene.fog,fn=fg&&fg.near,ff=fg&&fg.far;if(fg&&hk>0){fg.near=fn*(1+hk*6);fg.far=ff*(1+hk*6)}
-    try{renderer.render(scene,camera)}finally{scene.background=bg;if(fg){fg.near=fn;fg.far=ff}}}
+    if(gr){gr.material.transparent=gk>0;gr.material.opacity=1-gk;gr.visible=gk<.99}
+    try{renderer.render(scene,camera)}finally{scene.background=bg;if(fg){fg.near=fn;fg.far=ff}if(gr){gr.material.transparent=false;gr.material.opacity=1;gr.visible=true}}}
   }catch(e){try{console.warn('ERETZ backdrop error, off:',e&&e.message||e)}catch(x){}bd.ready=false;bd.U.uFade.value=0;renderer.autoClear=ac;scene.background=bg;return false}
   finally{renderer.autoClear=ac}
   return true}
