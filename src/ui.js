@@ -117,7 +117,8 @@ function navOrbit(dt){if(walk||!controls.enabled||mapOpen||kidOpen)return;
  const sh=keys.ShiftLeft||keys.ShiftRight;let fw=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),tr=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),alt=(keys.NavUp?1:0)-(keys.NavDown?1:0);
  if(sh&&fw){alt+=fw;fw=0}
  if(!fw&&!tr&&!alt)return;userTook();const dist=camera.position.distanceTo(controls.target),sp=Math.max(8,dist*.7)*dt;
- if(tr)orbitRot(tr*1.1*dt);if(fw||alt)orbitMove(fw*sp,0,alt*Math.max(6,dist*.5)*dt)}
+ const map=mapMode();if(tr&&!map)orbitRot(tr*1.1*dt);if(fw||alt||(tr&&map))orbitMove(fw*sp,map?tr*sp:0,alt*Math.max(6,dist*.5)*dt)}   /* במצב מפה החיצים ימינה/שמאלה מזיזים לצדדים */
+function mapMode(){try{return typeof ERETZ!='undefined'&&!!ERETZ.onMap&&ERETZ.onMap()}catch(e){return false}}
 function navStop(){wt=null;tw=null;try{if(typeof REMOTE!='undefined')REMOTE.A.stop()}catch(e){}['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','NavUp','NavDown'].forEach(k=>keys[k]=0)}
 addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable);if(typ||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code=='Space'&&!(t&&t.tagName=='BUTTON')){e.preventDefault();navStop()}else if(e.code.startsWith('Arrow'))e.preventDefault()},true);
@@ -126,7 +127,7 @@ addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.ta
 let drag=false,lx=0,ly=0,dragLook=false,odrag=false;const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{if(!walk&&controls.enabled&&e.pointerType=='mouse'&&e.button==0){odrag=true;lx=e.clientX;ly=e.clientY;userTook();cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('pointermove',e=>{if(odrag&&!walk){const ddx=e.clientX-lx,ddy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const dist=camera.position.distanceTo(controls.target),k=Math.max(.05,dist*.0025);
-  if(e.shiftKey)orbitMove(ddy*k,-ddx*k,0);else orbitMove(ddy*k,0,0)}});
+  if(e.shiftKey||mapMode())orbitMove(ddy*k,-ddx*k,0);else orbitMove(ddy*k,0,0)}});   /* במצב מפה: גרירה לכל כיוון, גם לצדדים */
 ['pointerup','pointercancel'].forEach(ev=>cvs.addEventListener(ev,()=>odrag=false));
 cvs.addEventListener('pointerdown',e=>{if(walk){drag=true;dragLook=e.button==2||e.shiftKey;lx=e.clientX;ly=e.clientY;cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('contextmenu',e=>{if(walk)e.preventDefault()});

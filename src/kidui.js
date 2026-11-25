@@ -167,7 +167,7 @@ ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0)
   if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.setAttribute('aria-label','סיור: '+e[1]);q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
   g.appendChild(c)});
  pw.insertBefore(head('אירועים לפי שעה'),pg);pw.insertBefore(g,pg);pw.insertBefore(head('מקומות'),pg)}
-/* ---------- ערי ארץ ישראל: אותם אריחים; לחיצה פותחת את ארץ ישראל בתלת־ממד וטסה אל העיר ---------- */
+/* ---------- ערי ארץ ישראל: אותם אריחים; לחיצה טסה אל העיר, בתוך אותו עולם של ירושלים ---------- */
 try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',palm:'p_irdavid',harbor:'p_wilson',fortress:'p_antonia'},
   PIC={caesarea:'d_city_caesarea',hebron:'d_city_hebron',jaffa:'d_city_jaffa',jericho:'d_city_jericho',shechem:'d_city_shechem',petra:'d_city_petra'},
   km=p=>Math.round(Math.hypot((p.lon-35.2345)*94.6,(p.lat-31.7785)*111.2));
@@ -179,7 +179,7 @@ try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',pa
    if(typeof MAP_IMG!='undefined')put();else if(typeof onMapImgs=='function')onMapImgs(put)}
   b.appendChild(ic);b.appendChild(s);b.appendChild(d);
   b.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}
-   ERETZ.show({fly:false});ERETZ.load().then(()=>ERETZ.flyTo(p.id,{height:700,tilt:38,dur:2.6})).catch(()=>{});
+   if(!(ERETZ.goPlace&&ERETZ.goPlace(p.id))){ERETZ.show({fly:false});ERETZ.load().then(()=>ERETZ.flyTo(p.id,{height:700,tilt:38,dur:2.6})).catch(()=>{})}   /* אותו עולם כמו ירושלים; תצוגת הארץ הנפרדת רק כשהרקע כבוי */
    showCard(p.he,(p.note?p.note+' · ':'')+km(p)+' ק״מ מהר הבית.'+(p.conf=='estimated'?' הזיהוי או המיקום משוער.':''),'מיקום האתר הארכאולוגי המקובל')};
   c.appendChild(b);g.appendChild(c)});
  const h=document.createElement('div');h.className='kevh';h.textContent='ערי ארץ ישראל';pw.appendChild(h);pw.appendChild(g);
