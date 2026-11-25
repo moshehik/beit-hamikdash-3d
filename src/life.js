@@ -41,12 +41,14 @@ const LIFE=(()=>{
   else if(hold&&tgt!=null){if(hf==null)hf=+tm.value;if(tgt<hf-12)hf-=24;else if(tgt>hf+12)hf+=24;hf+=(tgt-hf)*Math.min(1,dt*.5);H=((hf%24)+24)%24;tm.value=H;since+=dt;if(since>.08){since=0;setTime(H)}}else{H=+tm.value;hf=null}   /* בסיור: מעבר חלק לשעת השלב (עלות השחר) */
   if(clk){const hh=Math.floor(H),mm=Math.floor((H-hh)*60);clk.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm}
   /* הכיור */
-  if(typeof KIYOR!='undefined'){const u=kiyorUp(H);KIYOR.position.y=YA-5.6*(1-u);KIYOR.visible=u>.02;if(typeof mochniSync=='function')mochniSync()}
+  if(typeof KIYOR!='undefined'&&typeof mochniSync=='function')mochniSync(kiyorUp(H));   /* הרמה, סיבוב הזרוע והנחה (app.js) */
   /* המדורות לפי שעה ויום; מים זורמים בכיור בשעת קידוש ידיים ורגליים */
   if(typeof fires!='undefined'&&typeof CROWD!='undefined'&&CROWD.fireK){const dy=(CROWD.S&&CROWD.S.day)||'chol',fk=CROWD.fireK(dy,H);
-   fires.forEach(f=>{const u=f.userData,k=fk[u.tag==null?0:u.tag],kk=Math.min(1,Math.max(0,k*u.n-u.i))*(.6+.4*k);u.k=kk;f.visible=kk>.03});
+   const st=typeof altarState=='function'?altarState(H,fk):null;
+   fires.forEach(f=>{const u=f.userData,tg=u.tag==null?0:u.tag,k=fk[tg],kk=Math.min(1,Math.max(0,k*u.n-u.i))*(.6+.4*k);u.k=kk;f.visible=kk>.03;
+    if(st&&tg<2){if(u.y0==null)u.y0=f.position.y;f.position.y=u.y0-(1-st.w[tg])*(tg?1.5:2.9)}});   // כשאין עצים הלהבה נמוכה, על הגחלים
    if(typeof altarLight!='undefined')altarLight.intensity=2*(.25+.75*fk[0])}
-  if(typeof kiyorWater!='undefined'&&typeof CROWD!='undefined'&&CROWD.washNow){const on=(hold?twash:CROWD.washNow((CROWD.S&&CROWD.S.day)||'chol',H))&&KIYOR.visible;kiyorWater.visible=on;
+  if(typeof kiyorWater!='undefined'&&typeof CROWD!='undefined'&&CROWD.washNow){const on=(hold?twash:CROWD.washNow((CROWD.S&&CROWD.S.day)||'chol',H))&&KIYOR.visible&&window.kiyorUpU>.98;kiyorWater.visible=on;
    if(on)kiyorWater.children.forEach(m=>{const p=t*16+m.userData.ph;m.scale.x=m.scale.z=.8+.45*Math.abs(Math.sin(p));m.material.opacity=.55+.2*Math.sin(t*9)})}
   /* שמש/ירח */
   const a=(H-6)/12*Math.PI,s=Math.sin(a),dx=Math.cos(a),dz=.4,L=Math.hypot(dx,s,dz),cp=camera.position;

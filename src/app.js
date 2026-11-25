@@ -474,15 +474,29 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  /* --- ערימות גזעים (גזעים עגולים עם חתכי עץ בהירים בקצה), דשן ותפוח, גחלים --- */
  const logs=[];
  const stack=(cx,cz,w,L,n)=>rep(L,l=>rep(n,k=>{const o=-w/2+k*w/(n-1)+(rq()-.5)*.08,len=w*(.93+rq()*.1);logs.push(l%2?[cx+o,YA+9.25+l*.46,cz+(rq()-.5)*.25,len,'z']:[cx+(rq()-.5)*.25,YA+9.25+l*.46,cz+o,len,'x'])}));
- stack(AX+6.4,AZ+5.6,8.4,7,15);stack(AX-7.8,AZ+11.2,5,4,9);   // המערכה הגדולה והמערכה השנייה (קטורת)
- {const lm=new T.InstancedMesh(new T.CylinderGeometry(.23,.23,1,8),[mBark,mEnd,mEnd],logs.length);
-  logs.forEach((L,i)=>{qq.setFromEuler(ee.set(L[4]=='z'?Math.PI/2:0,0,L[4]=='x'?Math.PI/2:0));m4.compose(new T.Vector3(L[0],L[1],L[2]),qq,new T.Vector3(1,L[3],1));lm.setMatrixAt(i,m4)});
-  lm.castShadow=true;lm.frustumCulled=false;gA.add(lm)}
+ stack(AX+6.4,AZ+5.6,8.4,7,15);const nBig=logs.length;stack(AX-7.8,AZ+11.2,5,4,9);   // המערכה הגדולה והמערכה השנייה (קטורת)
+ const woodSets=[logs.slice(0,nBig),logs.slice(nBig)].map(list=>{const mats=[mBark.clone(),mEnd.clone(),mEnd.clone()],lm=new T.InstancedMesh(new T.CylinderGeometry(.23,.23,1,8),mats,list.length);
+  list.forEach((L,i)=>{qq.setFromEuler(ee.set(L[4]=='z'?Math.PI/2:0,0,L[4]=='x'?Math.PI/2:0));m4.compose(new T.Vector3(L[0],L[1],L[2]),qq,new T.Vector3(1,L[3],1));lm.setMatrixAt(i,m4)});
+  lm.castShadow=true;lm.frustumCulled=false;gA.add(lm);return{lm,mats,base:mats.map(m=>m.color.clone()),n:list.length}})
  {const g=new T.SphereGeometry(1,40,28),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.1*Math.sin(v.x*5.1+v.z*3.7)+.08*Math.cos(v.y*6.3+v.x*4.1)+.06*Math.sin(v.z*9+v.y*5)+.04*Math.sin(v.x*17+v.y*13)+.03*Math.cos(v.z*23+v.x*19);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();
-  const m=new T.Mesh(g,mAsh);m.scale.set(4.3,2.7,3.9);m.position.set(AX-.5,YA+9.2,AZ+1.2);m.castShadow=true;gA.add(m)}   // התפוח – ערמת דשן שחורה גבשושית
+  const m=new T.Mesh(g,mAsh);var tapuachM=m;m.scale.set(4.3,2.7,3.9);m.position.set(AX-.5,YA+9.2,AZ+1.2);m.castShadow=true;gA.add(m)}   // התפוח – ערמת דשן שחורה גבשושית
  {const E=new T.BoxGeometry(.38,.22,.32),e1=new T.InstancedMesh(E,mEmb,34),e2=new T.InstancedMesh(E,mEmbD,26);   // המערכה השלישית (קיום האש): גל גחלים לוחשות
   [e1,e2].forEach((im,j)=>{for(let i=0;i<im.count;i++){const a=rq()*6.283,r=Math.sqrt(rq())*2.4*(j?1.15:.8);oo.position.set(AX-7.5+Math.cos(a)*r,YA+9.12+Math.max(0,2.4-r)*.2*rq()*2,AZ-5.6+Math.sin(a)*r);oo.rotation.set(rq()*3,rq()*3,rq()*3);oo.scale.setScalar(.7+rq()*.8);oo.updateMatrix();im.setMatrixAt(i,oo.matrix)}im.frustumCulled=false;gA.add(im)});
   const gl=new T.Mesh(new T.CircleGeometry(2.9,20),mGlow);gl.rotation.x=-Math.PI/2;gl.position.set(AX-7.5,YA+9.06,AZ-5.6);gA.add(gl)}
+ /* --- מצב העצים במערכות לפי שעה (תמיד ב:ב–ה): לילה – נאכלות והולכות; לפני עלות השחר – גחלים ודשן; סידור חדש; שני גזרי עצים בשחר ובין הערביים --- */
+ {const bed=(cx,cz,r,n)=>{const im=new T.InstancedMesh(new T.BoxGeometry(.5,.22,.42),mEmb,n);for(let i=0;i<n;i++){oo.position.set(cx+(rq()-.5)*r,YA+9.1+rq()*.16,cz+(rq()-.5)*r);oo.rotation.set(rq()*.6,rq()*3,rq()*.6);oo.scale.setScalar(.6+rq()*.9);oo.updateMatrix();im.setMatrixAt(i,oo.matrix)}im.frustumCulled=false;gA.add(im);return{im,n}},
+   beds=[bed(AX+6.4,AZ+5.6,8,70),bed(AX-7.8,AZ+11.2,4.6,28)];
+  const two=[-1.3,1.3].map(d=>{const m=new T.Mesh(new T.BoxGeometry(5.6,1,1),mBark);m.position.set(AX+6.4,YA+12.9,AZ+5.6+d);m.castShadow=true;gA.add(m);return m});
+  const at=(P,h)=>{for(let i=1;i<P.length;i++)if(h<=P[i][0]){const p=P[i-1],q=P[i];return p[1]+(q[1]-p[1])*(h-p[0])/(q[0]-p[0]||1)}return P[P.length-1][1]};
+  const WB=[[0,.45],[3,.18],[4.5,.12],[4.9,0],[5,0],[5.45,1],[8,.9],[14.2,.65],[14.6,.9],[19,.65],[24,.45]],
+   WK=[[0,0],[4.9,0],[5.4,1],[8,.35],[14.1,.2],[14.5,1],[17.6,.35],[20,.12],[22,0],[24,0]],
+   CH=[[0,.45],[4.9,.35],[5,1],[5.45,1],[8,.78],[14.2,.58],[14.6,.82],[19,.58],[24,.45]];
+  window.altarState=function(h,fk){h=((h%24)+24)%24;const w=[at(WB,h),Math.max(at(WK,h),fk?fk[1]*.6:0)],c=at(CH,h);
+   woodSets.forEach((s,i)=>{s.lm.count=Math.round(w[i]*s.n);s.mats.forEach((m,j)=>m.color.copy(s.base[j]).multiplyScalar(c))});
+   beds[0].im.count=Math.round((1-w[0]*.85)*beds[0].n);beds[1].im.count=w[1]>.05||(h>4.9&&h<22)?Math.round((1-w[1]*.85)*beds[1].n):0;
+   const log2=(h>=5.4&&h<8)||(h>=14.55&&h<17);two.forEach(m=>m.visible=log2&&w[0]>.7);
+   if(tapuachM)tapuachM.scale.y=2.7*at([[0,.88],[4.6,.88],[5.3,1],[24,.88]],h);
+   return{w,two:two[0].visible}}}
  /* --- הכבש הגדול (סיד לבן, חלון עגול) ושני כבשים קטנים --- */
  const mRamp=MA.clone();mRamp.side=T.DoubleSide;const mRamp2=mRamp.clone();mRamp2.color.set(0xd9c9a8);   // כבשים: דו־צדדי כדי שהכבש הקטן המערבי לא ייעלם מכל זווית
  const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(30.7,0);sh.lineTo(0,9);const rp=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:16,bevelEnabled:false}),mRamp);
@@ -517,7 +531,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  {const kx=-58,kz=-30,K=new T.Group();   // הכיור: דרומית למעלות האולם ומזרחית לאולם (תרשים התפארת ישראל), x=-58 z=-30
   K.position.set(kx,YA,kz);K.scale.setScalar(.9);gA.add(K);var KIYOR=K;   // הכיור יורד אל הבור בלילה ועולה בבוקר (life.js)
   const cyc=(x,y,z,rt,rb,h,mat,seg=16)=>{const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;K.add(m);return m};
-  cyc(0,.08,0,2.7,2.7,.16,mDisc,32);                                                                       // מכסה הבור – דיסקה עם קרניים
+  {const d=new T.Mesh(new T.CylinderGeometry(2.43,2.43,.14,32),mDisc);d.position.set(kx,YA+.07,kz);gA.add(d)}   // רצפת מושב הכיור (דיסקה עם קרניים) – נשארת במקומה כשהכיור זז
   const pr=[[0,.16],[1.5,.16],[1.64,.3],[1.45,.46],[1.05,.66],[.9,.86],[1.2,1.1],[1.62,1.48],[1.9,1.93],[1.94,2.33],[1.77,2.73],[1.4,3.03],[1.14,3.16],[1.22,3.26],[1.12,3.36]].map(([r,y])=>new T.Vector2(r,y));
   const body=new T.Mesh(new T.LatheGeometry(pr,24),mCu);body.castShadow=true;K.add(body);                      // גוף עגול (המפרשים סתמו שהכיור עגול; הקונטרס עמ' פ)
   const beads=new T.InstancedMesh(new T.SphereGeometry(.075,8,6),mCu,46);for(let i=0;i<46;i++){const a=i<28?i/28*6.283:(i-28)/18*6.283,r=i<28?1.97:1.2,y=i<28?2.4:3.46;oo.position.set(Math.cos(a)*r,y,Math.sin(a)*r);oo.rotation.set(0,0,0);oo.scale.setScalar(1);oo.updateMatrix();beads.setMatrixAt(i,oo.matrix)}K.add(beads);   // שתי שורות חרוזים
@@ -544,24 +558,29 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
    const wh=new T.Mesh(new T.CylinderGeometry(1.35,1.35,.16,20),mWd);wh.rotation.z=Math.PI/2;wh.position.set(2.0,0,0);MOCH.add(wh);
    [0,1,2,3].forEach(i=>{const s=new T.Mesh(new T.BoxGeometry(.1,.14,2.6),mWd);s.position.set(2.1,0,0);s.rotation.x=i*Math.PI/4;MOCH.add(s)});
    const hd=new T.Mesh(new T.BoxGeometry(1.3,.12,.12),mWd);hd.position.set(2.9,.4,.9);MOCH.add(hd)}   // גלגל וידית (על אותו ציר)
-  // חבל ועוגן: מן התוף עולה אל קורת המנוף שמעל הכיור, ומשם יורד אל ראש הכיור (אורך החבל משתנה עם גובה הכיור)
-  const ropeY=YA+5.75;bx2((mx+kx)/2,ropeY-.05,kz,Math.abs(mx-kx)+.4,.28,.28,mWd);   // קורת מנוף אופקית מעל הכיור
-  const rUp=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);rUp.position.set(mx,YA+4.4,kz+(mz-kz)*.0);gA.add(rUp);
-  const rHz=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);rHz.rotation.z=Math.PI/2;rHz.position.set((mx+kx)/2,ropeY+.12,kz);rHz.scale.y=Math.abs(mx-kx);gA.add(rHz);
+  /* זרוע המנוף: מסתובבת על העמוד. בלילה מרימים את הכיור ממושבו, מסובבים אותו אל מעל בור המים ומורידים אותו לתוכו; בבוקר להפך (משנה תמיד א:ד, ג:ח; הסרט 18:00–19:06) */
+  const ropeY=YA+6.5,pit={x:mx,z:mz+4.7},aS=Math.atan2(kz-mz,kx-mx),rS=Math.hypot(kx-mx,kz-mz),aP=Math.PI/2,rP=4.7,LIFT=1.1,DEEP=-5.7;
+  bx2(mx,(YA+3.4+ropeY)/2,mz,.34,ropeY-YA-3.4,.34,mWd);                                                     // עמוד המנוף
+  const ARM=new T.Group();ARM.position.set(mx,ropeY,mz);gA.add(ARM);
+  {const beam=new T.Mesh(new T.BoxGeometry(5.5,.3,.3),mWd);beam.position.set(2.25,0,0);beam.castShadow=true;ARM.add(beam);
+   const br=new T.Mesh(new T.BoxGeometry(2.4,.18,.18),mWd);br.position.set(.9,-.75,0);br.rotation.z=.72;ARM.add(br);
+   const pu=new T.Mesh(new T.TorusGeometry(.22,.07,6,14),mWd);pu.position.set(rS,-.05,0);ARM.add(pu)}
+  const rUp=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);rUp.scale.y=ropeY-(YA+3.0);rUp.position.set(mx+.2,(ropeY+YA+3.0)/2,mz);gA.add(rUp);
   const rDn=new T.Mesh(new T.CylinderGeometry(.06,.06,1,6),mRope);gA.add(rDn);
-  rUp.scale.y=ropeY+.12-(YA+3.0);rUp.position.set(mx,(ropeY+.12+YA+3.0)/2,mz);
-  window.mochniSync=function(){const K=typeof KIYOR!='undefined'?KIYOR:null;if(!K)return;const dy=K.position.y-YA;   // dy=0 למעלה, -5.6 למטה
-   MOCH.rotation.x=dy/1.0;                                   // רדיוס התוף 1: סיבוב לפי אורך החבל
-   const top=K.position.y+4.98*K.scale.x,bot=Math.max(top,YA-.2),len=Math.max(.05,ropeY+.12-bot);
-   rDn.visible=K.visible||dy>-5;rDn.scale.y=len;rDn.position.set(kx,(ropeY+.12+bot)/2,kz)};
-  bx2(mx,YA+4.4,mz,.34,2.0,.34,mWd);bx2(mx,YA+5.3,mz+2.2,.3,.3,5.6,mWd,0,0,0);                              // עמוד וקורת מנוף
-  {const wx=mx,wz=mz+4.7,rim=new T.Mesh(new T.CylinderGeometry(1.7,1.8,.6,20,1,true),M.stoneRaw);rim.material=rim.material.clone();rim.material.side=T.DoubleSide;rim.position.set(wx,YA+.3,wz);gA.add(rim);
-   const rg=new T.Mesh(new T.RingGeometry(1.3,1.82,20),M.stoneRaw);rg.rotation.x=-Math.PI/2;rg.position.set(wx,YA+.61,wz);gA.add(rg);
-   const wt=new T.Mesh(new T.CircleGeometry(1.32,20),M.water);wt.rotation.x=-Math.PI/2;wt.position.set(wx,YA+.4,wz);gA.add(wt);
-   const rp2=new T.Mesh(new T.CylinderGeometry(.05,.05,5,5),mRope);rp2.position.set(wx,YA+3.0,wz);gA.add(rp2);rep(1,()=>{const hk=new T.Mesh(new T.TorusGeometry(.14,.03,5,8,4.2),mIron);hk.position.set(wx,YA+.55,wz);gA.add(hk)});
-   COL.push([wx-1.8,wx+1.8,wz-1.8,wz+1.8,YA,YA+.7])}
+  const es=t=>t*t*(3-2*t);
+  window.kiyorUpU=1;
+  window.mochniSync=function(u){const K=typeof KIYOR!='undefined'?KIYOR:null;if(!K)return;if(u==null)u=window.kiyorUpU;u=Math.max(0,Math.min(1,u));window.kiyorUpU=u;
+   let an,r,y;   // u=0 בתוך הבור, u=1 על מושבו: 0–.35 הרמה/הורדה בבור, .35–.7 סיבוב הזרוע, .7–1 הנחה על המושב
+   if(u<.35){an=aP;r=rP;y=DEEP+(LIFT-DEEP)*es(u/.35)}else if(u<.7){const t=es((u-.35)/.35);an=aP+(aS-aP)*t;r=rP+(rS-rP)*t;y=LIFT}else{an=aS;r=rS;y=LIFT*(1-es((u-.7)/.3))}
+   const x=mx+Math.cos(an)*r,z=mz+Math.sin(an)*r;K.position.set(x,YA+y,z);K.visible=y>-5.4;
+   ARM.rotation.y=-an;MOCH.rotation.x=y;                       // התוף (רדיוס 1) מסתובב לפי אורך החבל
+   const top=Math.max(YA+y+4.98*K.scale.x,YA+.45),len=Math.max(.05,ropeY-top);rDn.scale.y=len;rDn.position.set(x,(ropeY+top)/2,z)};
+  {const wx=pit.x,wz=pit.z,rm=M.stoneRaw.clone();rm.side=T.DoubleSide;const rim=new T.Mesh(new T.CylinderGeometry(2.55,2.7,.6,28,1,true),rm);rim.position.set(wx,YA+.3,wz);gA.add(rim);
+   const rg=new T.Mesh(new T.RingGeometry(2.15,2.72,28),M.stoneRaw);rg.rotation.x=-Math.PI/2;rg.position.set(wx,YA+.61,wz);gA.add(rg);
+   const wt=new T.Mesh(new T.CircleGeometry(2.17,28),M.water);wt.rotation.x=-Math.PI/2;wt.position.set(wx,YA+.42,wz);gA.add(wt);
+   COL.push([wx-2.7,wx+2.7,wz-2.7,wz+2.7,YA,YA+.7])}
   COL.push([mx-2,mx+2.8,mz-1.2,mz+1.2,YA,YA+4]);
-  box(gA,kx,YA,kz,3.6,3.2,3.6,M.stone,{c:1,ns:1}).visible=false;lbl('הכיור',kx,YA+5.2,kz,'azarah',150);lbl('מוכני הכיור (גלגל וחבל)',mx,YA+7.2,mz+2,'azarah',90);
+  box(gA,kx,YA,kz,3.6,3.2,3.6,M.stone,{c:1,ns:1}).visible=false;window.mochniSync(1);lbl('בור המים של הכיור',mx,YA+2.4,mz+4.7,'azarah',60);lbl('הכיור',kx,YA+5.2,kz,'azarah',150);lbl('מוכני הכיור (גלגל וחבל)',mx,YA+7.2,mz+2,'azarah',90);
   {box(gA,-55.3,YA,-33.3,1,.05,1,M.marble,{ns:1});const r=new T.Mesh(new T.TorusGeometry(.2,.04,6,16),M.gold);r.rotation.x=-Math.PI/2;r.position.set(-55.3,YA+.09,-33.3);gA.add(r)}}   // לוחית ניקוז עם טבעת זהב ליד הכיור (הסרט 18:00–19:06)
  /* --- בית המטבחיים: 24 טבעות (חישוקי ברזל), 8 עמודים "ננסיים" עם גזעי ארז וווים, 8 שולחנות שיש --- */
  {const rg=new T.InstancedMesh(new T.TorusGeometry(.42,.055,6,12,Math.PI),mIron,24);   // טבעות: חצאי חישוק עומדים שקועים ברצפה

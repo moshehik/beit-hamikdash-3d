@@ -134,6 +134,35 @@ const pg=pw.querySelector('.kpg');
 ALLP.forEach(([pf,key,lb])=>{const p=P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0);if(!p)return;
  const b=document.createElement('button'),s=document.createElement('span');s.textContent=lb;b.appendChild(ico(key,'📍'));b.appendChild(s);
  b.onclick=()=>{pw.classList.remove('on');goto(p)};pg.appendChild(b)});
+/* ---------- אירועים לפי שעה: קפיצה אל המקום ואל השעה (שעון הדגם; זריחה ב-6:00) ---------- */
+{const byName=pf=>P.find(x=>x[0]!='sec'&&x[0].indexOf(pf)==0),roofsOff={k:'',cut:'',v:0,roofs:false},
+  spot=(name,desc,src,cam,tg,cut)=>[name,desc,src,cam,tg,null,cut];
+ const EV=[   /* [שעה, שם, מקום (שם קיים או נקודת מבט), תיאור, מקור, זמן ממשיך לרוץ, סיור] */
+  [3.85,'הפייס על תרומת הדשן',spot('','','',[-50,YA+36,-98],[-74,YA+3,-117],roofsOff),'הכהנים טבלו ומתכנסים בבית המוקד להפיס מי יתרום את הדשן.','משנה תמיד א:ב'],
+  [3.6,'העלאת הכיור מן הבור','הכיור','בבוקר מרימים את הכיור מבור המים, מסובבים את זרוע המנוף ומניחים אותו על מושבו.','משנה תמיד א:ד, ג:ח',1],
+  [4.4,'בדיקת העזרה באבוקות','המזבח והכבשים','שתי כתות כהנים בודקות את העזרה לאור אבוקות.','משנה תמיד א:ג'],
+  [4.62,'תרומת הדשן','המזבח והכבשים','הזוכה מקדש ידיו ורגליו, עולה ותורם את הדשן; אחיו ממהרים לדשן את המזבח.','משנה תמיד א:ד–ב:ב',1,'tamid-shachar'],
+  [4.95,'סידור המערכה והעצים','המזבח והכבשים','מעלים את האפר לתפוח ומסדרים את המערכה הגדולה ומערכת הקטורת; אחר כך שני גזרי עצים.','משנה תמיד ב:ב–ה',1],
+  [5.2,'פתיחת שער ההיכל',spot('','','',[-28,YH+16,ZC+20],[-68,YH+8,ZC],null),'פותחים את שער ההיכל, ורק אז שוחטים את התמיד.','משנה תמיד ג:ז'],
+  [5.75,'שחיטת תמיד של שחר','בית המטבחיים','שחיטה בצפון המזבח, קבלת הדם וזריקתו.','משנה תמיד ג–ד',0,'tamid-shachar'],
+  [6.4,'הקטרת הקטורת והטבת הנרות','בתוך ההיכל','ההקטרה על מזבח הזהב שבהיכל.','משנה תמיד ה–ו',0,'ketoret'],
+  [7.7,'הנסכים ושירת הלויים','המזבח והכבשים','ניסוך היין, הסגן מניף בסודרים והלויים אומרים שירה.','משנה תמיד ז:ג'],
+  [14.6,'תמיד של בין הערביים','בית המטבחיים','התמיד נשחט בשמונה שעות ומחצה וקרב בתשע ומחצה.','משנה פסחים ה:א'],
+  [18.35,'הורדת הכיור אל הבור','הכיור','לפנות ערב מרימים את הכיור, מסובבים את הזרוע ומשקעים אותו בבור, שלא ייפסלו מימיו בלינה.','משנה יומא ג:י',1],
+  [23,'אברים ופדרים בלילה','המזבח והכבשים','האברים מתאכלים על האש כל הלילה, והעצים הולכים וכלים.','ויקרא ו:ב']];
+ const hhmm=h=>{const a=Math.floor(h),m=Math.round((h-a)*60);return pad(a)+':'+pad(m)};
+ const go=e=>{const[h,name,pl,desc,src,run]=e;pw.classList.remove('on');
+  try{openMap(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}
+  const d=$('dayType');if(d&&d.value!='chol'){d.value='chol';d.dispatchEvent(new Event('change'))}
+  if(run){const r=$('dayRate');if(r){r.value='0.05';r.dispatchEvent(new Event('change'))}}
+  setAuto(!!run);try{LIFE.setHour(h)}catch(x){}
+  const p=typeof pl=='string'?byName(pl):pl;if(p)goto([name,desc,src,p[3],p[4],p[5],p[6]]);else showCard(name,desc,src)};
+ const box=document.createElement('div');box.className='kev';const t=document.createElement('b');t.className='kevt';t.textContent='🕰️ אירועים לפי שעה';box.appendChild(t);const g=document.createElement('div');g.className='kevg';box.appendChild(g);
+ EV.slice().sort((x,y)=>x[0]-y[0]).forEach(e=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';b.className='kevb';
+  const h=document.createElement('i');h.textContent=hhmm(e[0]);const s=document.createElement('span');s.textContent=e[1];b.appendChild(h);b.appendChild(s);b.onclick=()=>go(e);c.appendChild(b);
+  if(e[6]){const q=document.createElement('button');q.type='button';q.className='kevs';q.textContent='▶ סיור';q.onclick=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{SV.show(true);SV.open(e[6])}catch(x){}};c.appendChild(q)}
+  g.appendChild(c)});
+ pw.insertBefore(box,pg)}
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);
