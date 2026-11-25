@@ -5,6 +5,40 @@
  הנתונים (אטלסי WebP, base64 גולמי – בלי data: בגלל נטפרי) נטענים עצל רק בלחיצה על המתג: window.REAL_PEOPLE (מוטמע בבנייה עם REAL=1) או fetch של window.REAL_PEOPLE_URL (באתר החי).
  כל כשל (רשת/פענוח/מסנן) => חוזרים בשקט לדמויות הסגנוניות. ברירת מחדל: דלוק (22.11, ביקשה משה; הכיבוי נזכר ב-localStorage realPplOff2, ר' ui()). כלי הפקה: tools/gen-people.mjs → tools/pack-people.py → assets/people/people.json. תיעוד: docs/real-people.md */
 let REALP_FREEZE=null;
+/* RP-ANIM-START (טהור, בלי THREE/DOM – נבדק ב-node: tools/crowd-node.cjs)
+   25.11 "עדין קופץ ומתחלף": (1) קצב הפריימים היה לפי מרחק בלבד – כשהזמן רץ ההולכים נעים עד ~7.5 אמות/ש' והתמונה התחלפה 8–14 פעמים בשנייה. עכשיו: שלב הצעד לפי אורך צעד של אדם בגובה 3.4 אמות, עם תקרת קצב.
+   (2) הבחירה חזית/פרופיל/גב נעשתה בשיידר לפי זווית בלבד – מי שעמד על הגבול (נדנוד עמידה) הבהב. עכשיו: היסטרזה, שהות מינימלית ומעבר בזמן; "הולך" עם היסטרזה. */
+const RPANIM={
+ RATE:2.1,       // רדיאן לאמה (2π ≈ זוג צעדים של 3 אמות)
+ MAXRATE:5.6,    // תקרה: ~1.8 צעדים בשנייה גם כשהתנועה מואצת
+ DWELL:.7,       // שניות מינימום בין החלפות תצוגה
+ FADE:.3,        // משך המעבר המפוזר בין תצוגות
+ state(){return{ph:0,sp:0,walk:0,wk:0,cat:0,mir:0,code:0,prev:0,pw:0,dwell:9,init:0}},
+ // d = קוסינוס בין כיוון הדמות לכיוון המצלמה; sd = הרכיב לרוחב המסך (>0 פונה ימינה); dist = התקדמות בפריים (בלי קפיצות)
+ step(st,dt,dist,d,sd,hasSide,reset){
+  if(reset){st.init=0;st.sp=0;st.walk=0;st.wk=0}
+  const v=dist/dt;st.sp+=(v-st.sp)*Math.min(1,dt*5);
+  if(!st.walk&&st.sp>.4)st.walk=1;else if(st.walk&&st.sp<.16)st.walk=0;
+  st.wk+=(st.walk-st.wk)*Math.min(1,dt*6);
+  if(st.walk)st.ph+=Math.min(v*this.RATE,this.MAXRATE)*dt;
+  // פרופיל נכנסים כש-|d|<IN ויוצאים רק כש-|d|>OUT; בעמידה הפער גדול (נדנוד/עצירה לא מחליפים תמונה), בהליכה הסף גבוה (רואים אותו מהצד)
+  const IN=st.walk?.82:.4,OUT=st.walk?.93:.8;
+  let cat=st.cat,mir=st.mir;
+  if(!st.init){cat=hasSide?(Math.abs(d)<=(st.walk?.87:.6)?2:d>0?0:1):(d>=0?0:1);mir=sd<0?1:0}
+  else{
+   if(!hasSide){if(cat===2)cat=d>=0?0:1;else if(cat===0&&d<-.2)cat=1;else if(cat===1&&d>.2)cat=0}
+   else if(cat===2){if(d>OUT)cat=0;else if(d<-OUT)cat=1}
+   else if(cat===0){if(d<IN)cat=d<-IN?1:2}
+   else if(d>-IN)cat=d>IN?0:2;
+   if(sd>.3)mir=0;else if(sd<-.3)mir=1;
+  }
+  const code=cat===2?2+mir:cat;st.dwell+=dt;
+  if(!st.init){st.init=1;st.cat=cat;st.mir=mir;st.code=st.prev=code;st.pw=0;st.dwell=9}
+  else if(code!==st.code&&st.dwell>=this.DWELL){st.prev=st.code;st.code=code;st.cat=cat;st.mir=mir;st.pw=1;st.dwell=0}
+  if(st.pw>0)st.pw=Math.max(0,st.pw-dt/this.FADE);
+  return st}
+};
+/* RP-ANIM-END */
 const REALP=(()=>{
  const T=THREE,$=id=>document.getElementById(id);
  const LIST=[];let on=false,data=null,loading=false,failed=false,texs={},loop=0,chip=null;
@@ -43,9 +77,9 @@ const REALP=(()=>{
  /* ---- חומר ---- */
  const VS=`attribute vec2 corner;
   #ifdef SINGLE
-  uniform vec4 aF,aB,aS,aS2,aV,aN;uniform vec3 aM;   // דמות בודדת (Group): התא והגוון כ-uniform; המטריצה = modelMatrix (כולל הטיית הגוף בכריעה/השתחוויה)
+  uniform vec4 aF,aB,aS,aS2,aV,aN,aW;uniform vec3 aM;   // דמות בודדת (Group): התא והגוון כ-uniform; המטריצה = modelMatrix (כולל הטיית הגוף בכריעה/השתחוויה)
   #else
-  attribute vec4 aF;attribute vec4 aB;attribute vec4 aS;attribute vec4 aS2;attribute vec4 aV;attribute vec4 aN;attribute vec3 aM;   // aF/aB/aS/aS2: מלבן התא באטלס (קדמי/אחורי/פרופיל בצעד/פרופיל רגליים צמודות); aV: x=היפוך(±1) yzw=גוון; aN: עוגן לכל תצוגה; aM: שלב צעד, הולך, הופעה
+  attribute vec4 aF;attribute vec4 aB;attribute vec4 aS;attribute vec4 aS2;attribute vec4 aV;attribute vec4 aN;attribute vec4 aW;attribute vec3 aM;   // aF/aB/aS/aS2: מלבן התא באטלס (קדמי/אחורי/פרופיל בצעד/פרופיל רגליים צמודות); aV: x=היפוך(±1) yzw=גוון; aN: עוגן לכל תצוגה; aM: שלב צעד, הולך, הופעה; aW: תצוגה נוכחית, קודמת, משקל הקודמת, הולך(0/1)
   #endif
   uniform vec2 sF,sB,sS,sS2;uniform float uH,uCellH,uSide,uW2,uScale;varying float vVis;
   varying vec4 vA;   // xy: מקום במרחב העולם יחסית לנקודת הרגליים (X לאורך מסך, Y למעלה); z: שלב צעד; w: הולך (0..1)
@@ -65,29 +99,20 @@ const REALP=(()=>{
    #endif
    vec3 c=M[3].xyz;
    if(sy<1e-4){gl_Position=vec4(2.,2.,2.,1.);vA=vec4(0.);vB=vec4(0.);vP1=vec4(0.);vP2=vec4(0.);vS=vec4(1.);vR1=vec4(0.);vR2=vec4(0.);vVis=0.;return;}
-   vec2 f=normalize(M[2].xz+vec2(1e-6));vec2 v=normalize(cameraPosition.xz-c.xz+vec2(1e-5));
-   vec3 right=vec3(v.y,0.,-v.x);float d=dot(f,v),sd=dot(f,right.xz);   // d>0: הדמות פונה למצלמה; sd>0: פונה לימין המסך
-   /* בחירת תצוגה: במקום חיתוך חד (קדמי↔פרופיל↔אחורי בקפיצה אחת – "הדמות מתחלפת/מסתובבת בבת אחת") – רצועת מעבר שבה שתי התצוגות מעורבות בפיזור (dither) לפי הזווית */
-   float wk=aM.y,ph=aM.x;   // aM: x=שלב הצעד (מצטבר לפי המרחק, 2π לזוג צעדים), y=הולך (0..1)
-   float bk1=0.,bk2=0.,bl=0.;
-   /* 25.11: מי שהולך מוצג מן הצד כמעט תמיד (רק כשהוא הולך כמעט ישר אל המצלמה/ממנה – חזית/גב); אחרת רואים גוף שפונה אלינו ומחליק הצידה */
-   float th=mix(.5,.87,wk),hw=mix(.09,.05,wk);
-   if(uSide>.5){
-    if(d>th+hw)bk1=0.;
-    else if(d>th-hw){float u=(d-(th-hw))/(2.*hw);bk1=u>.5?0.:2.;bk2=u>.5?2.:0.;bl=u>.5?1.-u:u;}
-    else if(d>-th+hw)bk1=2.;
-    else if(d>-th-hw){float u=(d+th+hw)/(2.*hw);bk1=u>.5?2.:1.;bk2=u>.5?1.:2.;bl=u>.5?1.-u:u;}
-    else bk1=1.;}
-   else{float hz=.1;if(d>hz)bk1=0.;else if(d>-hz){float u=(d+hz)/(2.*hz);bk1=u>.5?0.:1.;bk2=u>.5?1.:0.;bl=u>.5?1.-u:u;}else bk1=1.;}
+   vec2 v=normalize(cameraPosition.xz-c.xz+vec2(1e-5));
+   vec3 right=vec3(v.y,0.,-v.x);
+   float wk=aM.y,ph=aM.x;   // aM: x=שלב הצעד, y=עוצמת ההליכה (0..1)
+   /* התצוגה (0 קדמי, 1 אחורי, 2 פרופיל ימינה, 3 פרופיל שמאלה) נקבעת ב-RPANIM (היסטרזה + מעבר בזמן), לא כאן – כדי שלא תהבהב */
+   float bk1=min(aW.x,2.),bk2=min(aW.y,2.),bl=aW.z;
    /* שני פריימים אמיתיים של הליכה (אותו אדם): צעד רחב כשהרגליים פתוחות, רגליים צמודות באמצע הצעד; עומד = רגליים צמודות */
-   float sk=(uW2>.5&&(wk<.5||abs(cos(ph))<.62))?3.:2.;
+   float sk=(uW2>.5&&(aW.w<.5||abs(cos(ph))<.62))?3.:2.;
    if(bk1>1.5)bk1=sk;if(bk2>1.5)bk2=sk;
    float hs=bl>0.?1.:0.;
    vec4 r1=rectOf(bk1),r2=rectOf(bk2);
    float h1=uH*sy*(r1.w/uCellH),w1=h1*(r1.z/r1.w),h2=uH*sy*(r2.w/uCellH),w2=h2*(r2.z/r2.w);
    float raw1=anOf(bk1),raw2=anOf(bk2);
-   float sgS=sd>0.?0.:1.,mf=aV.x>0.?0.:1.;
-   float mir1=bk1>1.5?sgS:mf,mir2=bk2>1.5?sgS:mf;
+   float mf=aV.x>0.?0.:1.;
+   float mir1=bk1>1.5?step(2.5,aW.x):mf,mir2=bk2>1.5?step(2.5,aW.y):mf;
    float an1=mir1>.5?1.-raw1:raw1,an2=mir2>.5?1.-raw2:raw2;
    float ps=mix(.3,.06,uW2),padw=wk*max((bk1>1.5?ps:.09)*w1,hs*(bk2>1.5?ps:.09)*w2);   // ריפוד המרובע כשהולכים – הרגליים/שולי הגלימה זזים אל מחוץ לתא
    float Lw=max(an1*w1,hs*an2*w2)+padw,Rw=max((1.-an1)*w1,hs*(1.-an2)*w2)+padw,Hh=max(h1,hs*h2),pb=.05*wk*h1;
@@ -149,6 +174,8 @@ const REALP=(()=>{
  const H0={kgg:3.45,kgw:3.4,kbasket:3.75,krake:3.4,kwave:3.45,ktrumpet:3.4};   // כהן גדול (תא אחד לכל כיוון, גובה מצנפת ≈ גובה הדגם התלת־ממדי)
  const heightOf=kind=>{if(H0[kind])return H0[kind];try{const g=CROWD.buildCrowdGeometry(kind);let m=0;[g.robe,g.head].forEach(x=>{x.computeBoundingBox();m=Math.max(m,x.boundingBox.max.y)});return m||1.8}catch(e){return 1.8}};
  let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ /* גיליון לא־מיושר (אנשים שונים בכל תצוגה) – לא עוברים לפרופיל, כדי שדמות לא תתחלף באמצע; גיליון של אדם יחיד נחשב מיושר */
+ const hasSide=d=>!!d.side&&(!!d.front.al||d.front.cells.length===1);
  function build(P){
   if(P.real||!data||!data.kinds[P.kind]||!texs[P.kind])return;
   const d=data.kinds[P.kind],F=d.front,K=d.back||d.front,SD=d.side||d.front,S2=d.side2||SD,al=!!F.al,cap=P.cap;   // al: גיליונות מיושרים – תא i הוא אותו אדם בכל התצוגות
@@ -156,7 +183,7 @@ const REALP=(()=>{
   for(let i=0;i<cap;i++){const fi=(rnd()*F.cells.length)|0,rb=rnd(),rs=rnd(),bm=al?fi:matchIdx(d,'back',fi,rb),sm=al?fi:matchIdx(d,'side',fi,rs),bi=bm!=null?bm:(rb*K.cells.length)|0,si=sm!=null?sm:(rs*SD.cells.length)|0;
    const f=F.cells[fi],b=K.cells[bi],sd=SD.cells[si],s2=d.side2?S2.cells[si]:sd;aF.set(f.slice(0,4),i*4);aB.set(b.slice(0,4),i*4);aS.set(sd.slice(0,4),i*4);aS2.set(s2.slice(0,4),i*4);
    aN.set(al?[f[5]||.5,b[5]||.5,sd[5]||.5,s2[5]||.5]:[.5,.5,.5,.5],i*4);const s=.9+rnd()*.2;aV.set([rnd()<.5?1:-1,s*(.96+rnd()*.08),s*(.96+rnd()*.08),s*(.96+rnd()*.08)],i*4)}
-  const g=quad.clone();for(const[n,a]of Object.entries({aF,aB,aS,aS2,aV,aN}))g.setAttribute(n,new T.InstancedBufferAttribute(a,4));const aM=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);aM.setUsage(T.DynamicDrawUsage);g.setAttribute('aM',aM);P.rpM=aM;P.rpPrev=new Float32Array(cap*3);
+  const g=quad.clone();for(const[n,a]of Object.entries({aF,aB,aS,aS2,aV,aN}))g.setAttribute(n,new T.InstancedBufferAttribute(a,4));const aM=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);aM.setUsage(T.DynamicDrawUsage);g.setAttribute('aM',aM);const aW=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);aW.setUsage(T.DynamicDrawUsage);g.setAttribute('aW',aW);P.rpM=aM;P.rpW=aW;P.rpPrev=new Float32Array(cap*3);P.rpSt=Array.from({length:cap},()=>RPANIM.state());P.rpSide=hasSide(d);
   const mat=material(P.kind);mat.uniforms.uH.value=heightOf(P.kind)*1.03;
   const m=new T.InstancedMesh(g,mat,cap);m.instanceMatrix=P.robe.instanceMatrix;m.frustumCulled=false;m.castShadow=false;m.count=P.robe.count;
   (P.robe.parent||scene).add(m);P.real=m}
@@ -167,7 +194,7 @@ const REALP=(()=>{
  const _v=new T.Vector3();
  function matSingle(kind){const t=texs[kind],d=data.kinds[kind],base=material(kind),u=T.UniformsUtils.merge([T.UniformsLib.fog]);
   Object.assign(u,{tF:{value:t.front},tB:{value:(t.back||t.front)},tS:{value:(t.side||t.front)},tS2:{value:(t.side2||t.side||t.front)},uSide:{value:t.side?1:0},uW2:{value:t.side2?1:0},sS:{value:base.uniforms.sS.value},sS2:{value:base.uniforms.sS2.value},sF:{value:base.uniforms.sF.value},sB:{value:base.uniforms.sB.value},uH:{value:heightOf(kind)*(H0[kind]?1:1.03)},uScale:{value:1},uCellH:{value:d.front.cellH||data.cellH},uLight:{value:base.uniforms.uLight.value},
-   aF:{value:new T.Vector4()},aB:{value:new T.Vector4()},aS:{value:new T.Vector4()},aS2:{value:new T.Vector4()},aN:{value:new T.Vector4(.5,.5,.5,.5)},aV:{value:new T.Vector4(1,1,1,1)},aM:{value:new T.Vector3()}});
+   aF:{value:new T.Vector4()},aB:{value:new T.Vector4()},aS:{value:new T.Vector4()},aS2:{value:new T.Vector4()},aN:{value:new T.Vector4(.5,.5,.5,.5)},aV:{value:new T.Vector4(1,1,1,1)},aM:{value:new T.Vector3()},aW:{value:new T.Vector4()}});
   return new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,fog:true,side:T.DoubleSide,defines:{SINGLE:1}})}
  function buildObj(S){if(S.mesh||!data||!data.kinds[S.kind]||!texs[S.kind])return;
   const d=data.kinds[S.kind],F=d.front,K=d.back||d.front,SD=d.side||d.front,m=matSingle(S.kind),u=m.uniforms,i=S.seed;
@@ -176,25 +203,32 @@ const REALP=(()=>{
   const mesh=new T.Mesh(qs,m);mesh.frustumCulled=false;mesh.castShadow=false;mesh.userData.realp=1;S.g.add(mesh);
   const bx=new T.Box3(),c0=new T.Vector3(),sz=new T.Vector3(),hp=new T.Vector3();
   mesh.raycast=(rc,out)=>{S.g.getWorldPosition(c0);const h=u.uH.value*(S.o.hit||1);sz.set(h*.16,h*.5,h*.16);c0.y+=h*.5;bx.min.copy(c0).sub(sz);bx.max.copy(c0).add(sz);if(rc.ray.intersectBox(bx,hp))out.push({distance:rc.ray.origin.distanceTo(hp),point:hp.clone(),object:mesh})};   // הגוף התלת־ממדי מוסתר ולכן NPCS (npcs.js) לא היה מוצא אותו בלחיצה: תיבת פגיעה סביב התמונה
-  S.mesh=mesh;S.u=u;S.pv=new T.Vector3();S.pvOk=0;if(S.o.h)u.uH.value=S.o.h}
+  S.mesh=mesh;S.u=u;S.pv=new T.Vector3();S.pvOk=0;S.st=RPANIM.state();S.side=hasSide(d);if(S.o.h)u.uH.value=S.o.h}
  function showObj(S,v){if(v){buildObj(S);if(!S.mesh)return}if(!S.mesh)return;S.mesh.visible=v;S.body.forEach(b=>{b.visible=!v})}
  function objVis(g){for(let o=g;o;o=o.parent)if(o.visible===false)return false;return true}
  function skin(g,kind,o){const S={g,kind,o:o||{},seed:((o&&o.seed)|0)||(OBJS.length*5+2),body:[],mesh:null};g.traverse(m=>{if(m.isMesh&&!(m.userData.keep&&!S.o.all)&&!m.userData.realp)S.body.push(m)});OBJS.push(S);if(on&&data)showObj(S,true);return S}
  function unskin(S){const i=OBJS.indexOf(S);if(i>=0)OBJS.splice(i,1);if(S.mesh){S.g.remove(S.mesh);S.mesh=null}S.body.forEach(b=>{b.visible=true})}
- function tickObj(dt){for(const S of OBJS){const m=S.mesh;if(!m||!m.visible||!objVis(S.g)){S.pvOk=0;continue}S.g.getWorldPosition(_v);const am=S.u.aM.value;
-   if(!S.pvOk){S.pv.copy(_v);S.pvOk=1;am.z=0;continue}
-   let d=Math.hypot(_v.x-S.pv.x,_v.z-S.pv.z);S.pv.copy(_v);if(d>8*dt){if(d>2)am.z=0;d=0}am.y+=((d/dt>.25?1:0)-am.y)*Math.min(1,dt*6);am.x+=d*4.19;am.z=Math.min(1,am.z+dt/.9)}}
+ const _c=new T.Vector3();
+ function tickObj(dt){for(const S of OBJS){const m=S.mesh;if(!m||!m.visible||!objVis(S.g)){S.pvOk=0;continue}S.g.getWorldPosition(_v);const am=S.u.aM.value;let reset=false,d=0;
+   if(!S.pvOk){S.pv.copy(_v);S.pvOk=1;am.z=0;reset=true}
+   else{d=Math.hypot(_v.x-S.pv.x,_v.z-S.pv.z);S.pv.copy(_v);if(d>8*dt){if(d>2){am.z=0;reset=true}d=0}am.z=Math.min(1,am.z+dt/.9)}
+   const e=S.g.matrixWorld.elements,fl=Math.hypot(e[8],e[10])||1,fx=e[8]/fl,fz=e[10]/fl;camera.getWorldPosition(_c);let vx=_c.x-_v.x,vz=_c.z-_v.z;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;
+   const st=RPANIM.step(S.st,dt,d,fx*vx+fz*vz,fx*vz-fz*vx,S.side,reset);am.x=st.ph;am.y=st.wk;S.u.aW.value.set(st.code,st.prev,st.pw,st.walk)}}
  function light(){let r=1,g=1,b=1;try{const hi=hemi.intensity,hc=hemi.color,si=sun.intensity,sc=sun.color;r=hc.r*hi*.9+sc.r*si*.42;g=hc.g*hi*.9+sc.g*si*.42;b=hc.b*hi*.9+sc.b*si*.42}catch(e){}
   const k=1.55;for(const kind in mats)mats[kind].uniforms.uLight.value.set(Math.max(.27,r*k),Math.max(.27,g*k),Math.max(.29,b*k))}
  function apply(){for(const S of OBJS)showObj(S,on);for(const P of LIST){if(on){build(P);if(P.real){P.real.visible=true;P.robe.visible=P.head.visible=false}}else{if(P.real)P.real.visible=false;P.robe.visible=P.head.visible=true}}}
  let last=0;
- function walkAnim(P,dt){const a=P.real.instanceMatrix.array,n=P.real.count,pv=P.rpPrev,am=P.rpM.array,k=Math.min(1,dt*6);   // מהירות כל דמות מתוך השינוי במיקום (instanceMatrix משותף עם ההמון) -> שלב צעד + 'הולך' + הופעה הדרגתית
-  for(let i=0;i<n;i++){const o=i*16,q=i*3,e=a[o+4]*a[o+4]+a[o+5]*a[o+5]+a[o+6]*a[o+6];if(e<1e-8){am[q+1]=0;am[q+2]=0;pv[q+2]=0;continue}
-   const x=a[o+12],z=a[o+14];if(!pv[q+2]){pv[q]=x;pv[q+1]=z;pv[q+2]=1;am[q+2]=0;continue}
-   let d=Math.hypot(x-pv[q],z-pv[q+1]);pv[q]=x;pv[q+1]=z;if(d>8*dt){if(d>2)am[q+2]=0;d=0}   // קפיצה (התחדשות/דמות אחרת באותו מקום במאגר) – לא צעד; קפיצה גדולה = מופיע מחדש בהדרגה
-   am[q+1]+=((d/dt>.25?1:0)-am[q+1])*k;am[q]+=d*4.19;am[q+2]=Math.min(1,am[q+2]+dt/.9)}   // 2π / אורך צעד זוגי 1.5 מ'; הופעה במשך ~0.9 ש'
-  if(REALP_FREEZE!=null){for(let i=0;i<n;i++){am[i*3]=REALP_FREEZE+i*.7;am[i*3+1]=1;am[i*3+2]=1}}   // בדיקות: שלב הליכה קפוא (REALP.freeze(שלב))
-  P.rpM.needsUpdate=true}
+ function walkAnim(P,dt){const a=P.real.instanceMatrix.array,n=P.real.count,pv=P.rpPrev,am=P.rpM.array,aw=P.rpW.array,cx=camera.position.x,cz=camera.position.z;   // מכל instanceMatrix (משותף עם ההמון): תנועה -> שלב צעד, 'הולך', תצוגה, הופעה הדרגתית
+  for(let i=0;i<n;i++){const o=i*16,q=i*3,e=a[o+4]*a[o+4]+a[o+5]*a[o+5]+a[o+6]*a[o+6];if(e<1e-8){am[q+2]=0;pv[q+2]=0;continue}
+   const x=a[o+12],z=a[o+14];let reset=false,d=0;
+   if(!pv[q+2]){pv[q+2]=1;am[q+2]=0;reset=true}
+   else{d=Math.hypot(x-pv[q],z-pv[q+1]);if(d>8*dt){if(d>2){am[q+2]=0;reset=true}d=0}am[q+2]=Math.min(1,am[q+2]+dt/.9)}   // קפיצה גדולה (דמות אחרת באותו מקום במאגר) = מופיע מחדש בהדרגה
+   pv[q]=x;pv[q+1]=z;
+   const fl=Math.hypot(a[o+8],a[o+10])||1,fx=a[o+8]/fl,fz=a[o+10]/fl;let vx=cx-x,vz=cz-z;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;
+   const st=RPANIM.step(P.rpSt[i],dt,d,fx*vx+fz*vz,fx*vz-fz*vx,P.rpSide,reset);am[q]=st.ph;am[q+1]=st.wk;
+   const j=i*4;aw[j]=st.code;aw[j+1]=st.prev;aw[j+2]=st.pw;aw[j+3]=st.walk}
+  if(REALP_FREEZE!=null){for(let i=0;i<n;i++){am[i*3]=REALP_FREEZE+i*.7;am[i*3+1]=1;am[i*3+2]=1;aw[i*4+3]=1}}   // בדיקות: שלב הליכה קפוא (REALP.freeze(שלב))
+  P.rpM.needsUpdate=true;P.rpW.needsUpdate=true}
  function tick(){if(!on){loop=0;return}loop=requestAnimationFrame(tick);const now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-last)/1000));last=now;for(const P of LIST){if(P.real&&P.real.visible){P.real.count=P.robe.count;walkAnim(P,dt)}}tickObj(dt);light()}
  /* ---- ממשק ---- */
  function set(v){
@@ -210,7 +244,7 @@ const REALP=(()=>{
   if(row&&!cb){const d=document.createElement('div');d.className='row';d.innerHTML='<label style="cursor:pointer"><input type="checkbox" id="realPpl"> אנשים "אמיתיים" (תמונות)</label><div style="font-size:11px;color:var(--mut)">תמונות אנשים צילומיות מ-AI במקום הדמויות המצוירות</div>';row.after(d);cb=$('realPpl');
    cb.onchange=e=>{cb.dataset.touched=1;set(e.target.checked);try{localStorage.setItem('realPplOff2',e.target.checked?'0':'1')}catch(x){}}}
   if(off)return;if(cb)cb.checked=true;
-  const go=()=>setTimeout(()=>{if(on||(cb&&!cb.checked&&cb.dataset.touched))return;set(true).then(ok=>{if(!ok)setTimeout(()=>{if(!on){failed=false;if(cb)cb.checked=true;set(true)}},8000)})},2500);
+  const go=()=>setTimeout(()=>{if(on||(cb&&!cb.checked&&cb.dataset.touched))return;set(true).then(ok=>{if(!ok)setTimeout(()=>{if(!on){failed=false;if(cb)cb.checked=true;set(true)}},8000)})},150);   /* 25.11: בלי השהיה של 2.5 ש' – שהקהל לא "יתחלף" מדמויות מצוירות לתמונות אחרי שכבר מסתכלים */
   if(document.readyState=='complete')go();else addEventListener('load',go)}   /* 22.11: דלוק כברירת מחדל (ביקשה משה) */
  if(document.readyState!='loading')setTimeout(ui,0);else addEventListener('DOMContentLoaded',()=>setTimeout(ui,0));
  return{get data(){return data},freeze(v){REALP_FREEZE=v},attach(P,kind){P.kind=kind;LIST.push(P);if(on&&data){build(P);if(P.real){P.real.visible=true;P.robe.visible=P.head.visible=false}}},set,get on(){return on},get ready(){return !!data},get failed(){return failed},list:LIST,objs:OBJS,skin,unskin,load,ui}

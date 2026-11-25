@@ -97,8 +97,12 @@ const CROWD=(()=>{
  function pickPortal(role,x,z){const L=ROLEP[role]||ROLEP.M,c=[];let m=1e9;for(const pid of L){const F=NF[pid];if(!F||F.bad)continue;const ci=snapCell(x,z,6,F.D);if(ci<0)continue;const d=F.D[ci];c.push([pid,d]);if(d<m)m=d}if(!c.length)return null;const g=c.filter(q=>q[1]<=m*1.3+100);return pick(g)[0]}
  /* ---- מי רואה את הנקודה: מרחק <250 (+מרווח 8) וחרוט ראייה של המצלמה (מרווח כדור ‎3.2). דמות נוצרת/נעלמת "במקום" רק כשהיא מוסתרת לפי זה, או בשער ---- */
  const FR=new T.Frustum(),SPH=new T.Sphere(new T.Vector3(),3.2),PM=new T.Matrix4();let CAMX=0,CAMY=0,CAMZ=0,NOW=0,BOOST=1,HELD=false,DMT=0;
- function camSync(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);const e=camera.matrixWorld.elements;CAMX=e[12];CAMY=e[13];CAMZ=e[14]}
- const hid=(x,y,z)=>{const dx=x-CAMX,dy=y+1.7-CAMY,dz=z-CAMZ;if(dx*dx+dy*dy+dz*dz>66564)return true;SPH.center.set(x,y+1.7,z);return !FR.intersectsSphere(SPH)};
+ function camSync(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);const e=camera.matrixWorld.elements;CAMX=e[12];CAMY=e[13];CAMZ=e[14];
+  if(NOW-HT>=.5){HT=NOW;HIST.push({fr:FR.clone(),x:CAMX,y:CAMY,z:CAMZ});if(HIST.length>12)HIST.shift()}}   // היסטוריית מבט (6 שניות)
+ /* מוסתר = מחוץ למבט עכשיו וגם ב-6 השניות האחרונות (25.11: מי שהסתכלו עליו, הסתובבו וחזרו – לא מוחלף/נעלם); רחוק: בזמן מילוי ראשוני 258 אמות, אחר כך 650 (גם מרחוק לא קופצים ונעלמים) */
+ const HIST=[];let HT=-9,WARM=0,NAVSEEN=false;
+ const hidAt=(x,y,z,fr,cx,cy,cz,far)=>{const dx=x-cx,dy=y+1.7-cy,dz=z-cz;if(dx*dx+dy*dy+dz*dz>far)return true;SPH.center.set(x,y+1.7,z);return !fr.intersectsSphere(SPH)};
+ const hid=(x,y,z)=>{const far=NOW<WARM?66564:422500;if(!hidAt(x,y,z,FR,CAMX,CAMY,CAMZ,far))return false;for(let i=0;i<HIST.length;i++){const h=HIST[i];if(!hidAt(x,y,z,h.fr,h.x,h.y,h.z,far))return false}return true};
  /* ---------------- ג. גיאומטריה של דמויות פשוטות (מופעים) ---------------- */
  const _o=new T.Object3D();
  function GB(){const P=[],N=[],C=[];return{add(geo,col,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){_o.position.set(x,y,z);_o.rotation.set(rx,ry,rz);_o.scale.set(sx,sy,sz);_o.updateMatrix();
@@ -518,16 +522,17 @@ let STOOL=null;
   o.apply(c,t)}
  /* ---- מצב סיור (נגן סדרי העבודה): ההמון מוסתר בחיתוך הסצנה ומשוחזר ביציאה ---- */
  function applyHeldVis(){for(const k in POOLS){const P=POOLS[k];const rl=!!(P.real&&typeof REALP!='undefined'&&REALP.on);P.robe.visible=P.head.visible=!HELD&&!rl;if(P.real)P.real.visible=!HELD&&rl;for(const q in P.props)P.props[q].visible=!HELD}ALL.forEach(a=>{if(a.obj)a.obj.visible=a.vis!==false&&!HELD})}
- let wasLast=null,accM=0,accR=0;
+ let wasLast=null,accM=0,accR=0,BIG='';
  function update(t,dt){
   if(!READY){if(typeof floorY=='undefined'||!COL.length)return;init()}
   dt=Math.min(dt,.1);NOW+=dt;PCAP=PCAPMAX;camSync();
   if(!NAVR)fieldStep(FIELDMS);
   const tmv=$('tm'),h=tmv?+tmv.value:11,dsel=$('dayType'),day=dsel&&DAYS[dsel.value]?dsel.value:'chol';
   const held=typeof LIFE!='undefined'&&LIFE.held;
-  if(BOOSTF!=null)BOOST=BOOSTF;else{const au=$('autoDay'),rt=$('dayRate');BOOST=au&&au.checked?1+Math.min(1.5,(rt?+rt.value:.1)*15):1}
+  if(BOOSTF!=null)BOOST=BOOSTF;else{const au=$('autoDay'),rt=$('dayRate');BOOST=au&&au.checked?1+Math.min(.25,(rt?+rt.value:.1)*2.5):1}
   if(wasLast!=null){let d=h-wasLast;if(d<-12)d+=24;else if(d>12)d-=24;DMT=Math.abs(d)<.6?Math.max(0,d)*60:0}else DMT=0;wasLast=h;
-  const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0);
+  const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0),big=day+'|'+Qv+'|'+(held?1:0);
+  if(NAVR&&(!NAVSEEN||big!==BIG)){NAVSEEN=true;BIG=big;WARM=NOW+10}   // פתיחה / החלפת יום או צפיפות: מילוי מיידי כמו קודם
   if(held!==HELD){HELD=held;applyHeldVis()}
   if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h)}
   if(held){for(const c of ACTORS)actorTick(c,dt,t);return}
