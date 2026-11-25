@@ -22,9 +22,9 @@ function gen(id) {
     const out = path.join(OUT, id + '.jpg');
     if (existsSync(out) && !process.env.FORCE) { console.log('skip (exists)', id); return resolve(true); }
     const s = cfg.sheets[id]; if (!s) { console.error('unknown id', id); return resolve(false); }
-    const prompt = [cfg.common, s.prompt].join('\n\n');
+    const prompt = [s.common || cfg.common, s.prompt].join('\n\n');
     const refs = (s.refs || []).map((p) => ({ mimeType: p.endsWith('.png') ? 'image/png' : 'image/jpeg', base64: readFileSync(path.join(here, '..', p)).toString('base64') }));
-    const body = JSON.stringify({ prompt, images: refs, format: 'jpeg' });
+    const body = JSON.stringify({ prompt, images: refs, format: 'jpeg', ...(process.env.ONLY ? { only: process.env.ONLY } : {}) });   // ONLY=default|second|third: pin one engine account (the engine does not fail over after a refusal)
     const remote = `T=$(cat /opt/gemini-engine/token.txt 2>/dev/null || cat /opt/gemini-engine/token); curl -s --max-time 240 -X POST http://127.0.0.1:5725/generate -H "Authorization: Bearer $T" -H "Content-Type: application/json" -H "X-Requester: ${REQ}" --data-binary @-`;
     const p = spawn('ssh', ['-i', 'C:/Users/moshe/.ssh/oracle_new_ed25519', '-o', 'ConnectTimeout=20', 'opc@92.5.172.95', remote], { stdio: ['pipe', 'pipe', 'ignore'] });
     let data = ''; p.stdout.on('data', (d) => (data += d)); p.stdin.end(body);
