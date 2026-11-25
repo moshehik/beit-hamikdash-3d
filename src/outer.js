@@ -96,7 +96,44 @@ const tx=cv(128,128,(c,w,h)=>{c.fillStyle='#5a4128';c.fillRect(0,0,w,h);c.fillSt
 const cm=new T.MeshStandardMaterial({map:tx,roughness:.9,emissive:0x140d06});
 const ceil=(x0,x1,z0,z1)=>{const g=new T.PlaneGeometry(x1-x0,z1-z0),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/6,uv.getY(i)*(z1-z0)/6);g.rotateX(Math.PI/2);
  const me=new T.Mesh(g,cm);me.position.set((x0+x1)/2,27.96,(z0+z1)/2);me.receiveShadow=true;gSt.add(me);ROOFS.push(me)};
-ceil(212,242,-208,174);ceil(-242,-212,-208,174);ceil(-242,242,-242,-212);
-[212,-212].forEach(x=>box(gSt,x,26.2,-17,1.75,.2,382,M.gold,{ns:1}));box(gSt,0,26.2,-212,484,.2,1.75,M.gold,{ns:1});
+ceil(212,242,-208,-97);ceil(212,242,-71,174);ceil(-242,-212,-208,174);ceil(-242,242,-242,-212);
+[[212,-152.5,111],[212,51.5,245],[-212,-17,382]].forEach(([x,z,l])=>box(gSt,x,26.2,z,1.75,.2,l,M.gold,{ns:1}));box(gSt,0,26.2,-212,484,.2,1.75,M.gold,{ns:1});
 const side=cols.filter(c=>c[3]==28),ir=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,14,1,true),M.gold,side.length),m4=new T.Matrix4();
 side.forEach((c,i)=>{m4.makeScale(c[4]*1.25,.24,c[4]*1.25);m4.setPosition(c[0],c[2]+c[4]*.75,c[1]);ir.setMatrixAt(i,m4)});ir.frustumCulled=false;gSt.add(ir)}
+
+/* ---------- לשכת סנהדרין קטנה (עשרים ושלושה) – מצפון לשער המזרח, צמודה לחומה (04:45–05:10).
+   בית דין שעל פתח הר הבית: משנה סנהדרין יא:ב; חצי גורן עגולה, שני סופרים ושלוש שורות תלמידים: סנהדרין ד:ג–ד. המקום והמידות לפי הסרטון (משוער) ---------- */
+{
+const x0=214,x1=242,z0=-96,z1=-72,H=19.5,cx=228,zm=(z0+z1)/2,W=M.nStoneL;
+wall(gM,'z',x0+.5,z0,z1,0,H,1,W);wall(gM,'x',z0+.5,x0+1,x1,0,H,1,W);wall(gM,'x',z1-.5,x0+1,x1,0,H,1,W,[{c:cx,w:4,h:8,nd:1}]);     // המזרח – חומת ההר עצמה
+const roofM=new T.MeshStandardMaterial({color:new T.Color(0x4a2f22).convertSRGBToLinear(),roughness:.3,metalness:.1});          // גג טבלה עבה משיש חום כהה
+ROOFS.push(box(gM,(x0-1+x1)/2,H,zm,x1-x0+1,1.3,z1-z0+2,roofM),box(gM,(x0+1+x1)/2,H+1.3,zm,x1-x0-1,1.2,z1-z0-2,roofM));
+[z0+.45,z1-.45].forEach(z=>box(gM,x0+.45,0,z,1.2,H,1.2,M.nMarb,{ns:1}));                                                   // פילסטרי פינה
+box(gM,x0-.08,16,zm,.2,2.2,z1-z0+.3,M.nBand,{ns:1});[z0-.08,z1+.08].forEach(z=>box(gM,(x0+x1)/2,16,z,x1-x0,2.2,.2,M.nBand,{ns:1}));   // אפריז זהב קלוע
+const wt=cv(64,96,(c,w,h)=>{c.fillStyle='#c9a24a';c.fillRect(0,0,w,h);c.fillStyle='#8fa0ac';c.fillRect(6,6,w-12,h-12);c.fillStyle='#e2c264';for(let x=22;x<w-8;x+=17)c.fillRect(x,6,3,h-12);for(let y=22;y<h-8;y+=18)c.fillRect(6,y,w-12,3)});
+const wm=new T.MeshStandardMaterial({map:wt,roughness:.5,emissive:0x1c160a}),wg=new T.PlaneGeometry(2.6,4),wl=[];
+[5,11.8].forEach(y=>{[-9.6,-5.2,5.2,9.6].forEach(d=>wl.push([cx+d,y,z1+.04,0],[cx+d,y,z1-1.04,Math.PI]));[-6.6,0,6.6].forEach(d=>wl.push([x0-.04,y,zm+d,-Math.PI/2],[x0+1.04,y,zm+d,Math.PI/2]))});
+const wim=new T.InstancedMesh(wg,wm,wl.length),o=new T.Object3D();wl.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.rotation.set(0,a[3],0);o.updateMatrix();wim.setMatrixAt(i,o.matrix)});wim.frustumCulled=false;gM.add(wim);
+/* הדלת והפנאר החצי־עגול שמעליה */
+[-2.25,2.25].forEach(d=>box(gM,cx+d,0,z1+.05,.5,8.2,.3,M.gold,{ns:1}));box(gM,cx,8,z1+.05,5,.35,.35,M.gold,{ns:1});
+const fan=cv(128,128,(c,w,h)=>{c.fillStyle='#8fa0ac';c.fillRect(0,0,w,h);c.strokeStyle='#e9dfc4';c.lineWidth=4;for(let k=0;k<=6;k++){const a=Math.PI*k/6;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(a)*62,64-Math.sin(a)*62);c.stroke()}c.beginPath();c.arc(64,64,22,0,6.283);c.stroke()});
+const fm=new T.Mesh(new T.CircleGeometry(2,20,0,Math.PI),new T.MeshStandardMaterial({map:fan,roughness:.5,emissive:0x141008}));fm.position.set(cx,8.4,z1+.05);gM.add(fm);
+const arc=new T.Mesh(new T.TorusGeometry(2.15,.24,6,20,Math.PI),M.gold);arc.position.set(cx,8.4,z1+.1);gM.add(arc);
+doorPair(gM,{name:'sanhedrin-k',ax:'x',fix:z1-.5,c:cx,w:4,h:8,y:0,mat:M.nDoor,in:-1,t:.25,reach:4,usr:1,open:[[5,19]]});
+/* פנים: שטיח דמשק, 23 כורסאות בחצי גורן (הפתוח אל הדלת), שלוש שורות מושבים ושני שולחנות סופרים */
+let q=77;const R=()=>(q=q*16807%2147483647)/2147483647;
+const dt=cv(128,128,(c,w,h)=>{c.fillStyle='#ded5c2';c.fillRect(0,0,w,h);c.fillStyle='rgba(150,140,120,.4)';for(let i=0;i<70;i++){const x=R()*w,y=R()*h,a=R()*6.283;c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.ellipse(0,0,7,2.6,0,0,6.283);c.fill();c.beginPath();c.arc(8,4,2.5,0,6.283);c.fill();c.restore()}});
+dt.repeat.set(4,3.4);const car=new T.Mesh(new T.PlaneGeometry(x1-x0-1,z1-z0-2),new T.MeshStandardMaterial({map:dt,roughness:.95,emissive:0x241c10}));car.rotation.x=-Math.PI/2;car.position.set((x0+1+x1)/2,.06,zm);car.receiveShadow=true;gM.add(car);
+const parts=(list,mat,pos)=>{const geos=list.map(a=>{const g=new T.BoxGeometry(a[0],a[1],a[2]).toNonIndexed();g.translate(a[3],a[4],a[5]);return g}),P=[],N=[];
+ geos.forEach(g=>{const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i))}});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+ const im=new T.InstancedMesh(g,mat,pos.length);pos.forEach((a,i)=>{o.position.set(a[0],0,a[1]);o.rotation.set(0,a[2],0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;im.frustumCulled=false;gM.add(im)};
+const az=-84.5,ch=[];for(let i=0;i<23;i++){const f=Math.PI*i/22,x=cx-9.2*Math.cos(f),z=az-9.2*Math.sin(f);ch.push([x,z,Math.atan2(cx-x,az-z)])}
+parts([[.95,.3,.8,0,.95,0],[.9,1.15,.18,0,1.75,-.36]],new T.MeshStandardMaterial({color:0xcfc8bc,roughness:.9,emissive:0x1a1612}),ch);   // ריפוד בהיר
+parts([[.12,.8,.12,-.46,.4,.34],[.12,.8,.12,.46,.4,.34],[.12,.8,.12,-.46,.4,-.38],[.12,.8,.12,.46,.4,-.38],[.12,.12,.8,-.52,1.45,0],[.12,.12,.8,.52,1.45,0],[1.04,.14,.24,0,2.38,-.36]],M.nWoodBeam,ch);
+const st=[];[-80.4,-78.5,-76.6].forEach(z=>{for(let k=0;k<15;k++)st.push([cx-8.05+k*1.15,z,0])});
+parts([[.92,.45,.92,0,.28,0]],MSC(0xd8c9a0),st);
+[-9.2,9.2].forEach(d=>{box(gM,cx+d,0,-82.4,1.5,1.2,1.5,M.nWoodD,{c:1,ns:1});box(gM,cx+d,1.2,-82.4,.9,.08,.7,M.nMarb,{ns:1});box(gM,cx+d+.5,1.2,-82,.25,.35,.25,M.gold,{ns:1})});
+function MSC(c){return new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.95,emissive:0x1c1408})}
+lbl('לשכת סנהדרין קטנה · עשרים ושלושה דיינים בפתח הר הבית (סנהדרין יא:ב)',cx,H+5,zm,'mount',230);
+lbl('חצי גורן, שני סופרים ושלוש שורות תלמידים (סנהדרין ד:ג–ד)',cx,5,-90,'mount',35)}
