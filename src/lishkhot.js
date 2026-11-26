@@ -124,10 +124,13 @@ const ladder=(x,z,ax,h,col)=>{const d=ax=='x';[-.8,.8].forEach(o=>B(d?x+o:x,Y,d?
  [-1,1].forEach(s=>B(-56.55,Y,-116+s*4.5,1.9,13,1,0x3e4652));B(-56.55,Y+13,-116,2,.8,11,0x3e4652);G(-56.4,Y+13.8,-116,2.2,.35,11.6);
  [-55.9,-57.6].forEach(x=>{[-1.25,1.25].forEach(q=>box(g,x,Y,-122+q,.26,5.2,.28,M.gold,{ns:1}));box(g,x,Y+5.05,-122,.26,.3,2.8,M.gold,{ns:1});
   const f=new T.Mesh(new T.TorusGeometry(1.1,.09,6,16,Math.PI),M.gold);f.rotation.y=Math.PI/2;f.position.set(x,Y+5.35,-122);g.add(f)});
- rep(7,i=>B(-94.05,Y+1.5+i*.6,-121.6,.6,.15,.15,0x1c1712));   // טור יתדות בקיר (הסרט 07:12)
+ rep(7,i=>B(-94.05,Y+1.5+i*.6,-123,.6,.15,.15,0x1c1712));   // טור יתדות בקיר (הסרט 07:12)
+ // פתח הלשכה הצפונית־מערבית: מסגרת, ראש קשתי עם צוהר וכנפי זהב פתוחות אל הקיר (הסרט 13:35)
+ [-1,1].forEach(s=>{B(-94.25,Y,-117+s*3.35,.5,10,.7,0xe9e1cc);box(g,-94.3,Y,-117+s*4.65,.18,9.8,1.8,M.gdoor,{ns:1})});G(-94.2,Y+10,-117,.6,.4,7.8);
+ {const f=new T.Mesh(new T.CircleGeometry(3.3,20,0,Math.PI),M.fan),a=new T.Mesh(new T.TorusGeometry(3.3,.16,6,22,Math.PI),M.gold);f.rotation.y=a.rotation.y=Math.PI/2;f.position.set(-94.28,Y+10.4,-117);a.position.set(-94.2,Y+10.4,-117);g.add(f,a)}
  B(-86,Y+7,-123.2,6,.2,.2,0x5a3a20);rep(6,i=>B(-88.2+i*.9,Y+3.2,-123.2,.7,3.6,.12,0xefe9dc));                                    // קולב בגדים ומגבות
  [-89,-83,-77,-71,-65].forEach(x=>box(g,x,Y+4,-110.65,5.2,12,.15,M.gdoor,{ns:1}));[-91.5,-85.5,-79.5].forEach(x=>box(g,x,Y+4,-123.35,5.2,12,.15,M.gdoor,{ns:1}));   // לוחות זהב מגולפים
- [-70,-86].forEach(x=>Tc(x,Y+9,-110.8));[-62,-92].forEach(x=>Tc(x,Y+9,-123.2));[-122.5,-112].forEach(z=>Tc(-57.9,Y+9,z));[-122,-112].forEach(z=>Tc(-94.1,Y+9,z));
+ [-70,-86].forEach(x=>Tc(x,Y+9,-110.8));[-62,-92].forEach(x=>Tc(x,Y+9,-123.2));[-122.5,-112].forEach(z=>Tc(-57.9,Y+9,z));[-122,-112].forEach(z=>Tc(-94.1,Y+11,z));
  // כיפה אחת על תוף נמוך מעל כל הבית, וכותל העזרה חוצה אותו (תמיד א:א; מידות א:ז; הסרט 05:24, 17:40)
  {const dz=-124.5,dg=new T.SphereGeometry(1,4,10,Math.PI/4,Math.PI*2,0,Math.PI/2).toNonIndexed();dg.computeVertexNormals();
   const dome=new T.Mesh(dg,mk(0xcfc5ac,{roughness:.9}));dome.scale.set(28.7,8.2,20.8);dome.position.set(cx,Y+25.2,dz);dome.castShadow=true;g.add(dome);
