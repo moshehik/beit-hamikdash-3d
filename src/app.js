@@ -236,7 +236,7 @@ ZN.push({r:[17,157,-130,15],y:YN},{r:[-180,-4,-130,15],y:YA},{r:[1,17,-130,15],y
 plat(gN,17,157,-130,15,YN);box(gN,87,YN-.01,-57.5,140,.04,145,M.nFloor,{ns:1});platA(-180,-4,-130,15,YA);platA(1,12,-130,15,YI);
 const g20=(c,b)=>({c,w:10,h:20,b:b||0});
 // חומות: עזרה (גבוהות 40), נשים (40; מזרחית נמוכה 24), חומת ניקנור
-wall(gA,'x',-127.5,-180,1,YA,40,5,M.stone,[g20(-151),g20(-121),{c:-143,w:3.6,h:7.5,b:20,nd:1},{c:-76,w:40,h:22,nd:1},{c:-25.5,w:27,h:24,nd:1}]);   // ניצוץ, קרבן (מערבית לבית המוקד) + פתח לחדר העליון של מגדל הניצוץ, פתח רחב לחצי החיצוני של בית המוקד ופתח לאולם לשכת הגזית (בצפון־מזרח) (lishkhot.js)
+wall(gA,'x',-127.5,-180,1,YA,40,5,M.stone,[g20(-151),g20(-121),{c:-76,w:40,h:22,nd:1},{c:-25.5,w:27,h:24,nd:1}]);   // ניצוץ, קרבן (מערבית לבית המוקד), פתח רחב לחצי החיצוני של בית המוקד ופתח לאולם לשכת הגזית (בצפון־מזרח) (lishkhot.js)
 wall(gA,'x',-127.5,1,12,YI,42.5,5,M.stone);
 wall(gA,'x',12.5,-180,1,YA,40,5,M.stone,[g20(-116),g20(-43),g20(-27),g20(-11)]);      // שער העליון, הדלק, הבכורות והמים (ממערב למזרח)
 wall(gA,'x',12.5,1,12,YI,42.5,5,M.stone);
@@ -245,24 +245,32 @@ wall(gA,'z',14.5,-130,15,0,40,5,M.stone,[{c:ZC-26,w:18,h:12,b:YI,nd:1},g20(ZC,YI
 wall(gN,'x',-127.5,17,157,YN,40,5,M.nStone,[g20(84.5)]);wall(gN,'x',12.5,17,157,YN,40,5,M.nStone,[g20(84.5)]);
 wall(gN,'z',154.5,-125,10,YN,24,5,M.nStone,[g20(ZC)]);
 // שיני חומה בראש כותלי העזרה (הסרט 04:30, 14:12) – שתי שורות על שפות הכותל
-{const mg=[];[['x',-127.5,-180,1],['x',12.5,-180,1],['z',-177.5,-125,10]].forEach(([ax,fix,a0,a1])=>{for(let q=a0+1.2;q<a1-.8;q+=4.8)[-1.6,1.6].forEach(o=>mg.push(ax=='x'?[q,fix+o,0]:[fix+o,q,1]))});
+{const mg=[];[['x',-127.5,-180,1,YA+40],['x',12.5,-180,1,YA+40],['z',-177.5,-125,10,YA+40],['x',-127.5,1,12,YI+42.5],['x',12.5,1,12,YI+42.5]].forEach(([ax,fix,a0,a1,top])=>{for(let q=a0+1.2;q<a1-.8;q+=4.8)[-1.6,1.6].forEach(o=>mg.push(ax=='x'?[q,fix+o,0,top]:[fix+o,q,1,top]))});
  const im=new T.InstancedMesh(new T.BoxGeometry(2.4,2.3,1.8),M.stone,mg.length),o=new T.Object3D();
- mg.forEach((q,i)=>{o.position.set(q[0],YA+41.15,q[1]);o.rotation.set(0,q[2]?Math.PI/2:0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+ mg.forEach((q,i)=>{o.position.set(q[0],q[3]+1.15,q[1]);o.rotation.set(0,q[2]?Math.PI/2:0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
  im.castShadow=im.receiveShadow=true;gA.add(im)}
 // אצטבה עם עמודים לאורך הקיר המזרחי של העזרה משני צדי שער ניקנור, עם שני פתחי לשכות מזהב (כמו בהדמיה)
 {const z0=-125+8,zs=[];for(let z=z0;z<=2;z+=12.6)if(Math.abs(z-ZC)>14)zs.push(z);
- zs.forEach(z=>{cyl(gA,6,YI,z,.85,12,M.marble,12);COL.push([5.1,6.9,z-.9,z+.9,YI,YI+12])});
+ // עמודים על פלינתה מרובעת עם פס זהב, טבעת בסיס וכותרת זהב (הסרט 14:36, 20:35, 26:00); פס זהב בשפת הגג
+ zs.forEach(z=>{box(gA,6,YI,z,2.2,1.5,2.2,M.marble);box(gA,6,YI+1.5,z,2.3,.2,2.3,M.gold,{ns:1});cyl(gA,6,YI+1.7,z,1.05,.35,M.gold,12);cyl(gA,6,YI+2,z,.85,9.2,M.marble,12);cyl(gA,6,YI+11.2,z,1.15,.8,M.gold,12);COL.push([4.9,7.1,z-1.1,z+1.1,YI,YI+12])});
+ [[-125,ZC-14],[ZC+14,10]].forEach(([p,q])=>box(gA,5.75,YI+12.55,(p+q)/2,.2,.4,q-p,M.gold,{ns:1}));
  ROOFS.push(box(gA,8.9,YI+12,(-125+ZC-14)/2,6.2,1.6,ZC-14+125,M.marble),box(gA,8.9,YI+12,(ZC+14+10)/2,6.2,1.6,10-ZC-14,M.marble),box(gA,5.8,YI+12,-121.9,12,1.6,6.2,M.marble),box(gA,5.8,YI+12,6.9,12,1.6,6.2,M.marble));
  lbl('לשכות פנחס המלביש ועושי החביתין',11,YI+13,ZC,'azarah',140)}
  // מעקה אדום בשפת גג האכסדרה, וחלונות קטנים במסגרת זהב בצד עזרת הנשים (הסרט 30:42–30:48)
 {const red=mk(0x8c2b22,{roughness:.8}),ps=[];[[-125,ZC-14],[ZC+14,10]].forEach(([p,q])=>{box(gA,5.9,YI+14.9,(p+q)/2,.25,.22,q-p,red,{ns:1});for(let z=p+.6;z<q;z+=1.2)ps.push(z)});
  const im=new T.InstancedMesh(new T.BoxGeometry(.18,1.3,.18),red,ps.length),o=new T.Object3D();ps.forEach((z,i)=>{o.position.set(5.9,YI+14.25,z);o.updateMatrix();im.setMatrixAt(i,o.matrix)});gA.add(im);
  [-15,-10.5,10.5,15].forEach(d=>{box(gN,17.08,YN+9,ZC+d,.16,1.9,1.5,M.gold,{ns:1});box(gN,17.18,YN+9.2,ZC+d,.06,1.5,1.1,M.dark,{ns:1})})}
-// שערי העזרה בצפון ובדרום: מעלות רחבות מן החיל, שער פתוח עם וילון (לפי ההדמיה בסרטון)
-[[-151,'n','שער הניצוץ'],[-121,'n','שער הקרבן'],[-116,'s','שער העליון'],[-43,'s','שער הדלק'],[-27,'s','שער הבכורות'],[-11,'s','שער המים']].forEach(([gx,sd,nm])=>{const n=sd=='n';
- stairs(gC,gx,n?-154:39,[0,n?1:-1],16,32,.5,.75,0,M.nDark);
- [-1,1].forEach(o=>{const c=new T.Mesh(new T.PlaneGeometry(3.2,19),M.curt2);c.position.set(gx+o*3.4,YA+9.5,n?-129.6:14.6);gA.add(c)});
- lbl(nm,gx,YA+24,n?-134:19,'azarah',150)});
+// שערי העזרה בצפון ובדרום: מעלות רחבות מן החיל, שער עם פרוכת אחת אסופה לצד וקשורה בטבעת זהב (הסרט 17:40–19:10); בצפון נאספת למערב ובדרום למזרח
+{const cm=mk(0x6a2438,{side:T.DoubleSide,roughness:.92}),cg=new T.PlaneGeometry(10,19,20,16),cp=cg.attributes.position,rg=new T.TorusGeometry(.75,.14,6,14);
+ for(let i=0;i<cp.count;i++){const u=(cp.getX(i)+5)/10,v=(cp.getY(i)+9.5)/19,w=v>.34?.2+.8*Math.pow((v-.34)/.66,.7):.2+.22*(1-v/.34);cp.setX(i,-5+u*10*w);cp.setZ(i,Math.sin(u*Math.PI*14)*.14)}
+ cg.computeVertexNormals();
+ [[-151,'n','שער הניצוץ'],[-121,'n','שער הקרבן'],[-116,'s','שער העליון'],[-43,'s','שער הדלק'],[-27,'s','שער הבכורות'],[-11,'s','שער המים']].forEach(([gx,sd,nm])=>{const n=sd=='n',sx=n?1:-1,z=n?-130.2:15.2;
+  stairs(gC,gx,n?-154:39,[0,n?1:-1],16,32,.5,.75,0,M.nDark);
+  const c=new T.Mesh(cg,cm);c.position.set(gx,YA+9.5,z);c.scale.x=sx;gA.add(c);
+  const r=new T.Mesh(rg,M.gold);r.position.set(gx-sx*4,YA+6.5,z);gA.add(r);
+  lbl(nm,gx,YA+24,n?-134:19,'azarah',150)})}
+// פתחו של בית המוקד אל החיל (מידות א:ז; רמב״ם בית הבחירה ה:ט): גרם מן החיל אל הדלת שבפאה הצפונית של החצי החיצוני
+stairs(gC,-76,-163,[0,1],8,32,.5,.75,0,M.nDark);
 // מגדל הניצוץ, חדר עליון ומעלות מסתלסלות: lishkhot.js
 // מעלות: י״ב מול כל שער נשים (חצי אמה), ט״ו אל ניקנור
 stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,21,[0,-1],16,12,.5,.5,0,M.nDark);
@@ -274,7 +282,9 @@ stairs(gC,163,ZC,[-1,0],16,12,.5,.5,0,M.nDark);stairs(gC,84.5,-136,[0,1],16,12,.
  ;[-1,1].forEach(sg=>{const x=17.9,z=ZC+sg*6.5;cyl(gN,x,YN,z,1.3,YI-YN+.6,M.marble,14);cyl(gN,x,YN,z,.9,YI-YN+19,M.marble,14);cyl(gN,x,YI+19,z,1.35,1.2,M.gold,14);COL.push([x-.9,x+.9,z-.9,z+.9,YN,YI+19])});
  box(gN,17.7,YI+20.2,ZC,1.8,1.4,16,M.marble,{ns:1});
  // שני פשפשים לשער ניקנור, אחד מימינו ואחד משמאלו (מידות ב:ו)
- [-8.6,8.6].forEach(o=>[[11.88,gA]].forEach(([x,g])=>{box(g,x,YI,ZC+o,.18,5,2,M.nDoor,{ns:1});[-1.15,1.15].forEach(q=>box(g,x,YI,ZC+o+q,.3,5.2,.28,M.gold,{ns:1}));box(g,x,YI+5.1,ZC+o,.3,.35,2.6,M.gold,{ns:1})}))}
+ [-8.6,8.6].forEach(o=>[[11.88,gA]].forEach(([x,g])=>{box(g,x,YI,ZC+o,.18,5,2,M.nDoor,{ns:1});[-1.15,1.15].forEach(q=>box(g,x,YI,ZC+o+q,.3,5.2,.28,M.gold,{ns:1}));box(g,x,YI+5.1,ZC+o,.3,.35,2.6,M.gold,{ns:1})}));
+ // שני עמודים על בסיסים מוזהבים צמודים לשער ניקנור מצד העזרה (הסרט 47:36–48:42)
+ [-6.6,6.6].forEach(o=>{box(gA,11.2,YI,ZC+o,1.5,.7,1.5,M.gold);cyl(gA,11.2,YI+.7,ZC+o,.55,19,M.marble,12);cyl(gA,11.2,YI+19.7,ZC+o,.8,.8,M.gold,12);COL.push([10.45,11.95,ZC+o-.75,ZC+o+.75,YI,YI+20])})}
 ZN.push({r:[12,17,-130,15],y:YI});
 /* ==== NZ-MAIN-BEGIN: החיל, הסורג, מעלות, חומות ושערי עזרת נשים, ארבע לשכות הפינות, מנורות השמחה (לפי הסרטון) ==== */
 const lampLights=[];
@@ -318,7 +328,7 @@ let simchaShow=()=>{};   // (sukkot, night): רצפת הגזוזטרה ומעק�
 
  /* ---------- הסורג: עמודי אבן מרובעים עם כיפת כדור, לוחות סבכה עץ בין העמודים, פרצות מול המעלות ---------- */
  {const PH=2.4,LH=1.45,GW=9.2,gp=g=>g.map(v=>[v-GW,v+GW]);
-  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5,84.5])],['x',25,-190,167,gp([-116,-43,-27,-11,84.5])],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC])]];
+  const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5,84.5]).concat([[-171.4,-160.2],[-81.6,-70.4]])],['x',25,-190,167,gp([-116,-43,-27,-11,84.5]).concat([[-1.8,8.4]])],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC])]];
   sides.forEach(([ax,fix,a0,a1,gaps])=>{const free=[];let cur=a0;gaps.sort((p,q)=>p[0]-q[0]).forEach(g=>{if(g[0]>cur)free.push([cur,g[0]]);cur=g[1]});free.push([cur,a1]);
    free.forEach(([s,e])=>{const L=e-s,n=Math.max(1,Math.round(L/6)),st=L/n;
     for(let i=0;i<=n;i++){const a=s+i*st,x=ax=='x'?a:fix,z=ax=='x'?fix:a;
@@ -333,6 +343,7 @@ let simchaShow=()=>{};   // (sukkot, night): רצפת הגזוזטרה ומעק�
    const p=(s,l)=>[sx0+dx*s+lx*l,sz0+dz*s+lz*l],a=p(0,lat-D/2),b=p(S,lat+D/2);COL.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),0,H+1.5]);
    [0,S].forEach(s=>{const q=p(s,lat),hh=s?H+1.7:rise+1.7;bx('nPostL',q[0],0,q[1],1.4,hh+1.1,1.4);add('ball',q[0],hh+1.55,q[1],1,1,1)})})};
  [[163,ZC,[-1,0],12,.5,.5],[84.5,-136,[0,1],12,.5,.5],[84.5,21,[0,-1],12,.5,.5]].forEach(a=>bal(a[0],a[1],a[2],16,a[3],a[4],a[5]));
+ bal(-76,-163,[0,1],8,32,.5,.75);   // גרם בית המוקד אל החיל
  [[-151,'n'],[-121,'n'],[-116,'s'],[-43,'s'],[-27,'s'],[-11,'s']].forEach(([gx,sd])=>bal(gx,sd=='n'?-154:39,[0,sd=='n'?1:-1],16,32,.5,.75));
 
  /* ---------- שערי עזרת נשים: מסגרת אבן, כותרת וזהב, דלתות זהב מעוטרות פתוחות ---------- */
