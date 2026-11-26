@@ -309,7 +309,7 @@ let STOOL=null;
  function fill(){const t0=performance.now();for(const rec of SPECS.values()){if(rec.retry>NOW)continue;while(rec.cnt<rec.n){if(performance.now()-t0>FILLMS)return;if(!spawnOne(rec)){rec.retry=NOW+.15+R()*.2;break}}}}
  /* ---------------- ז. תכנון: מי איפה ומה עושה לפי יום ושעה ---------------- */
  const SLAUGH=[-40,-11,-92,-62],AZE=[-62,-5,-124,8],ISR=[1.8,11.4,-127,12.5],NASH=[19,155,-122,7],PLZ=[173,207,-128,16],PLZ2=[60,200,48,160];
- const SAN_GAZIT=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-25.5-Rr*Math.cos(ph),-134+Rr*Math.sin(ph),ph-PI/2+PI,YA+1.18,ri==2&&i==16])}});return L};   // 71 כיסאות (lishkhot.js, אחרי סיבוב 180°)
+ const SAN_GAZIT=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-25.5-Rr*Math.cos(ph),-130.5-Rr*Math.sin(ph),PI/2-ph,YA+1.18,ri==2&&i==16])}});return L};   // 71 כיסאות (lishkhot.js, אחרי סיבוב 180°) – בחציה של חול של הלשכה
  const SAN_CHEL=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-80-Rr*Math.cos(ph),22+Rr*Math.sin(ph),ph-PI/2+PI,1.18,ri==2&&i==16])}});return L};   // חצי גורן בחיל הדרומי (z 22..33), פניהם למרכז
  /* קידוש ידיים ורגליים מן הכיור (משנה תמיד ב:א, יומא ג:ג–ו): חלונות הזמן שבהם הכהנים ניגשים לכיור – המים זורמים מן הברזים (life.js) */
  const WASH_ALL=[[4.65,5.2],[6.15,6.6],[9.4,9.8],[14.4,14.8]],WASH_YK=[[4.4,5.0],[7.9,8.3],[10.4,10.8],[13.0,13.4],[16.3,16.7]];   // ביום הכיפורים: חמש טבילות ועשרה קידושים (יומא ג:ו)
@@ -396,7 +396,7 @@ let STOOL=null;
    reg.forEach((idx,j)=>{const s=seats[idx];add({id:'sanh-s'+j+(gaz?'g':'c'),t:'stand',obj:1,make:'sit',seated:1,grp,kind:'sanhedrin',n:1,pts:[[s[0],s[1],s[2],s[3]]],anim:'sway',noGrow:1,reg:1,
      job:()=>'יושב בבית דין הגדול '+(gaz?'בלשכת הגזית':'בחיל (שבת/יום טוב)')+' ודן בהלכה',who:j==0?'נשיא הסנהדרין – יושב במרכז חצי הגורן':'חבר בית הדין הגדול של שבעים ואחד (סנהדרין)',extra:{role:j==0?'nasi':'dayan',seat:idx}})});
    add({id:'sanh',seated:1,t:'stand',pop:'Q',grp:grp,kind:'sanhedrin',n:seats.length-reg.length,pts:seats.filter((s,i)=>!singles.has(i)).map(s=>[s[0],s[1],s[2],s[3]]),anim:'sway',noGrow:1,reg:0,job:'יושב בבית דין הגדול',who:'חבר בית הדין הגדול'});
-   add({id:'sanh-sf'+(gaz?'g':'c'),t:'stand',pop:'S',grp:grp,kind:'sanhedrin',n:2,pts:gaz?[[-28.5,-131.4,0,YA],[-22.5,-131.4,0,YA]]:[[-83,26.3,-PI/2,0],[-77,26.3,-PI/2,0]],noGrow:1,reg:2,job:'סופר הדיינים – כותב את דברי המזכים והמחייבים',who:'סופר הדיינים (אחד מימין ואחד משמאל – משנה סנהדרין ד:ג)'});
+   add({id:'sanh-sf'+(gaz?'g':'c'),t:'stand',pop:'S',grp:grp,kind:'sanhedrin',n:2,pts:gaz?[[-28.5,-134.2,0,YA],[-22.5,-134.2,0,YA]]:[[-83,26.3,-PI/2,0],[-77,26.3,-PI/2,0]],noGrow:1,reg:2,job:'סופר הדיינים – כותב את דברי המזכים והמחייבים',who:'סופר הדיינים (אחד מימין ואחד משמאל – משנה סנהדרין ד:ג)'});
    cap('sanh',gaz?'הסנהדרין הגדולה (71) יושבת בלשכת הגזית בחצי גורן עגולה מתמיד של שחר עד תמיד של בין הערביים':'בשבת וביום טוב הסנהדרין אינה בלשכת הגזית אלא יושבת בחיל','גמרא סנהדרין פח ע״ב; משנה סנהדרין ד:ג',1)}
   else if(h>=tamidEnd&&h<tamidEnd+3&&!D.yt)cap('sanh0','תמיד של בין הערביים נשחט – הסנהדרין סיימה את ישיבתה בלשכת הגזית; מחר, מתמיד של שחר','גמרא סנהדרין פח ע״ב',4);
   // קהל לפי ימים
