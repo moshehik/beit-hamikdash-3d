@@ -534,7 +534,7 @@ let STOOL=null;
   const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0),big=day+'|'+Qv+'|'+(held?1:0);
   if(NAVR&&(!NAVSEEN||big!==BIG)){NAVSEEN=true;BIG=big;WARM=NOW+10}   // פתיחה / החלפת יום או צפיפות: מילוי מיידי כמו קודם
   if(held!==HELD){HELD=held;applyHeldVis()}
-  if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h)}
+  if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h);if(typeof simchaShow=='function')simchaShow(day==='sukkot',!!S.simcha)}
   if(held){for(const c of ACTORS)actorTick(c,dt,t);return}
   // כריעה: תקיעות במנות / השתחוויה מלאה בשם המפורש
   bowMode=S.bow;let tgt=0;if(S.bow=='cycle'){const tt=t%16;tgt=tt<2.6?Math.sin(tt/2.6*PI):0}else if(S.bow=='prost')tgt=1;
