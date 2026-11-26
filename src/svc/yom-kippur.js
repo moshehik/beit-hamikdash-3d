@@ -6,28 +6,32 @@
  const ND={nik:[10,ZC_],lots:[2,-63],ne:[-8,-62.5],nw:[-46,-62.5],bull:[-53,-47],kiy:V.kiyorStand,wc:[-47,-40],ws:[-47,5],rf:[W,5],sw:[-44,-26],sl:[-34,-63],
   ulam:[-52,ZC_],hall:[-66,ZC_],door:[-80,ZC_],mid:[-95,ZC_],hz:[-108,ZC_+3],galt:[GX+4,ZC_],men:V.menWay[1],
   c1:[-122,ZC_+3.5],c2:[-125,ZC_+9.1],c2b:[-126.8,ZC_+9.1],c3:[-126.8,ZC_-9.1],c4:[-129,ZC_-9.1],c5:[-132,ZC_-5],stone:[-137,ZC_-1.5],kk:[-133,ZC_+2],
-  n100:[-46,-100],parh:[-45,-106],w100:[-143,-100],parva:[-143,-105],avt:[-77,-1],ava:[-70,3],dsh:V.deshenStand,dw:[-14.2,5],yne:V.yesodNE,tor:[32,ZC_],far:[230,ZC_],top:[-24,-35,TOP],mp:[-52,ZC_+9],
+  n100:[-46,-100],parh:[-45,-106],w100:[-143,-100],parva:[-143,-105],avt:[-13,19.8,YA+23],ava:[-7,19.8,YA+23],dsh:V.deshenStand,dw:[-14.2,5],yne:V.yesodNE,tor:[32,ZC_],far:[230,ZC_],top:[-24,-35,TOP],mp:[-52,ZC_+9],
   gate:[12,ZC_+4]};
- const EDG=[['nik','lots'],['lots','ne'],['ne','nw'],['ne','yne'],['nw','bull'],['nw','ulam'],['nw','n100'],['bull','kiy'],['bull','wc'],['kiy','wc'],['wc','ws'],['wc','sw'],['ws','rf'],['ws','ava'],['ava','avt'],['ws','dw'],['dw','dsh'],['nw','sl'],
+ const EDG=[['nik','lots'],['lots','ne'],['ne','nw'],['ne','yne'],['nw','bull'],['nw','ulam'],['nw','n100'],['bull','kiy'],['bull','wc'],['kiy','wc'],['wc','ws'],['wc','sw'],['ws','rf'],['ws','dw'],['dw','dsh'],['nw','sl'],
   ['ulam','hall'],['hall','door'],['door','mid'],['mid','hz'],['hz','galt'],['hz','c1'],['mid','men'],['men','hz'],['c1','c2'],['c2','c2b'],['c2b','c3'],['c3','c4'],['c4','c5'],['c5','stone'],['c5','kk'],['kk','stone'],['n100','parh'],['n100','w100'],['w100','parva'],['nik','tor'],['tor','far'],['ulam','mp'],['nik','gate']];
+ /* בית אבטינס הוא עלייה בצד שער המים (lishkhot.js): מן העזרה יוצאים בשער, יורדים במעלות אל החיל ועולים במעלות המסתלסלות */
+ {const gr=YA+23,chain=[['g1',[-11,6,YA]],['g2',[-11,15.5,YA]],['g3',[-11,40,0]],['g4',[4,38,0]]];
+  [0,4,8,12,16,20,23].forEach(k=>{const a=Math.PI+(23-k)*Math.PI/14.4;chain.push(['sp'+k,[4.4+3*Math.cos(a),19.5+3*Math.sin(a),gr/24*(k+1)]])});
+  chain.push(['avl',[-.4,19.5,gr]]);chain.forEach(([k,p])=>ND[k]=p);const seqK=['ws'].concat(chain.map(c=>c[0]),['ava','avt']);seqK.slice(1).forEach((k,i)=>EDG.push([seqK[i],k]))}
  const ADJ={};EDG.forEach(([a,b])=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)});
  const path=(a,b)=>{if(a==b)return[];const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c==b)break;(ADJ[c]||[]).forEach(n=>{if(!(n in prev)){prev[n]=c;q.push(n)}})}if(!(b in prev))return[b];const r=[];for(let c=b;c!=a;c=prev[c])r.unshift(c);return r};
  const INSIDE=new Set(['hall','door','mid','hz','galt','men','c1','c2','c2b','c3','c4','c5','stone','kk']);
- const ny=k=>INSIDE.has(k)?YH_:YA;
+ const ny=k=>ND[k][2]!=null?ND[k][2]:INSIDE.has(k)?YH_:YA;
  const HP='hp',POS={},SHOWN=new Set(['hp']);
  /* שחקנים */
  const AZ=AZAZEL,BK=AZ.booths.map((b,i)=>'b'+(i+1));
  const ACTORS={hn:{kind:'o',color:0xefe9da},hg:'g',hy:'y',k1:'k',k2:'k',k3:'k',k4:'k',sg:'k',e1:{kind:'k',hair:0xcfcfcf},e2:{kind:'k',hair:0xbcbcbc},ai:{kind:'o',color:0x7a9a6a},ch:'k'};BK.forEach(b=>ACTORS[b]={kind:'o',color:0xa88a5a});
  const START={};Object.keys(ACTORS).forEach(a=>START[a]={at:ND.parva.slice(0,2),face:'s',hidden:1});START.hn={at:ND.parh.slice(0,2),face:'s'};
  BK.forEach((b,i)=>{START[b]={at:[AZ.booths[i].fx,AZ.booths[i].fz-1],face:'s'}});
- const show=(who,key,face)=>{const out=[];if(!SHOWN.has(who)){SHOWN.add(who);POS[who]=key;out.push({who,vis:true,at:ND[key].slice(0,2),face:face||'w'})}return out};
+ const show=(who,key,face)=>{const out=[];if(!SHOWN.has(who)){SHOWN.add(who);POS[who]=key;out.push({who,vis:true,at:ND[key].slice(0,3),face:face||'w'})}return out};
  const walkTo=(who,key,a1,b1)=>{let sp=null,face=null;[a1,b1].forEach(v=>{if(typeof v=='string')face=v;else if(typeof v=='number'){if(v>=3&&v<20)sp=v;else face=v}});   // מהירות: מספר 3–20; כיוון: מחרוזת או מספר אחר
   const out=show(who,POS[who]||key,face);let cur=POS[who]||key;
   const pts=[];
   if(cur=='top'&&key=='top')return out;
   if(cur=='top'&&key!='top'){out.push({who,walk:H.downPts(W),speed:sp||7});cur='rf'}
-  if(key=='top'&&cur!='top'){path(cur,'rf').forEach(n=>pts.push(ND[n].slice(0,2)));if(pts.length)out.push({who,walk:pts.splice(0),speed:sp||7});out.push({who,walk:H.upPts(E).concat([[ND.top[0],ND.top[1],TOP]]),speed:sp||5,face:face});POS[who]='top';return out}
-  path(cur,key).forEach(n=>pts.push(ND[n].slice(0,2)));if(pts.length)out.push({who,walk:pts,speed:sp||7,face:face});else if(face!=null)out.push({who,face});
+  if(key=='top'&&cur!='top'){path(cur,'rf').forEach(n=>pts.push(ND[n].slice(0,3)));if(pts.length)out.push({who,walk:pts.splice(0),speed:sp||7});out.push({who,walk:H.upPts(E).concat([[ND.top[0],ND.top[1],TOP]]),speed:sp||5,face:face});POS[who]='top';return out}
+  path(cur,key).forEach(n=>pts.push(ND[n].slice(0,3)));if(pts.length)out.push({who,walk:pts,speed:sp||7,face:face});else if(face!=null)out.push({who,face});
   POS[who]=key;return out};
  const place=(who,key,face)=>{const out=show(who,key,face);POS[who]=key;return out};
  const wait=t=>({wait:t}),anim=(who,a,dur)=>({who,anim:a,dur:dur||1.2}),pose=(who,p)=>({who,pose:p});
@@ -40,15 +44,15 @@
  const par=(...g)=>({__par:g.map(x=>{const l=[x].flat(9);return l.length>1?{seq:l}:l[0]})});
  const spr=n=>Array.from({length:n},()=>anim(HP,'sprinkle',.8));
  const wash=[];                  // אינדקסי שלבים שבהם זורמים מים מן הכיור (life.js)
- const tev=(who,key)=>seq({who,vis:false},wait(2),{who,vis:true,at:ND[key].slice(0,2),face:'s'});   // טבילה: נעלם מאחורי הסדין ושב
+ const tev=(who,key)=>seq({who,vis:false},wait(2),{who,vis:true,at:ND[key].slice(0,3),face:'s'});   // טבילה: נעלם מאחורי הסדין ושב
  const stand=(who,key,face)=>place(who,key,face);
  const SP={
-  10:()=>({a:seq(walkTo(HP,'avt','s'),place('e1','ava','e'),place('e2','ava','e'),walkTo('e1','avt','w'),wait(.5)),c:C('avt',60,12,6)}),
-  11:()=>({a:seq(pose('e1','up'),wait(1.5),pose('e1','idle')),c:C('avt',100,9,4)}),
-  12:()=>({a:seq(anim(HP,'bow',2),wait(1)),c:C('avt',80,8,3)}),
-  13:()=>({a:seq(wait(1)),c:C('avt',120,12,6)}),
-  14:()=>({a:seq(wait(1)),c:C('avt',120,12,6)}),
-  15:()=>({a:seq(place('k3','ava','e'),walkTo('k3','avt','w'),pose('k3','rh'),wait(1.5),pose('k3','idle')),c:C('avt',60,10,5)}),
+  10:()=>({a:seq(walkTo(HP,'avt','s'),place('e1','ava','e'),place('e2','ava','e'),walkTo('e1','avt','w'),wait(.5)),c:C('avt',90,6.5,2.8)}),
+  11:()=>({a:seq(pose('e1','up'),wait(1.5),pose('e1','idle')),c:C('avt',96,6,2.5)}),
+  12:()=>({a:seq(anim(HP,'bow',2),wait(1)),c:C('avt',84,6,2)}),
+  13:()=>({a:seq(wait(1)),c:C('avt',98,7,3)}),
+  14:()=>({a:seq(wait(1)),c:C('avt',98,7,3)}),
+  15:()=>({a:seq(place('k3','ava','e'),walkTo('k3','avt','w'),pose('k3','rh'),wait(1.5),pose('k3','idle')),c:C('avt',86,6.5,2.8)}),
   16:()=>({a:seq(walkTo(HP,'rf','n',180)),c:view(V.AX,V.AZ,YA+6,40,22,200)}),
   17:()=>({a:seq(place('k1','rf','n'),place('k2','rf','n'),place('k3','rf','n'),par(walkTo('k1','top',6),walkTo('k2','top',7),walkTo('k3','top',8.5))),c:view(V.AX,V.AZ+14,YA+4,26,12,200)}),
   18:()=>({a:[wait(1.5)],c:view(V.AX,V.AZ+14,YA+4,26,12,200)}),
@@ -179,7 +183,7 @@
  const mk=(d)=>{const n=d[0],garb=d[6],want=garb=='gold'?'hg':garb=='white'?'hy':(d[7]||n<=27||n>=128)?'hn':cur_hp;
   let a=[];
   /* החלפת בגדים: הדמות הקודמת נעלמת והחדשה מופיעה באותו מקום */
-  if(cur_hp!=want){const key=POS[HP]||'parva';a.push({who:cur_hp,vis:false});a.push({who:want,vis:true,at:ND[key].slice(0,2),face:'s'});cur_hp=want;SHOWN.add(want)}
+  if(cur_hp!=want){const key=POS[HP]||'parva';a.push({who:cur_hp,vis:false});a.push({who:want,vis:true,at:ND[key].slice(0,3),face:'s'});cur_hp=want;SHOWN.add(want)}
   const sp=SP[n]?SP[n]():{a:[wait(1.2)],c:null};
   /* HP: המפרט משתמש בשם 'hp' – ממפים לדמות הפעילה */
   const fix=x=>{if(Array.isArray(x))return x.map(fix);if(x&&typeof x=='object'){if(x.__par)return x.__par.map(fix);const o={};for(const k in x){let v=x[k];if((k=='who'||k=='to')&&v=='hp')v=cur_hp;o[k]=(v&&typeof v=='object')?fix(v):v}return o}return x};

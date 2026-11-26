@@ -309,7 +309,7 @@ let STOOL=null;
  function fill(){const t0=performance.now();for(const rec of SPECS.values()){if(rec.retry>NOW)continue;while(rec.cnt<rec.n){if(performance.now()-t0>FILLMS)return;if(!spawnOne(rec)){rec.retry=NOW+.15+R()*.2;break}}}}
  /* ---------------- ז. תכנון: מי איפה ומה עושה לפי יום ושעה ---------------- */
  const SLAUGH=[-40,-11,-92,-62],AZE=[-62,-5,-124,8],ISR=[1.8,11.4,-127,12.5],NASH=[19,155,-122,7],PLZ=[173,207,-128,16],PLZ2=[60,200,48,160];
- const SAN_GAZIT=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-25.5-Rr*Math.cos(ph),-134+Rr*Math.sin(ph),ph-PI/2+PI,YA+1.18,ri==2&&i==16])}});return L};   // 71 כיסאות (lishkhot.js, אחרי סיבוב 180°)
+ const SAN_GAZIT=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-25.5-Rr*Math.cos(ph),-130.5-Rr*Math.sin(ph),PI/2-ph,YA+1.18,ri==2&&i==16])}});return L};   // 71 כיסאות (lishkhot.js, אחרי סיבוב 180°) – בחציה של חול של הלשכה
  const SAN_CHEL=()=>{const L=[];[[5.2,15],[7.9,23],[10.5,33]].forEach(([Rr,n],ri)=>{for(let i=0;i<n;i++){const ph=PI*(.06+.88*i/(n-1));L.push([-80-Rr*Math.cos(ph),22+Rr*Math.sin(ph),ph-PI/2+PI,1.18,ri==2&&i==16])}});return L};   // חצי גורן בחיל הדרומי (z 22..33), פניהם למרכז
  /* קידוש ידיים ורגליים מן הכיור (משנה תמיד ב:א, יומא ג:ג–ו): חלונות הזמן שבהם הכהנים ניגשים לכיור – המים זורמים מן הברזים (life.js) */
  const WASH_ALL=[[4.65,5.2],[6.15,6.6],[9.4,9.8],[14.4,14.8]],WASH_YK=[[4.4,5.0],[7.9,8.3],[10.4,10.8],[13.0,13.4],[16.3,16.7]];   // ביום הכיפורים: חמש טבילות ועשרה קידושים (יומא ג:ו)
@@ -337,7 +337,7 @@ let STOOL=null;
    add({id:'g-azarah',t:'stand',pop:'L',grp:'A',kind:'shoer',n:12,noGrow:1,rot:[160,230],relief:1,why:'משמר',reg:2,job:'עומד במשמר על שערי העזרה',who:'לוי שומר – משמר השערים והפינות (משנה מידות א:א)',
     pts:[[9.5,-52.5],[-43,8.2],[-27,8.2],[-11,8.2],[-121,-122.6],[13.5,-132],[-182,-132],[13.5,17.5],[-182,17.5],[-118,-121],[-57,-40],[-169.5,-57.5]].map((p,i)=>[p[0],p[1],yawTo(p[0],p[1],-60,-57),i>=5&&i<=8?0:undefined])});
    cap('guards','הלויים שומרים בעשרים ואחד מקומות: חמישה על שערי הר הבית, ארבעה בפינותיו, חמישה על שערי העזרה, ארבעה בפינותיה מבחוץ ועוד שלושה (מקומותיהם המדויקים מוערכים)','משנה מידות א:א',8);
-   add({id:'g-kohen',t:'stand',pop:'K',grp:'A',kind:'shoer',n:3,pts:[[-77,-5,0],[-151,-122,PI],[-54.5,-116,-PI/2]],noGrow:1,rot:[160,230],relief:1,why:'משמר',reg:3,job:'שומר בבית אבטינס / בבית הניצוץ / בבית המוקד',who:'כהן שומר – שלושה מקומות שבהם הכהנים שומרים (משנה מידות א:א; תמיד א:א)'});
+   add({id:'g-kohen',t:'stand',pop:'K',grp:'A',kind:'shoer',n:3,pts:[[-8,20,0,YA+23.06],[-151,-134,PI,YA+23.06],[-54.5,-116,-PI/2]],noGrow:1,rot:[160,230],relief:1,why:'משמר',reg:3,job:'שומר בבית אבטינס / בבית הניצוץ / בבית המוקד',who:'כהן שומר – שלושה מקומות שבהם הכהנים שומרים (משנה מידות א:א; תמיד א:א)'});
    cap('gk','הכהנים שומרים בשלושה מקומות: בית אבטינס, בית הניצוץ ובית המוקד','משנה מידות א:א; תמיד א:א',8)}
   if(night&&!S.song){add({id:'night',t:'route',obj:1,make:'priest',pk:'k',beard:0x4a3426,kind:'ish-har-habayit',grp:'A',n:1,route:'sovev',loop:1,spd:2.8,anim:'walk',flat:YA,reg:1,noGrow:1,
     attach:g=>{const t=new T.Mesh(getProp('torch'),mBas);t.position.set(.55,2.2,.7);t.scale.setScalar(1.3);g.add(t)},job:'מחזר על המשמרות עם אבוקה; מי שישן – מכים אותו ושורפים את בגדיו',who:'איש הר הבית – הממונה על משמרות הלויים (משנה מידות א:ב)'});
@@ -396,7 +396,7 @@ let STOOL=null;
    reg.forEach((idx,j)=>{const s=seats[idx];add({id:'sanh-s'+j+(gaz?'g':'c'),t:'stand',obj:1,make:'sit',seated:1,grp,kind:'sanhedrin',n:1,pts:[[s[0],s[1],s[2],s[3]]],anim:'sway',noGrow:1,reg:1,
      job:()=>'יושב בבית דין הגדול '+(gaz?'בלשכת הגזית':'בחיל (שבת/יום טוב)')+' ודן בהלכה',who:j==0?'נשיא הסנהדרין – יושב במרכז חצי הגורן':'חבר בית הדין הגדול של שבעים ואחד (סנהדרין)',extra:{role:j==0?'nasi':'dayan',seat:idx}})});
    add({id:'sanh',seated:1,t:'stand',pop:'Q',grp:grp,kind:'sanhedrin',n:seats.length-reg.length,pts:seats.filter((s,i)=>!singles.has(i)).map(s=>[s[0],s[1],s[2],s[3]]),anim:'sway',noGrow:1,reg:0,job:'יושב בבית דין הגדול',who:'חבר בית הדין הגדול'});
-   add({id:'sanh-sf'+(gaz?'g':'c'),t:'stand',pop:'S',grp:grp,kind:'sanhedrin',n:2,pts:gaz?[[-28.5,-131.4,0,YA],[-22.5,-131.4,0,YA]]:[[-83,26.3,-PI/2,0],[-77,26.3,-PI/2,0]],noGrow:1,reg:2,job:'סופר הדיינים – כותב את דברי המזכים והמחייבים',who:'סופר הדיינים (אחד מימין ואחד משמאל – משנה סנהדרין ד:ג)'});
+   add({id:'sanh-sf'+(gaz?'g':'c'),t:'stand',pop:'S',grp:grp,kind:'sanhedrin',n:2,pts:gaz?[[-28.5,-134.2,0,YA],[-22.5,-134.2,0,YA]]:[[-83,26.3,-PI/2,0],[-77,26.3,-PI/2,0]],noGrow:1,reg:2,job:'סופר הדיינים – כותב את דברי המזכים והמחייבים',who:'סופר הדיינים (אחד מימין ואחד משמאל – משנה סנהדרין ד:ג)'});
    cap('sanh',gaz?'הסנהדרין הגדולה (71) יושבת בלשכת הגזית בחצי גורן עגולה מתמיד של שחר עד תמיד של בין הערביים':'בשבת וביום טוב הסנהדרין אינה בלשכת הגזית אלא יושבת בחיל','גמרא סנהדרין פח ע״ב; משנה סנהדרין ד:ג',1)}
   else if(h>=tamidEnd&&h<tamidEnd+3&&!D.yt)cap('sanh0','תמיד של בין הערביים נשחט – הסנהדרין סיימה את ישיבתה בלשכת הגזית; מחר, מתמיד של שחר','גמרא סנהדרין פח ע״ב',4);
   // קהל לפי ימים
@@ -534,7 +534,7 @@ let STOOL=null;
   const key=day+'|'+Math.floor(h*12)+'|'+Qv+'|'+(held?1:0),big=day+'|'+Qv+'|'+(held?1:0);
   if(NAVR&&(!NAVSEEN||big!==BIG)){NAVSEEN=true;BIG=big;WARM=NOW+10}   // פתיחה / החלפת יום או צפיפות: מילוי מיידי כמו קודם
   if(held!==HELD){HELD=held;applyHeldVis()}
-  if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h)}
+  if(key!==KEY){KEY=key;if(held){S=plan(day,h);S.specs=[];const c=chipEl();if(c)c.innerHTML='<b>'+S.D.n+'</b><div style="margin-top:3px">בנגן סדרי העבודה הקהל מוסתר כדי לא להפריע לסדר.</div>'}else replan(day,h);if(typeof simchaShow=='function')simchaShow(day==='sukkot',!!S.simcha)}
   if(held){for(const c of ACTORS)actorTick(c,dt,t);return}
   // כריעה: תקיעות במנות / השתחוויה מלאה בשם המפורש
   bowMode=S.bow;let tgt=0;if(S.bow=='cycle'){const tt=t%16;tgt=tt<2.6?Math.sin(tt/2.6*PI):0}else if(S.bow=='prost')tgt=1;
