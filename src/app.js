@@ -319,8 +319,10 @@ let simchaShow=()=>{};   // (sukkot, night): רצפת הגזוזטרה ומעק�
  const MESH=(geo,mat,x,y,z,o)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=!(o&&o.ns);m.receiveShadow=true;if(o&&o.r)m.rotation.set(o.r[0],o.r[1],o.r[2]);if(o&&o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);(o&&o.g||gN).add(m);return m};
  const metalD=new T.MeshStandardMaterial({color:0x0b0a09,metalness:.6,roughness:.4,side:T.DoubleSide});
  // סולם עץ: שני קורות + שלבים מופעים; נשען בכיוון ry בזווית tilt
- const ladder=(x,z,L,tilt,ry,y0,gr,rk)=>{ens('nWoodBeam');const g=new T.Group();[-.65,.65].forEach(o=>{const m=new T.Mesh(new T.BoxGeometry(.26,L,.26),M.nWoodBeam);m.position.set(o,L/2,0);m.castShadow=!gr;g.add(m)});
-  g.position.set(x,y0,z);g.rotation.set(tilt,ry,0,'YXZ');(gr||gN).add(g);const n=Math.floor(L/1.1)-1;
+ // rk = מפתח מופעים משלו (סולמות המנורות: גם הקורות במופעים, כדי להוסיף קריאת ציור אחת בלבד)
+ const ladder=(x,z,L,tilt,ry,y0,rk)=>{ens('nWoodBeam');[-.65,.65].forEach(o=>{if(rk){add(rk,x+o*Math.cos(ry),y0,z-o*Math.sin(ry),.26,L,.26,tilt,ry,0);return}
+   const m=new T.Mesh(new T.BoxGeometry(.26,L,.26),M.nWoodBeam);m.position.set(x+o*Math.cos(ry),y0,z-o*Math.sin(ry));m.rotation.set(tilt,ry,0,'YXZ');m.geometry.translate(0,L/2,0);m.castShadow=true;gN.add(m)});
+  const n=Math.floor(L/1.1)-1;
   for(let k=0;k<n;k++){const s=1+k*1.1;add(rk||'b_nWoodBeam',x+Math.sin(tilt)*Math.sin(ry)*s,y0+Math.cos(tilt)*s-.09,z+Math.sin(tilt)*Math.cos(ry)*s,1.3,.18,.18,tilt,ry,0)}};
 
  /* ---------- רצפת החיל: שיש בהיר מרובע (פס רוחב 10 אמות סביב עזרת נשים והעזרה) ---------- */
@@ -367,7 +369,7 @@ let simchaShow=()=>{};   // (sukkot, night): רצפת הגזוזטרה ומעק�
   cyl(gN,x,YN,z,2.4,.45,M.nGoldD,16);cyl(gN,x,YN+.45,z,1.2,.7,M.nGoldD,12);cyl(gN,x,YN+1.1,z,.5,47.5,M.gold,10);sph(gN,x,YN+47.4,z,.95,M.gold);
   [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const cu=new T.QuadraticBezierCurve3(new T.Vector3(x,YN+47.2,z),new T.Vector3(x+a*3.2,YN+45.6,z+b*3.2),new T.Vector3(x+a*5,YN+49.3,z+b*5));
    MESH(new T.TubeGeometry(cu,10,.17,5),M.gold,0,0,0,{ns:1});add('cup',x+a*5,YN+49.9,z+b*5,1,1,1);add('mflame',x+a*5,YN+51.3,z+b*5,.9,.9,.9);
-   ladder(x+a*8.6,z+b*8.6,49,.067,Math.atan2(-a,-b),YN,gLit,'mrung')});
+   ladder(x+a*8.6,z+b*8.6,49,.067,Math.atan2(-a,-b),YN,'mrung')});
   const l=new T.PointLight(0xffb060,1.2,110);l.position.set(x,YN+55,z);gN.add(l);lampLights.push(l)});
 
  /* ---------- ארבע הלשכות (40×40): חזיתות קשתות, פס עיטור, ריצוף פסיפס, תכולה ---------- */
