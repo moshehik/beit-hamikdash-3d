@@ -7,9 +7,11 @@
 const SPRITE=(()=>{
  const T=THREE,KEY='bh_real',D=(typeof SPR!=='undefined')?SPR:{};let ON=false;try{ON=localStorage.getItem(KEY)=='1'}catch(e){}
  const texC={},matC={},_c=new T.Vector3(),_l=new T.Vector3();
+ /* נטפרי חוסם תמונת data: – ממירים את ה-base64 ל-Blob בזמן ריצה (כמו בשאר תמונות הדגם); כשל בהמרה = התמונה לא נטענת והדמות נשארת דמות-דגם */
+ function blobSrc(u){try{const i=u.indexOf(','),s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return URL.createObjectURL(new Blob([a],{type:'image/png'}))}catch(e){return ''}}
  function tex(n){if(texC[n])return texC[n];const d=D[n];if(!d)return null;const t=new T.Texture();t.encoding=T.sRGBEncoding;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;
   try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}catch(e){}
-  const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;t._ok=1};im.src=d.u;return texC[n]=t}
+  const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;t._ok=1};im.src=blobSrc(d.u);return texC[n]=t}
  function mat(n){if(matC[n])return matC[n];const t=tex(n);if(!t)return null;return matC[n]=new T.MeshBasicMaterial({map:t,alphaTest:.5,side:T.DoubleSide})}
  /* תיבת-גבול של קבוצה במערכת הצירים שלה עצמה (בלי הטרנספורם של הקבוצה) */
  function localBox(g){g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),b=new T.Box3(),t=new T.Box3(),m=new T.Matrix4();
