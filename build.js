@@ -6,7 +6,14 @@ const pre=['nikud_map','geodata','regions','merge','app','lishkhot','outer','jer
 const svcDir=p.join(d,'src','svc'),svc=fs.existsSync(svcDir)?fs.readdirSync(svcDir).filter(f=>/[.]js$/.test(f)).sort().map(f=>fs.readFileSync(p.join(svcDir,f),'utf8')):[];   // src/svc/*.js = תסריטי סדרי העבודה (לפי סדר א״ב)
 const REALJS=process.env.REAL&&fs.existsSync(p.join(d,'assets','people','people.json'))?['window.REAL_PEOPLE='+fs.readFileSync(p.join(d,'assets','people','people.json'),'utf8')+';']:[];   // REAL=1: אטלסי אנשים אמיתיים מוטמעים בקובץ (בחבילה העצלה של האתר החי הם נטענים בנפרד – ראו site/publish.mjs)
 const app=REALJS.concat(pre,svc,[r('src/ui.js'),r('src/kidui.js'),r('src/remote.js')].concat(fs.existsSync(p.join(d,'src','nikud_dom.js'))?[r('src/nikud_dom.js')]:[])).join(String.fromCharCode(10));
-const html=r('src/template.html').replace('{{THREE}}',()=>r('lib/three.min.js')).replace('{{ORBIT}}',()=>r('lib/orbit.js')).replace('{{APP}}',()=>app);
+// חותמת גרסה: <meta name="bh-version" content="קומיט|תאריך הקומיט|יש שינויים לא שמורים"> + כיתוב קטן במסך הפתיחה. כך רואים בטלפון ובמחשב איזו גרסה פתוחה (site/sync-check.mjs קורא אותה).
+const VER=(()=>{try{const g=a=>require('child_process').execFileSync('git',['-C',d].concat(a),{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+ const [h,t]=g(['log','-1','--format=%h|%cd','--date=format:%d.%m.%Y %H:%M']).split('|');return{h,t,dirty:!!g(['status','--porcelain','--','src','lib','assets','audio','site','build.js'])}}catch(e){return{h:'?',t:'',dirty:true}}})();
+const TPL=r('src/template.html')
+ .replace('</title>',()=>'</title><meta name="bh-version" content="'+VER.h+'|'+VER.t+'|'+(VER.dirty?1:0)+'">')
+ .replace('<div id="landing">',()=>'<div id="landing"><div id="bhVer" style="position:absolute;left:10px;bottom:6px;z-index:5;font:11px Arial,sans-serif;color:#f6e6bd;opacity:.7;direction:rtl;pointer-events:none">גרסה '+VER.t+' · '+VER.h+(VER.dirty?' · כולל שינויים לא שמורים':'')+'</div>');
+if(!TPL.includes('name="bh-version"')||!TPL.includes('id="bhVer"')){console.log('version stamp: template markers not found');process.exit(1)}
+const html=TPL.replace('{{THREE}}',()=>r('lib/three.min.js')).replace('{{ORBIT}}',()=>r('lib/orbit.js')).replace('{{APP}}',()=>app);
 // CHUNKS_OUT=<file.json> node build.js -> (לפרסום באתר החי) מפצל לקבצי JS נפרדים שנשמרים במטמון הדפדפן: vendor / img / data / app, ו-html בלי סקריפטים (<!--@CHUNKS@-->)
 if(process.env.CHUNKS_OUT){
  const STAGE=process.env.STAGE==null?3:+process.env.STAGE;   // שלבי בדיקה מול הסינון (20.11.2026)
@@ -17,7 +24,7 @@ if(process.env.CHUNKS_OUT){
  const mi=names.includes('map_images')?r('src/map_images.js').split(String.fromCharCode(10)):[],miMeta=mi.filter(l=>l.startsWith('const MAP_IMG_META')),miImg=mi.filter(l=>!l.startsWith('const MAP_IMG_META'));   // תמונות המפה (925KB) נטענות ברקע אחרי העלייה; המטא-דאטה הקטן נשאר ב-data
  const tail=[r('src/ui.js'),r('src/kidui.js')].concat(STAGE<1?[]:[STAGE>=3?r('src/remote.js'):r('src/remote.js').replace(/\/\/VOICE-BEGIN[\s\S]*?\/\/VOICE-END/g,'')]).concat(fs.existsSync(p.join(d,'src','nikud_dom.js'))?[r('src/nikud_dom.js')]:[]);
  const chunks=[{name:'vendor',code:r('lib/three.min.js')+NLN+r('lib/orbit.js')},{name:'img',code:J(IMG.filter(n=>names.includes(n)))},{name:'data',code:J(DATA.filter(n=>names.includes(n)))+NLN+miMeta.join(NLN)},{name:'app',code:J(code)+NLN+svc.join(NLN)+NLN+tail.join(NLN)},{name:'icons2',lazy:true,code:names.includes('ui_icons2')?r('src/ui_icons2.js')+NLN+';window.__icon2Ready&&window.__icon2Ready();':''},{name:'mapimg',lazy:true,code:miImg.join(NLN)+NLN+(names.includes('world_img')?r('src/world_img.js'):'')+NLN+';window.__mapImgsLoaded&&window.__mapImgsLoaded();'}].concat(STAGE>=2&&fs.existsSync(p.join(d,'src','eretz_data.js'))?[{name:'eretz',lazy:true,ext:true,code:r('src/eretz_data.js')}]:[]);
- let shell=r('src/template.html');
+ let shell=TPL;
  const A='<script>{{THREE}}</script>',B='<script>{{ORBIT}}</script>',C='<script>{{APP}}</script>';
  if(!shell.includes(A)||!shell.includes(B)||!shell.includes(C)){console.log('template placeholders not found');process.exit(1)}
  shell=shell.replace(A,'<!--@CHUNKS@-->').replace(B,'').replace(C,'');
