@@ -96,7 +96,7 @@ for (const block of (git(src, 'worktree', 'list', '--porcelain') || '').split(/\
   const dir = (block.match(/^worktree (.*)$/m) || [])[1]; if (!dir || !fs.existsSync(dir)) continue;
   const br = (block.match(/^branch refs\/heads\/(.*)$/m) || [])[1] || '(ללא ענף)';
   const ahead = +(git(dir, 'rev-list', '--count', `${ref}..HEAD`, '--', ...SOURCES) || 0), d = dirtyFiles(dir).length;
-  if (ahead || d) { any = true; say(`  ${br}  [${dir}]: ${ahead} קומיטים שלא באתר${d ? `, ${d} קבצים לא שמורים` : ''}`); }
+  if (ahead || d) { any = true; say(`  ${br}  [${dir}]: קומיטים שלא באתר: ${ahead}${d ? `, קבצים לא שמורים: ${d}` : ''}`); }
 }
 if (!any) say('  אין.');
 

@@ -1,3 +1,3 @@
 @echo off
-node "%~dp0site\sync-check.mjs" --report "%TEMP%	emple-sync.txt"
-if exist "%TEMP%	emple-sync.txt" start notepad "%TEMP%	emple-sync.txt"
+node "%~dp0site\sync-check.mjs" --report "%TEMP%\temple-sync.txt"
+if exist "%TEMP%\temple-sync.txt" start notepad "%TEMP%\temple-sync.txt"
