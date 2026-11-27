@@ -61,6 +61,16 @@ const AUD=(()=>{
   if(!keepDuck)setDuck(1)}
  const BU={};   /* הקראות כ-blob: ולא כ-data-URI (נטפרי) */
  function blobUrl(k,u){if(BU[k])return BU[k];if(u.slice(0,5)!='data:')return u;try{const i=u.indexOf(','),b=atob(u.slice(i+1)),n=b.length,a=new Uint8Array(n);for(let j=0;j<n;j++)a[j]=b.charCodeAt(j);return BU[k]=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))}catch(e){return u}}
+ /* באתר המפורסם כל קליפ קיים גם כ-n/<שם>.json = {mimeType, base64}: אותה שיטת מסירה כמו תשובת הכהן (npc_chat: JSON → Blob), שעוברת בנטפרי,
+    בשונה מקובץ a/<שם>.mp3 ישיר (audio/mpeg) שנחסם שם (27.11.2026). הקובץ הישיר נשאר כניסיון שני. publish.mjs מייצר את קבצי ה-JSON. */
+ const jsonUrl=u=>{const m=/^\/?a\/([\w.-]+)\.mp3$/.exec(u);return m?'/n/'+m[1]+'.json':null};
+ const JL={};   /* הורדות בתהליך */
+ function loadClip(k,u){if(BU[k])return Promise.resolve(BU[k]);
+  if(!JL[k]){let t;const late=new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),15000)});
+   const get=fetch(jsonUrl(u)).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(j=>{if(!j||!j.base64)throw new Error('no audio');
+    const b=atob(j.base64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return BU[k]=URL.createObjectURL(new Blob([a],{type:j.mimeType||'audio/mpeg'}))});
+   JL[k]=Promise.race([get,late]).finally(()=>{clearTimeout(t);delete JL[k]})}
+  return JL[k]}
  /* מקשי מדיה במקלדת/אוזניות/מסך נעילה: מחוברים לסיור (לא רק לרכיב האודיו), כדי שהכל יישאר מסונכרן */
  function msState(s){try{if(navigator.mediaSession)navigator.mediaSession.playbackState=s}catch(e){}}
  function msInit(){const ms=navigator.mediaSession;if(!ms||msInit.d)return;msInit.d=1;const H=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};const tour=()=>typeof SV!='undefined'&&SV.isOpen&&SV.S;
@@ -70,22 +80,26 @@ const AUD=(()=>{
  /* הודעה גלויה כשההקראה לא מתנגנת – כדי שיהיה ברור למה אין קול */
  function warn(t){let d=document.getElementById('narrWarn');if(!d){d=document.createElement('div');d.id='narrWarn';d.style.cssText='position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:60;background:#5b1d12;color:#fff;border:1px solid #f0b38a;border-radius:10px;padding:8px 16px;font:15px Arial;direction:rtl;max-width:90vw';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent=t;clearTimeout(warn.t);warn.t=setTimeout(()=>d.remove(),9000)}
  function narr(key,rate,onEnd){stop(true);clearTimeout(duckT);const e=NR[key];if(!narrWanted||!e){setDuck(1);onEnd&&onEnd();return false}
-  const a=new Audio(blobUrl(key,e[0]));a.playbackRate=Math.max(.5,Math.min(2,rate||1));const c={a,key,end:onEnd};cur=c;msInit();msMeta(key);msState('playing');
+  const a=new Audio(),clamp=r=>Math.max(.5,Math.min(2,r||1)),c={a,key,end:onEnd,rate:clamp(rate)};cur=c;msInit();msMeta(key);msState('playing');
   const fin=err=>{if(cur!==c)return;cur=null;clearTimeout(duckT);duckT=setTimeout(()=>{if(!cur)setDuck(1)},350);onEnd&&onEnd(err===true)};let tried=false;
   const recover=()=>{if(cur!==c||tried)return;tried=true;const u=e[0];setTimeout(()=>{if(cur===c&&!c.failed){warn('קובץ הקול של ההקראה לא נטען');fin(true)}},12000);
    if(u.slice(0,5)=='data:'){warn('ההקראה לא התנגנה במחשב הזה');fin(true);return}
    /* ניסיון שני: מורידים את הקובץ כנתונים ומנגנים אותו מהזיכרון (יש סינונים שחוסמים רק ניגון ישיר) */
-   fetch(u).then(r=>{if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw 0;return r.arrayBuffer()}).then(buf=>{if(cur!==c)return;c.failed=true;a.onerror=()=>fin(true);a.src=BU[key]=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));a.playbackRate=Math.max(.5,Math.min(2,rate||1));if(!c.userPaused)return a.play()})
+   fetch(u).then(r=>{if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw 0;return r.arrayBuffer()}).then(buf=>{if(cur!==c)return;c.failed=true;a.onerror=()=>{delete BU[key];fin(true)};a.src=BU[key]=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));a.playbackRate=c.rate;if(!c.userPaused)return a.play()})
     .catch(()=>{if(cur!==c)return;delete BU[key];warn('קובץ הקול של ההקראה לא נטען – ייתכן שהסינון במחשב חוסם קבצי שמע');fin(true)})};
   a.onended=()=>fin();a.onerror=recover;
-  setDuck(.2);const pr=a.play();if(pr&&pr.catch)pr.catch(x=>{if(cur!==c)return;const n=x&&x.name;if(n=='NotAllowedError'){warn('הדפדפן חסם את הקול – לחצו פעם אחת על המסך ואז הפעילו שוב את השלב');fin(true)}else if(n!='AbortError')recover()});return true}
- /* טעינה מוקדמת של הקראות חיצוניות (קבצי a/*.mp3) – השלב הבא כבר בדרך כשהנוכחי מסתיים */
- const PF={};function prefetch(key){const e=NR[key];if(!e||e[0].slice(0,5)=='data:'||PF[key])return;PF[key]=1;try{fetch(e[0]).then(r=>r.blob()).catch(()=>{delete PF[key]})}catch(x){}}
+  const start=src=>{if(cur!==c)return;a.src=src;a.defaultPlaybackRate=a.playbackRate=c.rate;if(c.userPaused)return;
+   const pr=a.play();if(pr&&pr.catch)pr.catch(x=>{if(cur!==c)return;const n=x&&x.name;if(n=='NotAllowedError'){warn('הדפדפן חסם את הקול – לחצו פעם אחת על המסך ואז הפעילו שוב את השלב');fin(true)}else if(n!='AbortError')recover()})};
+  setDuck(.2);
+  if(BU[key]||!jsonUrl(e[0]))start(blobUrl(key,e[0]));else loadClip(key,e[0]).then(start,()=>start(e[0]));
+  return true}
+ /* טעינה מוקדמת של הקראות חיצוניות (קבצי n/*.json) – השלב הבא כבר בדרך כשהנוכחי מסתיים */
+ function prefetch(key){const e=NR[key];if(!e||!jsonUrl(e[0]))return;try{loadClip(key,e[0]).catch(()=>{})}catch(x){}}
  const has=key=>!!NR[key];
  const dur=key=>NR[key]?NR[key][1]:0;
  function pause(){if(cur)cur.userPaused=true;if(cur&&!cur.a.paused)cur.a.pause();msState('paused')}
- function resume(){if(cur)cur.userPaused=false;if(cur&&cur.a.paused){const pr=cur.a.play();if(pr&&pr.catch)pr.catch(()=>{})}if(cur)msState('playing')}
- function rate(r){if(cur)cur.a.playbackRate=Math.max(.5,Math.min(2,r))}
+ function resume(){if(cur)cur.userPaused=false;if(cur&&cur.a.src&&cur.a.paused){const pr=cur.a.play();if(pr&&pr.catch)pr.catch(()=>{})}if(cur)msState('playing')}
+ function rate(r){if(cur){cur.rate=Math.max(.5,Math.min(2,r));cur.a.playbackRate=cur.rate}}
  function setNarr(on){narrWanted=on;LS.set('bh_narr',on?'1':'0');if(!on)stop();btn()}
  /* אתחול: לחיצה ראשונה בדף מפעילה מנגינה (מדיניות הדפדפן) */
  function first(e){if(started||e&&e.target&&e.target.id==='bMus')return;started=true;['pointerdown','keydown','touchstart'].forEach(ev=>window.removeEventListener(ev,first,true));if(musicWanted)setMusic(true)}

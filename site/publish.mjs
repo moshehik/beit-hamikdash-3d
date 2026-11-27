@@ -89,6 +89,16 @@ for (const ch of built.chunks) {
     console.log('  external narration clips: ' + n);
   }
 }
+// every narration clip also as n/<name>.json = {mimeType, base64}: the delivery that passes content filters (Netfree), like the kohen's spoken answers
+// (JSON -> Blob in the page). src/audio.js asks for the JSON first and keeps the direct a/<name>.mp3 only as a second try.
+{
+  let n = 0;
+  for (const [p, f] of [...files]) {
+    const m = p.match(/^a\/(.+)\.mp3$/); if (!m) continue;
+    files.set(`n/${m[1]}.json`, { type: 'application/json; charset=utf-8', gzip: true, body: zlib.gzipSync(Buffer.from(JSON.stringify({ mimeType: 'audio/mpeg', base64: f.body.toString('base64') })), { level: 9 }) }); n++;
+  }
+  console.log('  narration clips as json: ' + n);
+}
 // real-people atlases (assets/people/people.json, made by tools/pack-people.py): a SEPARATE lazily-fetched file (not in the initial bundle).
 // src/real_people.js fetches window.REAL_PEOPLE_URL only when the user turns the 'אנשים אמיתיים' switch on; any failure falls back to the normal figures.
 const peopleFile = path.join(here, '..', 'assets', 'people', 'people.json');

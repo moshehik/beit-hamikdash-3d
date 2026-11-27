@@ -1,7 +1,7 @@
 /* Service worker of the installed Temple app (בית המקדש השני).
    Generic runtime caching, so it never needs a per-release file list (the published index.html / j/*.js / a/*.mp3 are content-hashed by site/publish.mjs):
    • page (navigation): network first (10s), falls back to the last copy -> opens offline, and updated pages arrive as soon as there is a network
-   • /a/*.mp3, /j/*.js, /pwa/*: cache first (names carry a content hash)
+   • /a/*.mp3, /n/*.json, /j/*.js, /pwa/*: cache first (names carry a content hash)
    Everything else, range requests and other origins pass straight to the network. If anything here throws, the browser just does a normal fetch. */
 const VER = 'bh-pwa-2', SHELL = VER + '-shell', ASSETS = VER + '-assets';
 self.addEventListener('install', () => self.skipWaiting());
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (q.headers.has('range')) return;
-  if (/^\/(a|j|pwa)\//.test(u.pathname)) {
+  if (/^\/(a|n|j|pwa)\//.test(u.pathname)) {
     e.respondWith((async () => {
       const cache = await caches.open(ASSETS), hit = await cache.match(q);
       if (hit) return hit;
