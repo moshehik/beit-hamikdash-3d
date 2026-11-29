@@ -4,6 +4,9 @@ const T=THREE,$=id=>document.getElementById(id);
 const ZC=-57.5,YN=6,YI=13.5,YA=16,YH=22;            // ציר המקדש; מפלסים: נשים, ישראל, כהנים, היכל
 let _s=11;const rand=()=>(_s=_s*16807%2147483647)/2147483647;
 const COL=[],ZN=[],LBL=[],ROOFS=[],GRP={},cols=[],PGS=[];
+/* חלקים שמצב חנוכה (src/han.js) מסתיר ומחליף. hanWrap מעביר את מה שנוסף לקבוצה מאז from לתת־קבוצה משלו; רישום ב-GRP כדי שמיזוג הגופים יתבצע בתוכה (המראה לא משתנה) */
+const HANP={soreg:{inst:[],items:[]}};
+const hanWrap=(key,parent,from)=>{const g=new T.Group();parent.children.slice(from).forEach(o=>g.add(o));parent.add(g);GRP['han_'+key]=g;HANP[key]=g;return g};
 
 /* ---------- renderer / scene ---------- */
 /* גרסה קלה (20.11.2026): בלי ירושלים החיה (עוברי אורח, דוכנים, בתים מפורטים), רזולוציה 1 ובקשת מצב חסכוני מהכרטיס. נדלקת אוטומטית אחרי איבוד הקשר WebGL, מכפתור "גרסה קלה" בהודעת השגיאה, או בכתובת ‎?lite=1‎ (ביטול: ‎?lite=0‎). */
@@ -338,12 +341,23 @@ let simchaShow=()=>{};   // (sukkot, night): רצפת הגזוזטרה ומעק�
  /* ---------- הסורג: עמודי אבן מרובעים עם כיפת כדור, לוחות סבכה עץ בין העמודים, פרצות מול המעלות ---------- */
  {const PH=2.4,LH=1.45,gp=(g,w=9.2)=>g.map(v=>[v-w,v+w]);   // מול שערי עזרת נשים הפתח צר (כלוח אחד; הסרטון 07:00, 08:15), מול מעלות שערי העזרה – ברוחב המעלות
   const sides=[['x',-140,-190,167,gp([-151,-121,-35.5,-15.5]).concat(gp([84.5],3.5),[[-171.4,-160.2],[-81.6,-70.4]])],['x',25,-190,167,gp([-116,-43,-27,-11]).concat(gp([84.5],3.5),[[-1.8,8.4]])],['z',-190,-140,25,[]],['z',167,-140,25,gp([ZC],3.5)]];
-  sides.forEach(([ax,fix,a0,a1,gaps])=>{const free=[];let cur=a0;gaps.sort((p,q)=>p[0]-q[0]).forEach(g=>{if(g[0]>cur)free.push([cur,g[0]]);cur=g[1]});free.push([cur,a1]);
+  const SEGS=[];sides.forEach(([ax,fix,a0,a1,gaps],si)=>{const free=[];let cur=a0;gaps.sort((p,q)=>p[0]-q[0]).forEach(g=>{if(g[0]>cur)free.push([cur,g[0]]);cur=g[1]});free.push([cur,a1]);
    free.forEach(([s,e])=>{const L=e-s,n=Math.max(1,Math.round(L/6)),st=L/n;
     for(let i=0;i<=n;i++){const a=s+i*st,x=ax=='x'?a:fix,z=ax=='x'?fix:a;
      bx('nPost',x,0,z,1.1,PH,1.1);bx('nPost',x,0,z,1.5,.45,1.5);bx('nPostL',x,PH,z,1.45,.25,1.45);add('sdome',x,PH+.24,z,.82,.56,.82)}
     for(let i=0;i<n;i++){const m=s+(i+.5)*st,len=st-1.1,x=ax=='x'?m:fix,z=ax=='x'?fix:m,ry=ax=='x'?0:Math.PI/2;
-     add('lat',x,.45+LH/2,z,len,LH,1,0,ry,0);bx('nWoodD',x,LH+.4,z,len,.3,.42,ry);bx('nStoneL',x,0,z,len,.5,.45,ry)}})})}   // מתחת לסבכה מסד אבן נמוך ורציף
+     SEGS.push({side:'nswe'[si],m,x,z,len,ry})}})});
+   /* 13 הפרצות (חנוכה, HAN_BREACH): לכל אחת הקטע הרצוף הקרוב ביותר לפתח שמולו, לא צמוד לפרצה אחרת */
+   const br=[];if(typeof HAN_BREACH!='undefined')HAN_BREACH.forEach(b=>{let best=null,bd=1e9;SEGS.forEach(q=>{if(q.side!=b.side||q.len<3.5||br.some(o=>o.side==q.side&&Math.abs(o.m-q.m)<9))return;const d=Math.abs(q.m-b.c);if(d<bd){bd=d;best=q}});if(best){best.br=br.length;br.push(best)}});
+   SEGS.forEach(q=>{if(q.br!==undefined)return;add('lat',q.x,.45+LH/2,q.z,q.len,LH,1,0,q.ry,0);bx('nWoodD',q.x,LH+.4,q.z,q.len,.3,.42,q.ry);bx('nStoneL',q.x,0,q.z,q.len,.5,.45,q.ry)});
+   if(br.length){const R=HANP.soreg,o=new T.Object3D(),im=[[NZ.lat.geo,M.nLat],[uBox,M.nWoodD],[uBox,M.nStoneL]].map(([geo,mat])=>{const x=new T.InstancedMesh(geo,mat,br.length);x.frustumCulled=false;x.castShadow=x.receiveShadow=true;gN.add(x);return x});R.inst=im;
+    let hs=23;const hr2=()=>(hs=hs*16807%2147483647)/2147483647;   // מחולל מקומי: לא משנה את הרצף הגלובלי של rand
+    br.forEach((q,k)=>{const mats=[[.45+LH/2,q.len,LH,1],[LH+.4,q.len,.3,.42],[0,q.len,.5,.45]].map(([y,sx,sy,sz],j)=>{o.position.set(q.x,y,q.z);o.rotation.set(0,q.ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();const mm2=o.matrix.clone();im[j].setMatrixAt(k,mm2);return mm2});
+     const dg=new T.Group();dg.visible=false;dg.position.set(q.x,0,q.z);dg.rotation.y=q.ry;gN.add(dg);const out=q.side=='n'||q.side=='w'?-1:1,sg=out;   // שברים: לוח שנפל, אבנים ושברי מסד
+     const fl=new T.Mesh(NZ.lat.geo,M.nLat);fl.scale.set(q.len*.7,LH,1);fl.rotation.set(-Math.PI/2+.12,0,.18);fl.position.set(-q.len*.08,.3,sg*1.4);dg.add(fl);
+     for(let i=0;i<12;i++){const s=.35+hr2()*.8,b=new T.Mesh(uBox,i%3?M.nStoneL:M.nPost);b.scale.set(s*1.4,s*.8,s);b.position.set((hr2()-.5)*q.len,.05,(hr2()-.5)*3.4+sg*.4);b.rotation.set((hr2()-.5)*.5,hr2()*6.28,(hr2()-.5)*.5);dg.add(b)}
+     const w=new T.Mesh(uBox,M.nWoodD);w.scale.set(q.len*.55,.3,.42);w.position.set(q.len*.14,.55,-sg*.9);w.rotation.set(0,.5,.16);dg.add(w);
+     R.items.push({m:mats,debris:dg,x:q.x,z:q.z,side:q.side})})}}   // מתחת לסבכה מסד אבן נמוך ורציף
 
  /* ---------- מעלות החיל: מדרגות אפורות כהות, אבני־צד מעלות עם מעקה ועמודי־מעקה בעלי כדור ---------- */
  const bal=(sx0,sz0,dir,w,n,rise,tread)=>{const dx=dir[0],dz=dir[1],S=n*tread,H=n*rise,th=Math.atan2(-dz,dx),lx=-dz,lz=dx,D=1;
@@ -548,6 +562,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  mPlank.userData.tile=3;
  const m4=new T.Matrix4(),qq=new T.Quaternion(),ee=new T.Euler(),oo=new T.Object3D();
  /* --- המזבח: יסוד 32×32×1, גוף 30×30×5, סובב 28×28×3, קרנות; הכל סיד לבן --- */
+ const _hanA0=gA.children.length;
  const MA=mAlt;box(gA,AX,YA,AZ,30,6,30,MA,{c:1});box(gA,AX,YA,AZ-15.5,32,1,1,MA,{c:1});box(gA,AX-15.5,YA,AZ+.5,1,1,31,MA,{c:1});box(gA,AX,YA+6,AZ,28,3,28,MA,{c:1});   // ליבה 30×30×6; יסוד רק בצפון ובמערב (כל האורך) ובדרום/מזרח אמה אחת בלבד (משנה, מידות ג:א); סובב 28×28×3   // יסוד (אמה), 30×30 (5 אמות), סובב 28×28 (3 אמות): גובה 9 + קרנות
  box(gA,AX,YA+4.93,AZ,30.06,.14,30.06,mRedL,{ns:1});                                                                  // חוט הסיקרא האדום – אמה אחת מתחת לסובב = חצי גובה המזבח (קונטרס כלי המקדש, יז), רחב קצת
  [[0,15.03,0],[0,-15.03,Math.PI],[15.03,0,Math.PI/2],[-15.03,0,-Math.PI/2]].forEach(([dx,dz,ry])=>{const m=new T.Mesh(new T.PlaneGeometry(30,.62),mBandM);m.position.set(AX+dx,YA+5.52,AZ+dz);m.rotation.y=ry;gA.add(m)});   // פס קישוט פרחוני מעל החוט (באמה העליונה; ציורים ופרחים לדעת רש"י ותפארת ישראל – המחבר נוטה שלא היו, נשאר מהסרטון)
@@ -573,6 +588,7 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
    beds=[bed(AX+6.4,AZ+5.6,8,70),bed(AX-7.8,AZ+11.2,4.6,28)];
   const two=[-1.3,1.3].map(d=>{const m=new T.Mesh(new T.BoxGeometry(5.6,1,1),mBark);m.position.set(AX+6.4,YA+12.9,AZ+5.6+d);m.castShadow=true;gA.add(m);if(typeof MERGE!='undefined')MERGE.keep.add(m);return m});
   const at=(P,h)=>{for(let i=1;i<P.length;i++)if(h<=P[i][0]){const p=P[i-1],q=P[i];return p[1]+(q[1]-p[1])*(h-p[0])/(q[0]-p[0]||1)}return P[P.length-1][1]};
+  HANP.fireParts=[...beds.map(b=>b.im),...two];
   const WB=[[0,.45],[3,.18],[4.5,.12],[4.9,0],[5,0],[5.45,1],[8,.9],[14.2,.65],[14.6,.9],[19,.65],[24,.45]],
    WK=[[0,0],[4.9,0],[5.35,1],[5.9,.12],[8,.05],[14.2,0],[14.5,1],[15.1,.12],[17.6,.05],[19,0],[24,0]],   // המערכה השנייה: עצי תאנה שנעשים מיד גחלים לקטורת (תמיד ב:ה; הסרט 24:50)
    CH=[[0,.45],[4.9,.35],[5,1],[5.45,1],[8,.78],[14.2,.58],[14.6,.82],[19,.58],[24,.45]];
@@ -615,6 +631,8 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
    gA.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0,.42,.22],[-.1,.46,.42],[-.2,.3,.6],[-.25,.02,.68]].map(q=>new T.Vector3(x+q[0],YA+9+q[1],z+q[2]))),12,.028,5),mCup))});   // שני ספלי כסף (נסוך המים והיין): גביעים על רגל, וחוטם דק יורד אל משטח המזבח (סוכה ד:ט; הסרט 48:00)
   const salt=mk(0xf6f6f2,{roughness:1}),sg=new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2),pile=(x,y,z,r,rx)=>{const m=new T.Mesh(sg,salt);m.scale.set(r,r*.5,r);m.position.set(x,y,z);m.rotation.x=rx||0;gA.add(m)};
   pile(AX-10.2,YA+9,AZ+12.2,.4);pile(AX+6.6,YA+9*(45.7-30)/30.7,AZ+30,.7,Math.atan(9/30.7));lbl('מלח על הכבש (מנחות כא:)',AX+6.6,YA+7,AZ+30,'azarah',50)}
+ /* כל המזבח (כולל הכבשים) בתת־קבוצה, והאש, העצים והדשן בתת־קבוצה פנימית – למצבי חנוכה */
+ hanWrap('altar',gA,_hanA0);{const f=new T.Group();HANP.altar.add(f);HANP.fire=f;[...woodSets.map(s=>s.lm),...HANP.fireParts,tapuachM,...fires].forEach(o=>f.add(o))}
  // אמת המים: תעלה צרה לאורך בסיס המזבח (מערב), מכוסה אריחי אבן; בכמה מקומות הכיסוי פתוח ורואים את המים (הסרט 26:55–27:00)
  {const x=AX-17.4,z0=AZ-16,n=33,open=[5,13,22,28];box(gA,x,YA,z0+n/2,1.06,.006,n,M.dark,{ns:1});box(gA,x,YA+.006,z0+n/2,.7,.006,n-.4,M.water,{ns:1});
   const im=new T.InstancedMesh(new T.BoxGeometry(1,.04,.95),mk(0xb6b1a8,{roughness:.8}),n-open.length),o=new T.Object3D();let k=0;rep(n,i=>{if(open.includes(i))return;o.position.set(x,YA+.03,z0+i+.5);o.updateMatrix();im.setMatrixAt(k++,o.matrix)});im.receiveShadow=true;im.frustumCulled=false;gA.add(im)}
@@ -924,8 +942,10 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  {const ce=new T.Mesh(new T.PlaneGeometry(61,20),MCe);const uv=ce.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*61/14,uv.getY(i)*20/14);
   ce.position.set(-116.5,YH+39.95,ZC);ce.rotation.x=Math.PI/2;gH.add(ce);ROOFS.push(ce)}
  // שתי פרוכות: החיצונה פרופה מן הדרום והפנימית מן הצפון (יומא ה:א; הסרט 34:05–34:10)
+ const _hanP=gH.children.length;
  [[-126,1],[-127.6,-1]].forEach(([x,s])=>{curtain(18,38,18,.4,x,YH+19,ZC-s,Math.PI/2,MCurt);const z=ZC+s*8.15;
   const f=new T.Mesh(new T.CylinderGeometry(.14,.34,29,10,1),MCurt);f.position.set(x+.35*s,YH+14.5,z);gH.add(f);const h=new T.Mesh(new T.TorusGeometry(.3,.08,6,14),M.gold);h.position.set(x+.35*s,YH+29.2,z);h.rotation.y=Math.PI/2;gH.add(h)});
+ hanWrap('parochet',gH,_hanP);
  // טבלה של שיש אמה על אמה וטבעת קבועה בה, על ימין הנכנס (צפון), ותחתיה עפר לסוטה (סוטה ב:ב; הסרט 33:15)
  {box(gH,-89.5,YH+.12,ZC-7,1.08,.012,1.08,mDw,{ns:1});box(gH,-89.5,YH+.132,ZC-7,1,.02,1,MV,{ns:1});const r=new T.Mesh(new T.TorusGeometry(.16,.035,5,14),mSil);r.rotation.x=-Math.PI/2;r.position.set(-89.5,YH+.18,ZC-7);gH.add(r);lbl('טבלת העפר (סוטה ב:ב)',-89.5,YH+2,ZC-7,'hekhal',40)}
  box(gH,-137,YH,ZC,1.6,.35,1.6,M.stoneRaw,{c:1});                         // אבן שתיה
@@ -960,17 +980,19 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  [-1.45,1.45].forEach(q=>box(gH,-95+q,YH,ZC-9.55,.35,5.2,.3,M.gold,{ns:1}));box(gH,-95,YH+5.1,ZC-9.55,3.3,.35,.3,M.gold,{ns:1});
  // שני כני הזהב לפני הפרוכת, להנחת מזרקי הדם ביום הכיפורים (יומא ה:ג–ד; הסרט 34:05): קנה מכופתר וראש כגביע, בלי להבה
  {const g=new T.LatheGeometry([[0,0],[.3,0],[.28,.08],[.1,.16],[.07,.5],[.13,.6],[.07,.72],[.07,1.35],[.13,1.46],[.07,1.58],[.07,1.9],[.18,2.05],[.3,2.4],[.27,2.4],[.14,2.12],[0,2.1]].map(p=>new T.Vector2(p[0],p[1])),10);
-  [-2.5,2.5].forEach(o=>{const m=new T.Mesh(g,M.gold);m.position.set(-124.8,YH,ZC+o);gH.add(m)});lbl('כני הזהב',-124.8,YH+3.4,ZC+2.5,'hekhal',35)}
+  const sg=HANP.stands=new T.Group();gH.add(sg);[-2.5,2.5].forEach(o=>{const m=new T.Mesh(g,M.gold);m.position.set(-124.8,YH,ZC+o);sg.add(m)});lbl('כני הזהב',-124.8,YH+3.4,ZC+2.5,'hekhal',35)}
  /* ===== כלי ההיכל לפי "קונטרס כלי המקדש" (פירוט ופערים: KLEI_HAMIKDASH_NOTES.md). 1 טפח = 1/6 אמה. מזבח הזהב 5×5 טפחים וגובה 12 (קצח); שולחן 2×1×1.5 אמה (רמב"ם, 12×6×9 טפחים) עם מסגרת למטה, רגליים מרובעות/עגולות, שתי מערכות של 6 חלות כ"תיבה פרוצה", 28 קנים, 4 סניפים, 2 בזיכים; מנורה 18 טפחים כדעת הרמב"ם: בסיס חצי כדור על 3 רגלים, 6 קנים ישרים באלכסון, 22 גביעים, 11 כפתורים, 9 פרחים, 7 נרות שפיותיהם למערב, ושלוש מעלות אבן במערבה ===== */
  {const TF=1/6,gm=mk(0xf0c040,{metalness:.72,roughness:.26,emissive:0x3a2600}),gm2=mk(0xd9a52a,{metalness:.7,roughness:.32,emissive:0x2c1c00}),gd=mk(0xf0c040,{metalness:.72,roughness:.26,emissive:0x3a2600,side:T.DoubleSide}),dk=mk(0x1a1208,{roughness:1}),
   bread=mk(0xc98a3c,{roughness:.85}),inc=mk(0xf6efd8,{roughness:.9}),dm=new T.Object3D(),BXG=new T.BoxGeometry(1,1,1),
   inst=(geo,m,L,g)=>{const im=new T.InstancedMesh(geo,m,L.length);L.forEach((a,i)=>{dm.position.set(a[0],a[1],a[2]);dm.rotation.set(a[3]||0,a[4]||0,a[5]||0);dm.scale.set(a[6]==null?1:a[6],a[7]==null?1:a[7],a[8]==null?1:a[8]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});im.frustumCulled=false;im.userData.st=1;(g||gH).add(im);return im},
   lathe=(pts,m,x,y,z,g)=>{const me=new T.Mesh(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),14),m);me.position.set(x,y,z);(g||gH).add(me);return me};
   /* מזבח הזהב (מזבח הקטורת): עץ שיטים מצופה זהב; הכרעת המחבר: רוחב 5 טפחים (אמה בת 5) וגובה 12 טפחים כולל הקרנות; קרנות טפח על טפח ברום טפח, חלולות; זר זהב גבוה משהו סביב הגג; בבית עולמים אין טבעות */
+  const _hanG=gH.children.length;
   {const GX=-114.5,GW=5*TF,BH=2-TF;box(gH,GX,YH+.12,ZC,3,.02,3,MV,{ns:1});box(gH,GX,YH,ZC,GW,BH,GW,gm,{c:1});
    [-1,1].forEach(s=>{box(gH,GX,YH+BH,ZC+s*(GW/2-.02),GW,.045,.04,gm,{ns:1});box(gH,GX+s*(GW/2-.02),YH+BH,ZC,.04,.045,GW-.08,gm,{ns:1})});
    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{box(gH,GX+a*(GW/2-TF/2),YH+BH,ZC+b*(GW/2-TF/2),TF,TF,TF,gm,{ns:1});box(gH,GX+a*(GW/2-TF/2),YH+2-.004,ZC+b*(GW/2-TF/2),TF*.6,.005,TF*.6,dk,{ns:1})});
    {const L=[],e=GW/2-.02;rep(6,i=>{const q=-GW/2+TF+.045+i*(GW-2*TF-.09)/5;[-1,1].forEach(s=>L.push([GX+q,YH+BH+.075,ZC+s*e],[GX+s*e,YH+BH+.075,ZC+q]))});inst(new T.ConeGeometry(.028,.065,5),gm,L)}}   // שיני הזר סביב הגג (הסרט 40:45, 43:02)
+  hanWrap('goldAlt',gH,_hanG);const _hanT=gH.children.length;
   /* שולחן לחם הפנים */
   {const TX=-119,TZ=ZC-7,TL=2,TW=1,TH=1.5,tt=.1,fh=TF,lg=.14,Ly0=YH+TH,pitch=2*TF,lw=5*TF,ll=6*TF,gap=.1667,sc=lw/2+gap;
    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const lx=TX+a*(TL/2-.12),lz=TZ+b*(TW/2-.12);   // רגל: מרובעת בחציה העליון, עגולה בחציה התחתון
@@ -989,9 +1011,10 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
    inst(BXG,bread,sl);inst(BXG,bread,wl);inst(BXG,gm,pl);
    inst(new T.CylinderGeometry(.085,.085,lw,8,1,true,0,Math.PI),gd,kn);
    [-1,1].forEach(b=>{lathe([[0,0],[.05,0],[.09,.07],[.1,.09]],gd,TX,Ly0+.02,TZ+b*.2);const pi=new T.Mesh(new T.SphereGeometry(1,10,6),inc);pi.scale.set(.08,.035,.08);pi.position.set(TX,Ly0+.1,TZ+b*.2);gH.add(pi)})}   // שני בזיכי לבונה על השולחן, בין המערכות (רמב"ם)
+  hanWrap('table',gH,_hanT);
   /* מנורה: 18 טפחים (3 אמות), רוחב 2 אמות; כדעת הרמב"ם (ציור הספר): בסיס חצי כדור על 3 רגלים; 6 קנים ישרים באלכסון מכפתורים בטפח 9, 11, 13 עד גובה 18; 22 גביעים, 11 כפתורים, 9 פרחים; הנרות ספינה קטנה, פיות למערב; שלוש מעלות אבן (חצי אמה גובה ועומק, רוחב 2 אמות) במערב המנורה */
   {const MX=-119,MZ=ZC+6.5,mg=new T.Group(),Y=t=>t*TF,fl=[[0,0],[.025,0],[.05,.05],[.085,.1],[.105,.155],[.09,.165]],cupG=new T.CylinderGeometry(.034,.08,1,10),kG=new T.SphereGeometry(1,10,8),fG=new T.LatheGeometry(fl.map(p=>new T.Vector2(p[0],p[1])),10);
-   mg.position.set(MX,YH,MZ);gH.add(mg);
+   mg.position.set(MX,YH,MZ);gH.add(mg);HANP.menorah=mg;
    const arm=(ax,ay,az,bx,by,bz,r)=>{const d=new T.Vector3(bx-ax,by-ay,bz-az),L=d.length(),m=new T.Mesh(new T.CylinderGeometry(r,r,L,8),gm);m.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());mg.add(m)};
    const cups=[],knobs=[],flows=[],lamps=[],spouts=[],flames=[];
    const top=z=>{[2.54,2.61,2.68].forEach(y=>cups.push([0,y,z,0,0,0,1,.09,1]));knobs.push([0,2.78,z,0,0,0,.055,.07,.055]);flows.push([0,2.84,z,0,0,0,1,1,1])};   // ראש הקנה: ג׳ גביעים, כפתור, פרח
@@ -1035,4 +1058,4 @@ box(gA,-10,YA,ZC,.4,.3,125,M.stoneRaw,{ns:1});
  pl.forEach((c,i)=>{m4.makeScale(c[4]*2.6,c[4],c[4]*2.6);m4.setPosition(c[0],c[2]+c[3]-c[4]*.5,c[1]);ia.setMatrixAt(i,m4)});ia.castShadow=true;ia.userData.st=1;gSt.add(ia)}
 // עשן המערכה – עמוד ישר
 const smoke=[];{const t=cv(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
- rep(26,i=>{const s=new T.Sprite(new T.SpriteMaterial({map:t,color:0xcfc8c0,transparent:true,depthWrite:false,fog:true}));s.userData={p:i/26};gA.add(s);smoke.push(s)})}
+ rep(26,i=>{const s=new T.Sprite(new T.SpriteMaterial({map:t,color:0xcfc8c0,transparent:true,depthWrite:false,fog:true}));s.userData={p:i/26};gA.add(s);smoke.push(s)}); if(HANP.fire)smoke.forEach(s=>HANP.fire.add(s))}

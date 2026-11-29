@@ -118,16 +118,17 @@ function orbitRot(a){const t=controls.target,c=camera.position,v=c.clone().sub(t
 function orbitMove(fw,sd,alt){const t=controls.target,c=camera.position;let dx=t.x-c.x,dz=t.z-c.z,L=Math.hypot(dx,dz);if(L<1e-3){const d=new T.Vector3();camera.getWorldDirection(d);dx=d.x;dz=d.z;L=Math.hypot(dx,dz)||1}dx/=L;dz/=L;
  const mx=dx*fw-dz*sd,mz=dz*fw+dx*sd;c.x+=mx;c.z+=mz;t.x+=mx;t.z+=mz;if(alt){const y0=c.y;c.y=Math.max(3,c.y+alt);t.y+=c.y-y0}}
 function navOrbit(dt){if(walk||!controls.enabled||mapOpen||kidOpen)return;
- const sh=keys.ShiftLeft||keys.ShiftRight;let fw=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),tr=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),alt=(keys.NavUp?1:0)-(keys.NavDown?1:0);
+ const sh=keys.ShiftLeft||keys.ShiftRight;let fw=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),tr=(keys.ArrowRight||keys.NavRight?1:0)-(keys.ArrowLeft||keys.NavLeft?1:0),alt=(keys.NavUp?1:0)-(keys.NavDown?1:0);
  if(sh&&fw){alt+=fw;fw=0}
+ fw+=(keys.NavFwd?1:0)-(keys.NavBack?1:0);
  if(!fw&&!tr&&!alt)return;userTook();const dist=camera.position.distanceTo(controls.target),sp=Math.max(8,dist*.7)*dt;
  const map=mapMode();if(tr&&!map)orbitRot(tr*1.1*dt);if(fw||alt||(tr&&map))orbitMove(fw*sp,map?tr*sp:0,alt*Math.max(6,dist*.5)*dt)}   /* במצב מפה החיצים ימינה/שמאלה מזיזים לצדדים */
 function mapMode(){try{return typeof ERETZ!='undefined'&&!!ERETZ.onMap&&ERETZ.onMap()}catch(e){return false}}
-function navStop(){wt=null;tw=null;try{if(typeof REMOTE!='undefined')REMOTE.A.stop()}catch(e){}['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','NavUp','NavDown'].forEach(k=>keys[k]=0)}
+function navStop(){wt=null;tw=null;try{if(typeof REMOTE!='undefined')REMOTE.A.stop()}catch(e){}['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','NavUp','NavDown','NavLeft','NavRight','NavFwd','NavBack'].forEach(k=>keys[k]=0)}
 addEventListener('keydown',e=>{const t=e.target,typ=t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.tagName=='SELECT'||t.isContentEditable);if(typ||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code=='Space'&&!(t&&t.tagName=='BUTTON')){e.preventDefault();navStop()}else if(e.code.startsWith('Arrow'))e.preventDefault()},true);
-{const pad=document.createElement('div');pad.id='navpad';pad.innerHTML='<button id="nvU" aria-label="עלייה">▲</button><small>גובה</small><button id="nvD" aria-label="ירידה">▼</button>';document.body.appendChild(pad);
- [['nvU','NavUp'],['nvD','NavDown']].forEach(([i,k])=>{const b=pad.querySelector('#'+i);b.addEventListener('pointerdown',e=>{keys[k]=1;e.preventDefault();e.stopPropagation()});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))})}
+{const pad=document.createElement('div');pad.id='navpad';pad.innerHTML='<button id="nvU" aria-label="עלייה">▲</button><div class="nvRow"><button id="nvL" aria-label="שמאלה">◀</button><small>גובה</small><button id="nvR" aria-label="ימינה">▶</button></div><button id="nvD" aria-label="ירידה">▼</button><button id="nvF" class="nvW" aria-label="קדימה">⬆ <span>קדימה</span></button><button id="nvB" class="nvW" aria-label="אחורה">⬇ <span>אחורה</span></button>';document.body.appendChild(pad);
+ [['nvU','NavUp'],['nvD','NavDown'],['nvL','NavLeft'],['nvR','NavRight'],['nvF','NavFwd'],['nvB','NavBack']].forEach(([i,k])=>{const b=pad.querySelector('#'+i);b.addEventListener('pointerdown',e=>{keys[k]=1;e.preventDefault();e.stopPropagation()});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))})}
 let drag=false,lx=0,ly=0,dragLook=false,odrag=false;const cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',e=>{if(!walk&&controls.enabled&&e.pointerType=='mouse'&&e.button==0){odrag=true;lx=e.clientX;ly=e.clientY;userTook();cvs.setPointerCapture(e.pointerId)}});
 cvs.addEventListener('pointermove',e=>{if(odrag&&!walk){const ddx=e.clientX-lx,ddy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const dist=camera.position.distanceTo(controls.target),k=Math.max(.05,dist*.0025);
@@ -155,13 +156,13 @@ cvs.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.de
 [['lkU','KeyR'],['lkD','KeyF']].forEach(([i,k])=>{const b=$(i);['pointerdown'].forEach(ev=>b.addEventListener(ev,e=>{keys[k]=1;e.preventDefault()}));['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
 const blocked=(x,z,f)=>{if(typeof doorBlocks=='function'&&doorBlocks(x,z,f,RAD))return true;for(const c of COL)if(!(c[6]&&!c[6].visible)&&f+1<c[5]&&f+4>c[4]&&x>c[0]-RAD&&x<c[1]+RAD&&z>c[2]-RAD&&z<c[3]+RAD)return true;return false};
 const inBounds=(x,z)=>Math.abs(x)<3200&&Math.abs(z)<3200;
-function stepWalk(dt){if(wt&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight))wt=null;
+function stepWalk(dt){if(wt&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||keys.NavFwd||keys.NavBack||keys.NavLeft||keys.NavRight))wt=null;
  if(wt){wt.t+=dt;const u=Math.min(1,wt.t/wt.dur),e=u*u*(3-2*u);px=wt.x0+(wt.x1-wt.x0)*e;pz=wt.z0+(wt.z1-wt.z0)*e;yaw=wt.a0+wt.da*e;pfl=floorY(px,pz,pfl);const bob=Math.sin(wt.t*9)*.07*Math.sin(u*Math.PI);py+=(pfl+EYE+bob-py)*Math.min(1,dt*14);camera.position.set(px,py,pz);camera.rotation.set(pitch,-yaw,0);if(u>=1){pfl=wt.fl;wt=null}return}
  if(keys.KeyR||keys.PageUp)pitch=Math.min(1.5,pitch+1.5*dt);if(keys.KeyF||keys.PageDown)pitch=Math.max(-1.5,pitch-1.5*dt);if(keys.KeyZ)pitch*=Math.max(0,1-6*dt);const sp=(keys.ShiftLeft||keys.ShiftRight?42:13)*dt,f=floorY(px,pz,pfl);
  const shA=keys.ShiftLeft||keys.ShiftRight;if(keys.NavUp)pitch=Math.min(1.5,pitch+1.5*dt);if(keys.NavDown)pitch=Math.max(-1.5,pitch-1.5*dt);
  if(shA){if(keys.ArrowUp)pitch=Math.min(1.5,pitch+1.5*dt);if(keys.ArrowDown)pitch=Math.max(-1.5,pitch-1.5*dt)}   /* Shift+↑/↓ = מבט למעלה/למטה */
- let fw=(keys.KeyW||(!shA&&keys.ArrowUp)?1:0)-(keys.KeyS||(!shA&&keys.ArrowDown)?1:0),sd=(keys.KeyD?1:0)-(keys.KeyA?1:0);
- if(keys.ArrowLeft)yaw-=1.6*dt;if(keys.ArrowRight)yaw+=1.6*dt;
+ let fw=(keys.KeyW||keys.NavFwd||(!shA&&keys.ArrowUp)?1:0)-(keys.KeyS||keys.NavBack||(!shA&&keys.ArrowDown)?1:0),sd=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ if(keys.ArrowLeft||keys.NavLeft)yaw-=1.6*dt;if(keys.ArrowRight||keys.NavRight)yaw+=1.6*dt;
  const dx=(Math.sin(yaw)*fw+Math.cos(yaw)*sd)*sp,dz=(-Math.cos(yaw)*fw+Math.sin(yaw)*sd)*sp;
  if(dx||dz){const bad=(x,z,f0)=>{const nf=floorY(x,z,f0);return blocked(x,z,f0)||!inBounds(x,z)||nf-f0>3.5||f0-nf>6};let nx=px+dx;if(!bad(nx,pz,f))px=nx;const nz=pz+dz;if(!bad(px,nz,floorY(px,pz,f)))pz=nz}
  pfl=floorY(px,pz,f);const ty=pfl+EYE;py+=(ty-py)*Math.min(1,dt*14);camera.position.set(px,py,pz);camera.rotation.set(pitch,-yaw,0)}
@@ -210,6 +211,7 @@ function loop(){requestAnimationFrame(loop);if(mapOpen||kidOpen)return;const dt=
  LIFE.update(dt,t);CROWD.update(t,dt);if(typeof CITY2!='undefined')CITY2.update(dt,t);ambUpdate&&ambUpdate(t,dt);
  fires.forEach((f,i)=>{const kk=f.userData.k==null?1:f.userData.k;f.scale.set((1+.15*Math.sin(t*9+i))*kk,(1+.3*Math.sin(t*7+i*2))*kk,(1+.15*Math.cos(t*8+i))*kk);f.rotation.y=t*2+i});
  smoke.forEach(s=>{const p=(t*.045+s.userData.p)%1;s.position.set(-26+Math.sin(p*9+s.userData.p*20)*1.6*p,YA+16+p*120,-43+Math.cos(p*7)*1.4*p);const sc=6+p*26;s.scale.set(sc,sc,1);s.material.opacity=.55*(1-p)*Math.min(1,p*8)});
+ if(typeof HAN!='undefined')HAN.tick();
  updLabels();if(++fr%4==0)drawMap();
  if(typeof MERGE!='undefined'&&MERGE.stat.lod)MERGE.lodUpdate(camera);
  if(!(typeof ERETZ!='undefined'&&ERETZ.bdDraw&&ERETZ.bdDraw()))renderer.render(scene,camera)}   /* רקע ארץ ישראל (eretz.js): ציור בשני מעברים; false = ציור רגיל */
@@ -232,10 +234,13 @@ function flyOver(){const tok=++flyTok,i0=P.findIndex(p=>p[0]!='sec'&&p[0].indexO
  let k=0;const next=()=>{if(flyTok!==tok)return off();if((typeof SV!='undefined'&&SV.isOpen)||walk||mapOpen||kidOpen){flyTok++;return off()}
   if(k>=L.length)return off();const[deg,R,H,tg,name,text,src]=L[k++];fly(pt(deg,R,H),tg,name?4.2:3);if(name)showCard('סיור מלמעלה · '+name,text,src);setTimeout(next,name?7200:3100)};
  setTimeout(()=>{if(flyTok!==tok)return;['pointerdown','wheel','keydown'].forEach(ev=>addEventListener(ev,stop,true));next()},1900)}
+/* "מפות המדינות" / "מפות הארץ" בדף הבית: ההדמיה התלת־ממדית (src/live_maps.js). אם אי אפשר להציג אותה – המפה השטוחה הקודמת */
+function liveHome(kind){const flat=()=>{try{kind=='emp'?openMap(true):openKids(true)}catch(e){console.warn('flat map',e&&e.message)}};
+ try{if(typeof LIVEMAP!='undefined'&&LIVEMAP.open(kind,kind=='emp'?Math.max(0,Math.min(6,curPer|0)):kLayer,{fly:true,onFail:flat}))return}catch(e){console.warn('liveHome',e&&e.message)}flat()}
 /* דף כניסה: בחירת מסלול */
 {const L=$('landing'),hide=()=>{L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out'))L.style.display='none'},650)};
  const act={model:()=>{},top:()=>flyOver(),   /* "סיור מלמעלה": טיסה מעל הר הבית (לא סיור סדרי העבודה) */
-  tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>openMap(true),kids:()=>openKids(true),about:()=>{$('about').style.display='flex'},
+  tours:()=>SV.show(true),walk:()=>setWalk(true),map:()=>liveHome('emp'),kids:()=>liveHome('land'),about:()=>{$('about').style.display='flex'},
   ark:()=>{const c=$('lArk');c.checked=true;c.onchange();const i=P.findIndex(p=>p[0]=='קודש הקדשים');if(i>=0)goto(P[i])}};
  {const toBlob=u=>{try{const i=u.indexOf(','),s=atob(u.slice(i+1)),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);return URL.createObjectURL(new Blob([a],{type:'image/webp'}))}catch(e){return null}};   /* תמונה מ-blob: ולא data-URI (נטפרי: blob מקומי עובר) */
   const svgFb=(ic,k)=>{if(typeof LAND_SVG!='undefined'&&LAND_SVG[k]){ic.innerHTML=LAND_SVG[k];ic.classList.add('im')}};   /* נפילה: SVG וקטורי */

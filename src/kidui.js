@@ -189,6 +189,27 @@ try{if(typeof ERETZ!='undefined'&&ERETZ.places){const KINDS={city:'p_irdavid',pa
  const tabs=document.createElement('div');tabs.className='kevtabs';
  [['אירועים',0],['מקומות',1],['ערי ארץ ישראל',2]].forEach(([t,i])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{const el=pw.querySelectorAll('.kevh')[i];if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};tabs.appendChild(b)});
  pw.insertBefore(tabs,pw.querySelector('.kevh'))}}catch(e){console.warn('cities menu',e&&e.message)}
+/* ---------- מפות לפי תקופה: נתוני שתי מפות הדו־ממד על המפה החיה (src/live_maps.js). אותם אריחי תמונה כמו בשאר החלון; האיורים – אלה של מפות הדו־ממד (mapPic, דרך blob:) ---------- */
+try{if(typeof LIVEMAP!='undefined'){const st=document.createElement('style');
+ st.textContent='#kplaces .klm{width:min(980px,100%);margin-bottom:18px;color:#fff}#kplaces .klm h4{margin:12px 0 8px;font-size:16px;color:#ffe9a8}#kplaces .klm .kpg{width:100%;margin:0}#kplaces .klm summary{cursor:pointer;margin:14px 0 10px;font-weight:700;font-size:16px;color:#ffe9a8}';
+ document.head.appendChild(st);
+ const box=document.createElement('div');box.className='klm';
+ const leave=()=>{pw.classList.remove('on');try{openMap(false)}catch(x){}try{openKids(false)}catch(x){}try{if(typeof SV!='undefined'&&SV.isOpen)SV.show(false)}catch(x){}try{if($('card'))$('card').style.display='none'}catch(x){}};
+ const grid=(par,title)=>{if(title){const h=document.createElement('h4');h.textContent=title;par.appendChild(h)}const g=document.createElement('div');g.className='kpg kevg';par.appendChild(g);return g};
+ /* אריח: איור (key של mapPic), ואם אין – הסמל הכללי fallback */
+ const tile=(g,pic,fallback,emo,text,sub,fn)=>{const c=document.createElement('div');c.className='kevc';const b=document.createElement('button');b.type='button';
+  const ic=ico(pic?'':fallback,emo),s=document.createElement('span');s.textContent=text;
+  if(pic){const put=()=>{const u=typeof mapPic=='function'&&mapPic(pic);if(!u)return;const im=new Image();im.alt='';im.draggable=false;im.onload=()=>{ic.textContent='';ic.classList.add('pic');ic.appendChild(im)};im.src=u};
+   if(typeof MAP_IMG!='undefined')put();else if(typeof onMapImgs=='function')onMapImgs(put)}
+  b.appendChild(ic);b.appendChild(s);if(sub){const d=document.createElement('b');d.className='kevt';d.textContent=sub;b.appendChild(d)}b.onclick=()=>{leave();fn()};c.appendChild(b);g.appendChild(c)};
+ const LAYER_PIC=['d_tribes','d_borders','d_davidsolomon','d_israeljudah','d_persia','d_hasmonean','d_herod','d_roman'];
+ [['emp','מפות המדינות – המעצמות לאורך הזמן',typeof MDECO!='undefined'?MDECO:[],'🏛️'],['land','מפות הארץ – ארץ ישראל',LAYER_PIC,'🗺️']].forEach(([kind,title,pics,emo])=>{const g=grid(box,title);
+  LIVEMAP.periods(kind).forEach(p=>tile(g,pics[p.i],'yerushalayim',emo,p.he,p.yr,()=>LIVEMAP.open(kind,p.i,{fly:true})))});
+ const det=document.createElement('details'),sm=document.createElement('summary');sm.textContent='ערים מן המפות (המיקומים משוערים)';det.appendChild(sm);box.appendChild(det);
+ det.addEventListener('toggle',()=>{if(!det.open||det.dataset.done)return;det.dataset.done='1';try{const g=grid(det);LIVEMAP.allCities().forEach(c=>{const name=c.n.replace(/\s*\(.*$/,''),d=typeof RGCD!='undefined'&&(RGCD[c.n]||RGCD[name]);
+   tile(g,d?'d_'+d:name=='ירושלים'?'d_city_jerusalem':'','p_irdavid','🏙️',name,'',()=>LIVEMAP.goCity(c))})}catch(e){console.warn('map cities',e&&e.message)}});   /* נבנה רק כשפותחים */
+ const h=document.createElement('div');h.className='kevh';h.textContent='מפות לפי תקופה';pw.appendChild(h);pw.appendChild(box);
+ const tabs=pw.querySelector('.kevtabs');if(tabs){const t=document.createElement('button');t.type='button';t.textContent='מפות לפי תקופה';t.onclick=()=>h.scrollIntoView({behavior:'smooth',block:'start'});tabs.appendChild(t)}}}catch(e){console.warn('period maps menu',e&&e.message)}
 const closeP=()=>pw.classList.remove('on');$('kpx').onclick=closeP;pw.onclick=e=>{if(e.target===pw)closeP()};
 {const b=document.createElement('button'),s=document.createElement('span');s.textContent='כל המקומות';const i=document.createElement('i');i.textContent='🧭';b.appendChild(i);b.appendChild(s);b.onclick=()=>pw.classList.add('on');dock.insertBefore(b,dock.firstChild)}
 body.appendChild(dock);
@@ -248,7 +269,7 @@ let wasTour=false;if(!tourOn())card.style.display='none';
 
 /* ---------- חזרה לדף הבית: סיור/מפות/שבטים שנפתחו מדף הבית – בסגירה חוזרים אליו (ולא לדגם התלת־ממדי) ---------- */
 let fromHome=null,ovWas=false;
-{const L=$('landing');if(L)L.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.go;fromHome=(k=='tours'||k=='map'||k=='kids')?k:null},true))}
+{const L=$('landing');if(L)L.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.go;fromHome=k=='tours'?k:null},true))}
 const ovOpen=()=>{const v=id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'};return v('mapov')||v('kidov')||v('svc')};
 setInterval(()=>{const o=ovOpen();if(ovWas&&!o&&fromHome){const k=fromHome;fromHome=null;const L=$('landing');if(L&&L.style.display=='none'||(L&&L.classList.contains('out')))$('bHome').click()}if(o)ovWas=true;else ovWas=false},250);
 /* ---------- מה מוצג מתי ---------- */

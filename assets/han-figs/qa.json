@@ -1,0 +1,19 @@
+{
+ "_comment": "result of looking at every generated sheet by eye (tools/pack-han-figs.py). skip: icons not used (cross shapes, writing, anachronism, wrong count, square background tile, model object without a render). use: take another cell. row: compose 8+1 lamps from one lamp. erase/paint: small fixes on the raw sheet before splitting.",
+ "skip": [
+  "ic-a1:0", "ic-a1:2",
+  "ic-a2:3", "ic-a2:4", "ic-a2:5", "ic-a2:6",
+  "ic-c:1", "ic-c:5", "ic-c:8", "ic-c:10",
+  "ic-cards:2",
+  "ic-d:0", "ic-d:1", "ic-d:4", "ic-d:6", "ic-d:7", "ic-d:8", "ic-d:11",
+  "ic-e:0", "ic-e:2", "ic-e:5",
+  "ic-x1:6", "ic-x1:10",
+  "ic-x2:2", "ic-x2:8", "ic-x2:9",
+  "ic-y1:0", "ic-y1:1", "ic-y1:2", "ic-y1:10",
+  "ic-y2:2", "ic-y2:5", "ic-y2:6"
+ ],
+ "use": { "🏺 הפך החתום": "ic-cards:7" },
+ "row": { "🕎 בבית הכנסת": "ic-x2:7" },
+ "erase": { "ic-x1": [[0, 150, 130, 500]] },
+ "paint": { "ic-z1": [["circle", 1494, 950, 47, "#ffdc86"], ["warm", 2030, 860, 2180, 1040]] }
+}

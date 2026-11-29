@@ -147,6 +147,9 @@ const SV=(()=>{
  B.key=()=>{const g=grp(mesh(new T.TorusGeometry(.09,.025,5,10),GLD,0,0,-.1));[-1,1].forEach(s=>{const k=grp(mesh(BOX,GLD,0,0,.28,.04,.04,.5),mesh(BOX,GLD,0,-.05,.48,.03,.1,.05),mesh(BOX,GLD,0,-.04,.4,.03,.08,.05));k.position.set(0,0,-.1);k.rotation.y=s*.22;g.add(k)});g.userData.grip=[0,0,0];return g};   // שני מפתחות זהב על טבעת אחת (הסרט 28:36–28:54)
  B.trumpet=()=>{const g=grp(mesh(new T.CylinderGeometry(.035,.035,2.6,8),SIL,0,0,.5,1,1,1,Math.PI/2,0,0),mesh(new T.CylinderGeometry(.2,.035,.55,12,1,true),mat(0xdde1e6,{metalness:.7,roughness:.28,side:T.DoubleSide}),0,0,1.78,1,1,1,Math.PI/2,0,0));g.userData.grip=[0,0,-.2];return g};   // חצוצרת כסף ישרה
  B.broom=()=>{const g=grp(limbm([0,0,-.4],[0,-.05,.4],.03,WOOD),mesh(BOX,mat(0x8a6a3a),0,-.06,.48,.22,.05,.22));g.userData.grip=[0,0,0];return g};   // מכבדת (מטאטא קטן)
+ B.stone=(o={})=>{const g=grp(mesh(BOX,mat(0xe4ddcc,{roughness:.6}),0,0,0,.75,.55,.6));g.userData.grip=[0,-.1,.35];return g};   // אבן שלמה וחלקה (חנוכה)
+ B.spear=()=>{const g=grp(limbm([0,-2,0],[0,2.2,0],.045,WOOD),mesh(CONE,SIL,0,2.45,0,.1,.5,.1));g.userData.grip=[0,.2,.1];return g};   // חנית של משמר (חנוכה)
+ B.shovel=()=>{const g=grp(limbm([0,0,-.2],[0,-1.2,.9],.04,WOOD),mesh(BOX,mat(0x555a60),0,-1.28,.98,.4,.08,.45,.8));g.userData.grip=[0,0,0];return g};
  B.vtable=(o={})=>{const g=new T.Group();g.add(mesh(BOX,SIL,0,1.05,0,3.2,.14,1.6));[[-1.4,-.65],[1.4,-.65],[-1.4,.65],[1.4,.65]].forEach(p=>g.add(mesh(BOX,SIL,p[0],.5,p[1],.12,1,.12)));
   for(let i=0;i<7;i++){const x=-1.2+(i%4)*.8,z=-.4+Math.floor(i/4)*.8;g.add(mesh(CYL,i%2?GLD:SIL,x,1.2+(i>3?.0:0),z,.28,.1,.28))}g.add(mesh(CYL,GLD,.2,1.32,.1,.3,.1,.3));g.add(mesh(CYL,SIL,.2,1.42,.1,.24,.08,.24));return g};   // שולחן כלי שרת מתכת עם כלים
  B.paskhter=()=>{const g=grp(mesh(new T.LatheGeometry([[0,0],[.55,.05],[1.15,.27],[1.55,.58],[1.8,.9],[1.78,1.0],[1.95,1.1]].map(p=>new T.Vector2(p[0],p[1])),22),mat(0xb8782e,{metalness:.65,roughness:.35,side:T.DoubleSide,emissive:0x2a1608}),0,.15,0),mesh(new T.TorusGeometry(1.95,.07,6,24),CU,0,1.25,0,1,1,1,Math.PI/2));
@@ -292,11 +295,13 @@ const SV=(()=>{
  /* סיור פועל תמיד במצב מבט־על/מעקב: אם הוא מתחיל מטיול ברגל (או ממפה/שבטים/חתך) – עוברים אוטומטית למצב הנכון, בלי החלפה ידנית */
  function prepView(){try{if(typeof walk!='undefined'&&walk)setWalk(false)}catch(e){}try{if(typeof mapOpen!='undefined'&&mapOpen)openMap(false)}catch(e){}try{if(typeof kidOpen!='undefined'&&kidOpen)openKids(false)}catch(e){}
   try{const c=$('cut');if(c&&c.value){c.value='';const r=$('lRoof');if(r&&!r.checked){r.checked=true;ROOFS.forEach(m=>m.visible=true)}applyCut()}}catch(e){}}
- function open(id){close(true);const sc=SERVICES.find(s=>s.id==id);if(!sc)return;prepView();LIFE.tour(id);const poses=scanPoses(sc);
+ let _pre=null;   /* המבט שהיה לפני הסיור: חוזרים אליו ביציאה, כדי שהמבט מלמעלה לא 'ילך לאיבוד' */
+ function restoreView(){if(!_pre)return;tw=null;camera.position.copy(_pre.p);controls.target.copy(_pre.t);camera.near=.3;camera.far=8000;camera.updateProjectionMatrix();controls.update();_pre=null}
+ function open(id){close(true);const sc=SERVICES.find(s=>s.id==id);if(!sc)return;prepView();if(!_pre)_pre={p:camera.position.clone(),t:controls.target.clone()};LIFE.tour(id);const poses=scanPoses(sc);
   S={sc,actors:{},items:{},idx:0,t:0,playing:true,speed:1,run:null,camMode:'follow',follow:sc.main||Object.keys(sc.actors)[0],camTw:null,phase:'run',hold:0,err:null,fr:0};
   Object.keys(sc.actors).forEach(k=>{S.actors[k]=makeActor(k,sc.actors[k],[...poses[k]])});
   uiOpenScript();goTo(0)}
- function close(keepUI){window.TOUR_ACTIVE=false;try{typeof WORLD!='undefined'&&WORLD.hook(null)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(null)}catch(e){}AUD.stop();if(S){for(const k in S.items)killItem(k);for(const k in S.actors){const A=S.actors[k];if(A.skins&&typeof REALP!='undefined')A.skins.forEach(q=>REALP.unskin(q));root.remove(A.root)}S=null}if(!keepUI)uiBack()}
+ function close(keepUI){window.TOUR_ACTIVE=false;try{typeof HAN!='undefined'&&HAN.hook(null)}catch(e){}try{typeof WORLD!='undefined'&&WORLD.hook(null)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(null)}catch(e){}AUD.stop();if(S){for(const k in S.items)killItem(k);for(const k in S.actors){const A=S.actors[k];if(A.skins&&typeof REALP!='undefined')A.skins.forEach(q=>REALP.unskin(q));root.remove(A.root)}S=null}if(!keepUI)uiBack()}
  function resetState(){for(const k in S.items)killItem(k);const st=S.sc.start||{};
   for(const k in S.actors){const A=S.actors[k],s=st[k]||{at:[0,0]};A.lean=A.dip=A.roll=A.speed=0;A.hand.R.rotation.set(0,0,0);A.hand.L.rotation.set(0,0,0);['R','L'].forEach(h=>A.held[h]=null);A.explicit=s.at[2]!=null;
    A.x=s.at[0];A.z=s.at[1];A.y=ptY(s.at);A.yaw=dirYaw(s.face!=null?s.face:0);setPose(A,s.pose||'idle');A.root.visible=!s.hidden}
@@ -312,7 +317,7 @@ const SV=(()=>{
    if(a.who&&S.actors[a.who]){let w=0;if(a.walk){let p=null,L=0;for(const q of a.walk){if(p)L+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}w=3+L*.05}else if(a.anim||a.take||a.give||a.drop||a.pose)w=1;else if(a.face||a.vis)w=.1;sc[a.who]=(sc[a.who]||0)+w}};
   visit(actions);let best=null,bs=0;for(const k in sc){const A=S.actors[k];if(sc[k]>bs&&A&&A.root&&A.root.visible!==false){bs=sc[k];best=k}}return best}
  function startStep(jump){window.TOUR_ACTIVE=true;const st=S.sc.steps[S.idx];   /* TOUR_ACTIVE: כרטיס המידע על המקום מוצג רק בזמן סיור (ui/kidui) */
-  S.t=0;S.phase='run';S.hold=0;try{typeof WORLD!='undefined'&&WORLD.hook(st)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(st)}catch(e){}
+  S.t=0;S.phase='run';S.hold=0;try{typeof WORLD!='undefined'&&WORLD.hook(st)}catch(e){}try{typeof HAN!='undefined'&&HAN.hook(st)}catch(e){}try{typeof RHW!='undefined'&&RHW.hook(st)}catch(e){}
   try{S.run=top(st.actions||[]);S.run.init()}catch(e){fail(e)}
   const chars=stText(st).length;S.minT=S.txtMinT=1.4+chars*.03;S.holdT=st.hold!=null?st.hold:.8;narrStart();
   if(S.camMode=='follow'&&!(st.cam&&st.cam.follow)){const L=leadActor(st.actions||[]);if(L&&L!==S.follow){S.follow=L;S.fboost=1.6}}   /* מצלמת מעקב: עוברת אל הדמות הפעילה בשלב (לא נשארת על main) */
@@ -373,7 +378,7 @@ const SV=(()=>{
   if(c&&c.fixed&&(c.pos||c.at)){const[p,t]=sc2(camFrom(c));S.fd=null;S.fAz=null;flyTo(p,t,jump||(typeof RHW!='undefined'&&RHW.cut())?.01:(c.dur||1.8),1);return}   /* fixed: מצלמה קבועה גם במצב עוקב (למשל בתוך קודש הקדשים, מאחורי הפרוכת) – אחר כך ממשיכה אחרי הדמות */
   if(c&&c.follow)S.fboost=1.6;if(jump){S.fd=null;S.fAz=null;const A=S.actors[S.follow];if(A){const t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,.01)}}return}   /* סיור רציף: אין קפיצה לתחנה – המצלמה רק ממשיכה אחרי הכהן */
   if(c&&(c.pos||c.at)){const[p,t]=sc2(camFrom(c));flyTo(p,t,jump?.01:(c.dur||1.8),1)}else if(c&&c.follow){S.follow=c.follow}
-  else if(jump){const A=S.actors[S.follow],t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,.01)}}
+  else if(jump&&S.actors[S.follow]){const A=S.actors[S.follow],t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,.01)}}
  function updCam(dt){if(walk||!S)return;{const _st=S.sc.steps[S.idx];if(_st&&(_st.rh&&_st.rh.land||_st.cam&&_st.cam.still)&&!S.camTw)return}   /* שלבי מפת ארץ ישראל: המצלמה נשארת במקומה (אין מעקב אחרי שחקן) */
   if(S.camTw){const w=S.camTw;w.t+=dt/w.dur;const k=Math.min(1,w.t),e=ease(k);camera.position.lerpVectors(w.p0,w.p1,e);controls.target.lerpVectors(w.t0,w.t1,e);if(w.arc)camera.position.y+=Math.sin(Math.PI*e)*w.arc;if(k>=1)S.camTw=null;return}
   if(S.camMode=='follow'){const A=S.actors[S.follow];if(!A)return;
@@ -400,6 +405,23 @@ const SV=(()=>{
   updateActors(sdt);updCam(dt);
   for(const k in S.items){const it=S.items[k];if(it.g.userData.flick)it.g.traverse(o=>{if(o.isSprite&&o.userData.fl){const f=o.userData.fl;const j=1+.14*Math.sin(S.fr*.5+o.id)+.1*Math.cos(S.fr*.83+o.id*2);o.scale.set(f[0]*j,f[1]*(1+.2*Math.sin(S.fr*.7+o.id)),1)}})}
   S.fr++;if(S.fr%3==0)ui.prog&&uiProg();kAct()}
+ /* ================= חלון סיורי חנוכה: כל סיורי הקטגוריה 'חנוכה' נפתחים מתוך חלון משני אחד ================= */
+ let hanWin=null;
+ const hanList=()=>SERVICES.filter(s=>!s.hidden&&s.cat=='חנוכה');
+ function closeHan(){if(hanWin)hanWin.style.display='none'}
+ function openHan(){
+  if(!hanWin){const st=document.createElement('style');
+   st.textContent='#hanWin{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:70px 14px 30px;background:rgba(8,6,24,.72);direction:rtl;font-family:Heebo,Arial,sans-serif}#hanWin .hwb{width:min(900px,100%);border-radius:24px;border:1px solid rgba(255,225,160,.45);background:radial-gradient(120% 80% at 50% 0%,rgba(70,56,140,.98),rgba(18,16,46,.99));padding:16px 16px 22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}#hanWin .kh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px}#hanWin .kh b{font-size:26px;color:var(--gold)}#hanWin .kcard b{font-size:20px}';
+   document.head.appendChild(st);
+   hanWin=document.createElement('div');hanWin.id='hanWin';hanWin.setAttribute('role','dialog');hanWin.setAttribute('aria-modal','true');hanWin.setAttribute('aria-label','סיורי חנוכה');
+   hanWin.innerHTML='<div class="hwb"><div class="kh"><b>🕎 סיורי חנוכה</b><button type="button" class="kx" aria-label="סגירה" title="סגירה">✕</button></div><div class="kgrid"></div></div>';
+   document.body.appendChild(hanWin);
+   hanWin.querySelector('.kx').onclick=closeHan;hanWin.onclick=e=>{if(e.target===hanWin)closeHan()};
+   addEventListener('keydown',e=>{if(e.code=='Escape'&&hanWin.style.display!='none'){e.stopImmediatePropagation();closeHan()}},true);
+   const G=hanWin.querySelector('.kgrid');
+   hanList().forEach(sc=>{const[nm,em]=kinfo(sc),b=document.createElement('button');b.type='button';b.className='kcard';b.dataset.id=sc.id;b.setAttribute('aria-label',nm);
+    b.innerHTML='<span class="kic"></span><b>'+nm+'</b><span class="kdt">'+'<i></i>'.repeat(sc.steps.length)+'</span>';kIcon(b.firstChild,sc.id,em);b.onclick=()=>{closeHan();open(sc.id)};G.appendChild(b)})}
+  hanWin.style.display='flex';hanWin.scrollTop=0}
  /* ================= ממשק ================= */
  function build(){
   const p=document.createElement('div');p.id='svc';p.className='panel';p.style.display='none';
@@ -409,15 +431,16 @@ const SV=(()=>{
   {const b=$('svCapMin'),LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};const paint=m=>{c.classList.toggle('cmin',m);b.textContent=m?'💬 כיתוב':'▁';b.title=m?'הצג את הכיתוב':'מזער את הכיתוב'};paint(LSg('bh_capmin')==='1');b.onclick=e=>{e.stopPropagation();const m=!c.classList.contains('cmin');paint(m);LSs('bh_capmin',m?'1':'0')}}
   $('svX').onclick=()=>show(false);
   $('svMin').onclick=()=>{const m=p.classList.toggle('min');$('svMin').textContent=m?'▢':'▁'};
-  const L=$('svList'),cats=['תמידין','קרבנות','מנחות','אחר'];
+  const L=$('svList'),cats=['תמידין','קרבנות','מנחות','חנוכה','אחר'];
   cats.forEach(cat=>{const xs=SERVICES.filter(s=>!s.hidden&&(s.cat||'אחר')==cat);if(!xs.length)return;const h=document.createElement('div');h.className='svc-cat';h.textContent=cat;L.appendChild(h);
+   if(cat=='חנוכה'){const b=document.createElement('button');b.className='svc-it';b.innerHTML='<span>חנוכה ◂</span><small>'+xs.length+' סיורים</small>';b.onclick=openHan;L.appendChild(b);return}
    xs.forEach(s=>{const b=document.createElement('button');b.className='svc-it';b.innerHTML='<span>'+s.name+'</span><small>'+(s.src||'')+'</small>';b.onclick=()=>open(s.id);L.appendChild(b)})});
   if(!SERVICES.length)L.textContent='אין תסריטים';
   const pl=$('svPlay');pl.innerHTML='<button class="svb" id="svBack">← כל הסדרים</button><h3 id="svT"></h3><div class="svsrc" id="svSrc"></div>'+
    '<div class="svbar"><button id="svPrev" title="שלב קודם">⏮</button><button id="svPP" class="pri">⏸</button><button id="svNext" title="שלב הבא">⏭</button><select id="svSpd"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><button id="svNar" title="הקראה בקול">🔊</button><button id="svMus" title="מוזיקה">🎵</button><button id="svKid">👶</button><button id="svMoreB" title="מצלמה ורשימת שלבים">☰</button></div>'+
    '<div class="svprog"><i id="svProg"></i></div><div id="svMore" style="display:none"><div class="t" style="margin-top:8px">מצלמה</div><div class="svcam"><label><input type="radio" name="svcm" value="follow" checked> סיור רציף – עוקבת אחרי הכהן</label><label><input type="radio" name="svcm" value="script"> מצלמת התסריט (קופצת לכל תחנה)</label><label><input type="radio" name="svcm" value="free"> חופשי</label></div>'+
    '<div class="t" style="margin-top:8px">שלבים</div><div id="svSteps"></div></div>';
-  $('svBack').onclick=()=>{close(true);uiBack()};$('svPP').onclick=()=>{if(!S)return;if(S.phase=='end'){goTo(0);S.playing=true}else S.playing=!S.playing;uiState()};
+  $('svBack').onclick=()=>{const han=S&&S.sc.cat=='חנוכה';close(true);uiBack();restoreView();if(han)openHan()};$('svPP').onclick=()=>{if(!S)return;if(S.phase=='end'){goTo(0);S.playing=true}else S.playing=!S.playing;uiState()};
   $('svPrev').onclick=()=>{if(!S)return;goTo(S.t>2.5||S.phase!='run'&&S.idx==0?S.idx:S.idx-1);if(S.err)S.err=null;S.playing=true;uiState()};$('svNext').onclick=()=>{if(!S)return;if(S.idx<S.sc.steps.length-1){goTo(S.idx+1);S.playing=true;uiState()}};
   $('svMoreB').onclick=()=>{const m=$('svMore');m.style.display=m.style.display=='none'?'block':'none'};
   $('svSpd').onchange=e=>{if(!S)return;S.speed=+e.target.value;if(S.speed>2){AUD.stop();S.auDone=true}else AUD.rate(S.speed)};
@@ -429,7 +452,7 @@ const SV=(()=>{
  /* ================= ממשק ילדים – עיצוב מחדש (18.11.2026): מסך כרטיסי סדרים, סרגל התקדמות (נקודות לחיצות), כפתורי סמל גדולים, סמל הפעולה ליד הכהן וסיכום בסוף.
    נראה רק ב-body.kid (kidui.js); במצב מבוגרים נשאר הפאנל הישן (#svList/#svPlay). אין טקסט הסברי חדש – רק שמות קצרים וסמלים; תגיות הפעולה (KTAG) מ-kidui.js.
    נטפרי: אייקון PNG רק דרך blob: (UI_ICONS[מזהה-סדר] ← src/ui_icons.js, אם קיים), גיבוי: אימוג'י. */
- const KN={'tamid-shachar':['תמיד של שחר','🌅'],'ketoret':['קטורת','🌫️'],'menorah':['הטבת הנרות','🕎'],'olat-behema':['עולה','🐑'],'minchat-solet':['מנחה','🌾'],'olat-haof':['עולת העוף','🕊️'],'yom-kippur':['יום הכיפורים','🕯️'],'rosh-hashana':['ראש השנה','🎺']};
+ const KN={'tamid-shachar':['תמיד של שחר','🌅'],'ketoret':['קטורת','🌫️'],'menorah':['הטבת הנרות','🕎'],'olat-behema':['עולה','🐑'],'minchat-solet':['מנחה','🌾'],'olat-haof':['עולת העוף','🕊️'],'yom-kippur':['יום הכיפורים','🕯️'],'rosh-hashana':['ראש השנה','🎺'],'chan-a-before':['לפני הגזירה','🏛️'],'chan-b-gzera':['הגזירה','📜'],'chan-c-gvura':['הגבורה','🛡️'],'chanukah-taharah':['טיהור וחנוכה','🕎'],'chan-e-after':['אחרי החנוכה','🐘'],'chan-f-mesirut':['מסירות נפש','✨'],'chan-g-sippurim':['סיפורי חנוכה','📖']};
  const kinfo=sc=>KN[sc.id]||[sc.name,'📜'];
  const ktags=sc=>(window.KTAG&&window.KTAG[sc.id])||[];
  const kemoji=(sc,i)=>{const t=ktags(sc)[i]||'',j=t.indexOf(' ');return j>0?t.slice(0,j):''};
@@ -444,7 +467,11 @@ const SV=(()=>{
   /* מסך כרטיסים */
   const L=kmk('div',null);L.id='svKList';L.innerHTML='<div class="kh"><b>בחרו סדר</b><button id="svKX" class="kx" aria-label="סגירה" title="סגירה">✕</button></div><div class="kgrid" id="svKGrid"></div>';p.appendChild(L);
   const G=$('svKGrid'),ids=Object.keys(KN),list=ids.map(id=>SERVICES.find(s=>s.id==id)).filter(sc=>sc&&!sc.hidden).concat(SERVICES.filter(s=>!KN[s.id]&&!s.hidden));   /* s.hidden: תסריט שמוסתר מהתפריט (קוד ונתונים נשארים; ראש השנה הוסתר 24.11.2026) */
-  list.forEach(sc=>{const[nm,em]=kinfo(sc),b=kmk('button','kcard');b.dataset.id=sc.id;b.setAttribute('aria-label',nm);
+  let hanDone=false;
+  list.forEach(sc=>{
+   if(sc.cat=='חנוכה'){if(hanDone)return;hanDone=true;const b=kmk('button','kcard');b.dataset.id='chanukah-group';b.setAttribute('aria-label','חנוכה');b.setAttribute('aria-haspopup','dialog');
+    b.innerHTML='<span class="kic"></span><b>חנוכה</b><span class="kdt">'+'<i></i>'.repeat(hanList().length)+'</span>';kIcon(b.firstChild,'chanukah-taharah','🕎');b.onclick=openHan;G.appendChild(b);return}
+   const[nm,em]=kinfo(sc),b=kmk('button','kcard');b.dataset.id=sc.id;b.setAttribute('aria-label',nm);
    b.innerHTML='<span class="kic"></span><b>'+nm+'</b><span class="kdt">'+'<i></i>'.repeat(sc.steps.length)+'</span>';kIcon(b.firstChild,sc.id,em);b.onclick=()=>open(sc.id);G.appendChild(b)});
   $('svKX').onclick=()=>show(false);
   /* סרגל בקרה בזמן סיור */
@@ -491,7 +518,7 @@ const SV=(()=>{
   if(e.style.display=='none')e.style.display='flex';e.style.transform='translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px) translate(-50%,-100%)'}
  function applyFollowNow(){const A=S.actors[S.follow];if(!A)return;const t=V3(A.x,A.y+3,A.z);flyTo(fc(t.clone().add(followOff(A)),t),t,1.2)}
  let _side=null;
- function show(on){if(!ui.panel)return;ui.panel.style.display=on?'flex':'none';ui.cap.style.display=on&&S?'block':'none';const sd=$('side');if(on){_side=sd.style.display;sd.style.display='none';$('card').style.display='none'}else{sd.style.display=_side||'';if(S)close(true);uiBack();LIFE.tour(null)}}
+ function show(on){if(!ui.panel)return;closeHan();ui.panel.style.display=on?'flex':'none';ui.cap.style.display=on&&S?'block':'none';const sd=$('side');if(on){_side=sd.style.display;sd.style.display='none';$('card').style.display='none'}else{sd.style.display=_side||'';if(S)close(true);uiBack();LIFE.tour(null);restoreView()}}
  function uiOpenScript(){$('svList').style.display='none';$('svPlay').style.display='block';$('svT').textContent=S.sc.name;$('svSrc').textContent=S.sc.src||'';ui.cap.style.display='block';$('svMore').style.display='none';ui.panel.classList.remove('min');$('svMin').textContent='▁';kOpen();
   const st=$('svSteps');st.innerHTML='';S.sc.steps.forEach((s,i)=>{const b=document.createElement('button');b.className='svst';b.textContent=(i+1)+'. '+(s.title||s.text.slice(0,38)+(s.text.length>38?'…':''));b.onclick=()=>{goTo(i);S.playing=true;uiState()};st.appendChild(b)});
   S.speed=+$('svSpd').value;document.querySelectorAll('input[name=svcm]').forEach(r=>r.checked=r.value==S.camMode);AUD.btn();uiState()}

@@ -4,7 +4,7 @@
 //   node tools/narration.cjs list      -> מציג את הטקסטים שיוקראו (מנוקדים, אם כבר נוקדו)
 //   node tools/narration.cjs niqqud    -> מנקד (Gemini טקסט, מטמון audio/niqqud-cache.json) בלי להפיק קול
 //   ENV: SKIP=olat-haof,... (תסריטים לדלג עליהם) | ONLY=ketoret-3,... (רק שלבים אלה) | LIMIT=N (מקס' קליפים בהרצה) | NIQQUD=0 (בלי ניקוד)
-// מקורות הקראה מחוץ ל-src/svc: tools/narr-sources/<id>.json = {id, ext?, steps:[{idx,text}]} (נוצר ע"י מחולל הסיור, למשל tools/gen-yk.cjs). ext:true = הקליפים נשמרים כקבצים נפרדים audio/ext/<key>-<hash>.mp3 ומוגשים בנפרד (a/<שם>.mp3), לא בתוך החבילה. מדריך: docs/narration-pipeline.md
+// מקורות הקראה מחוץ ל-src/svc: tools/narr-sources/<id>.json = {id, ext?, hold?, steps:[{idx,text}]} (hold:true = טקסט שעדיין לא אושר: לא מופק) (נוצר ע"י מחולל הסיור, למשל tools/gen-yk.cjs). ext:true = הקליפים נשמרים כקבצים נפרדים audio/ext/<key>-<hash>.mp3 ומוגשים בנפרד (a/<שם>.mp3), לא בתוך החבילה. מדריך: docs/narration-pipeline.md
 // טקסט להקראה = סיפור הילדים (STORY מ-src/story.js ו-src/story_*.js) ואם אין – step.text; אחר כך ניקוד אוטומטי (tools/niqqud.cjs) + תיקוני tools/niqqud-fixes.json + fixPrefixShva.
 // ה-hash של הקליפ כולל את הטקסט המנוקד, כך שתיקון במילון/בסיפור מפיק מחדש רק את הקליפים שהושפעו.
 // מפתחות: GEMINI_API_KEYS מתוך print-center/.env (לא מודפסים). השיחה דרך curl (פילטר הרשת של המחשב שובר fetch של Node).
@@ -33,7 +33,7 @@ function steps(){const out=[],STORY=loadStory(),SRC=sources(),srcIds=SRC.map(x=>
   while((m=re.exec(s))){const q=m[1];let i=re.lastIndex,str='';
    while(i<s.length&&s[i]!==q){if(s[i]===BS){const c=s[i+1];str+=c==='n'?NL:c;i+=2}else str+=s[i++]}
    const key=id+'-'+idx,kid=STORY[key];out.push({id,idx:idx++,key,kid:!!kid,text:prep(kid||str)})}}
- for(const so of SRC)for(const st of so.steps){const key=so.id+'-'+st.idx;out.push({id:so.id,idx:st.idx,key,kid:false,ext:!!so.ext,text:prep(st.text),quote:st.quote?String(st.quote).normalize('NFC').replace(/\s+/g,' ').trim():''})}
+ for(const so of SRC)if(!so.hold)for(const st of so.steps){const key=so.id+'-'+st.idx;out.push({id:so.id,idx:st.idx,key,kid:false,ext:!!so.ext,text:prep(st.text),quote:st.quote?String(st.quote).normalize('NFC').replace(/\s+/g,' ').trim():''})}
  return out.filter(s=>!SKIP.includes(s.id)&&(!ONLY.length||ONLY.includes(s.key)))}
 // טקסט להקראה: בלי הערות על "הדגם/הסרט" (מיועדות לקריאה בלבד), קיצורים מורחבים
 function prep(t){return t.replace(/\s*[(][^)]*(בדגם|כמו בסרט|מקורב|בסרט)[^)]*[)]/g,'').replace(/ר'\s/g,'ראו ').replace(/\s+/g,' ').replace(/\s+([.,:;])/g,'$1').trim()}
