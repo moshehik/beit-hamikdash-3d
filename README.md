@@ -22,10 +22,18 @@ OUT=/path/t.html node build.js  # בנייה לקובץ אחר בלבד
 כתובת: https://beit-hamikdash-model.vercel.app — פרויקט `beit-hamikdash-model` (צוות moshehiks-projects), מוגש מנאון (טבלה `temple_site_files` בנאון של print-center), בלי פריסה לכל עדכון.
 - **עדכון האתר:** `cd site && node publish.mjs` (בונה, מוציא את ההקראות לקבצי mp3, דוחס, מעלה לנאון; מופיע חי תוך כדקה). `--no-build` מעלה את הקובץ האחרון שנבנה.
 - `site/.env` = `DATABASE_URL` של הבעלים (להעלאה ולהגדרות), `site/.env.app` = משתמש `temple_site_app` שמוגדר בוורסל (קריאת הדגם + כתיבת לוגים בלבד), `site/.env.stats` = מפתח דף הסטטיסטיקות. שלושתם לא ב-git.
-- פריסה נוספת בוורסל נחוצה רק אם משנים את `site/api/serve.js` או `vercel.json`: מ-PowerShell עם `NODE_OPTIONS=--require C:/Users/moshe/hostshim.js` ואז `npx vercel deploy --prod --yes --archive=tgz --token <.vercel-token-new> --scope moshehiks-projects` מתיקיית `site`.
+- פריסה נוספת בוורסל נחוצה רק אם משנים את `site/api/serve.js`, `vercel.json` או את הקבצים הסטטיים (ר' "קידום בגוגל" למטה; מ־1.12.2026 הטוקן שעובד הוא `.vercel-moshehiks-token`): מ-PowerShell עם `NODE_OPTIONS=--require C:/Users/moshe/hostshim.js` ואז `npx vercel deploy --prod --yes --archive=tgz --token <.vercel-token-new> --scope moshehiks-projects` מתיקיית `site`.
 - **דפי פריסה/סקיצה חיצוניים (23.11.2026, כמו `/x/` ב-print-center):** `cd site && node publish-page.mjs sketch/<קובץ>.html --name <שם>` מעלה דף HTML עצמאי לנאון (`x/<שם>-<קוד>.html`) ומדפיס קישור פרטי, חי תוך כדקה, בלי build ובלי פריסה. `--list` מציג, `--delete <שם>` מוחק. הקישור בלתי־ניחוש (קוד מ-HMAC של `DATABASE_URL`, קבוע לאותו שם) ובדף מוזרק `noindex`. `publish.mjs` לא מוחק `x/*`. תבנית: `site/sketch/_template.html`.
 - **תצוגה מקדימה של כל האתר בלי לגעת בחי:** `BH_CHUNKS=<קובץ.json> CHUNKS_OUT=<אותו קובץ> node build.js` (מתוך worktree של ענף) ואז `cd site && BH_CHUNKS=<קובץ.json> node publish.mjs --no-build --preview <שם>` – מעלה עותק פרטי ב-`x/<שם>-<קוד>.html` (בלי tracker, noindex, בלי ניקוי קבצים). `node publish-page.mjs --list` מדפיס את הקישור.
 - הצ'אט עם הדמויות פונה ל-print-center; המקור הזה מאושר ב-`EXTRA_ALLOWED_ORIGINS` ב-`lib/templeChat.js` שם.
+
+## קידום בגוגל (SEO), מטמון ועומס על המסד (1.12.2026)
+- **קבצים סטטיים ב-`site/`** (מוגשים מוורסל ולא מהמסד, מתעדכנים **רק בפריסה**, לא ב-`publish.mjs`): `robots.txt`, `sitemap.xml`, `googlef991a78cccabd2a3.html`, `favicon.ico`, `icon-192.png`, `og.png`.
+- **אימות Search Console:** קובץ `google<קוד>.html` בתיקיית `site/`, ובו שורה אחת `google-site-verification: google<קוד>.html`, ואז פריסה ובדיקה שהכתובת מחזירה 200. **לא למחוק את הקובץ** אחרי האימות. חשבון נוסף = קובץ נוסף.
+- **תגיות הדף** (תיאור, Open Graph, נתונים מובנים): `site/seo-head.html`. **טקסט למי שבלי JavaScript:** `site/seo-body.html`. שניהם נכנסים לדף ב-`publish.mjs` (לא בתצוגות מקדימות). מעדכנים כשנוסף או מוסר סיור, יחד עם `lastmod` ב-`sitemap.xml`.
+- **מטמון קצה:** `api/serve.js` שולח `s-maxage` לכל קובץ שאינו HTML (שמם כולל טביעת תוכן), כך שוורסל מגיש אותם בלי לגשת למסד. **אין להסיר:** בלי זה כל מבקר חדש מושך כ-5MB מהמסד, שמשמש גם מערכת אחרת. כל קובץ חדש שאינו HTML חייב טביעת תוכן בשם.
+- `.vercelignore` משאיר במחשב את קובצי ה-`.env` ואת כלי הבנייה והפרסום.
+- **פריסה:** מתיקיית `site`, ב-PowerShell: `$env:NODE_OPTIONS='--require C:/Users/moshe/hostshim.js'; npx vercel deploy --prod --yes --archive=tgz --token (Get-Content C:/Users/moshe/.vercel-moshehiks-token -Raw).Trim() --scope moshehiks-projects`. חזרה אחורה: `npx vercel rollback <כתובת הפריסה הקודמת>` או Instant Rollback בלוח הבקרה.
 
 ### לוגים וסטטיסטיקות (19.11.2026)
 - `site/tracker.js` מוזרק לאתר החי רק ע"י `publish.mjs` (לא נכנס לקובץ המקומי/להורדות). שולח: תחילת ביקור (מכשיר, גודל מסך, הפניה, WebGL), זמן פעיל, איזה מסך/סיור פתוח וכמה זמן, שימוש בצ'אט (סטטוס וזמן בלבד, **לא התוכן**), תקלות JS ומשאבים שנכשלו.
