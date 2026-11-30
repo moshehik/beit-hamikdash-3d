@@ -16,6 +16,8 @@ OUT=/path/t.html node build.js  # בנייה לקובץ אחר בלבד
 - `lib/` – three.js, OrbitControls, נתוני גיאוגרפיה
 - `HANDOFF_*.md`, `AGENT_BRIEF.md` – תיעוד ומצב עבודה
 
+**שמע בנטפרי:** לפני שמוסיפים קריינות או כל קובץ שמע – לקרוא את `docs/audio-netfree.md` (מגישים כ-JSON base64 ← Blob, לא כקובץ mp3 ישיר).
+
 ## אתר חי בוורסל (19.11.2026)
 כתובת: https://beit-hamikdash-model.vercel.app — פרויקט `beit-hamikdash-model` (צוות moshehiks-projects), מוגש מנאון (טבלה `temple_site_files` בנאון של print-center), בלי פריסה לכל עדכון.
 - **עדכון האתר:** `cd site && node publish.mjs` (בונה, מוציא את ההקראות לקבצי mp3, דוחס, מעלה לנאון; מופיע חי תוך כדקה). `--no-build` מעלה את הקובץ האחרון שנבנה.
