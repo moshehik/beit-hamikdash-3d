@@ -1,0 +1,14 @@
+# Only the server functions and the static files below go to Vercel. Secrets and build/publish tools stay on this computer.
+.env
+.env.*
+node_modules
+publish.mjs
+publish-page.mjs
+sync-check.mjs
+setup-db.mjs
+boot.js
+tracker.js
+seo-head.html
+seo-body.html
+sketch
+pwa

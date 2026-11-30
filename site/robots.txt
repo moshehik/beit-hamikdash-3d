@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /stats
+Disallow: /a/
+Disallow: /n/
+
+Sitemap: https://beit-hamikdash-model.vercel.app/sitemap.xml

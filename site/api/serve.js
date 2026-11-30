@@ -21,9 +21,11 @@ module.exports = async (req, res) => {
     res.setHeader('ETag', `"${f.etag}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     // 22.11.2026: the main page is indexable now (Moshe asked); audio clips/assets stay noindex.
-    if (!isHtml) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (!isHtml || p.startsWith('x/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');   // x/ = private preview pages
     res.setHeader('Vary', 'Accept-Encoding');
-    res.setHeader('Cache-Control', isHtml ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600' : 'public, max-age=31536000, immutable');
+    // 1.12.2026: every non-HTML file has a content hash in its name, so Vercel's edge may keep it too (s-maxage). Without s-maxage the edge did not
+    // cache function responses and every new visitor pulled ~5MB out of the database that also runs another production system.
+    res.setHeader('Cache-Control', isHtml ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=3600' : 'public, max-age=31536000, s-maxage=31536000, immutable');
     if (f.gzip) {
       if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) res.setHeader('Content-Encoding', 'gzip');
       else body = zlib.gunzipSync(body);

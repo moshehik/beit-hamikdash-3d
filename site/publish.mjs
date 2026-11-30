@@ -118,6 +118,9 @@ if (!html.includes('</head>') || !html.includes('<!--@CHUNKS@-->')) { console.er
 // SEO tags for Google (22.11.2026, the site is indexable now). A one-time patch of the live row used the same text (site/seo-head.html).
 const seoHead = fs.readFileSync(path.join(here, 'seo-head.html'), 'utf8');
 html = html.replace('</title>', () => '</title>' + (PREVIEW ? '<meta name="robots" content="noindex,nofollow">' : seoHead));
+// 1.12.2026: readable Hebrew text for visitors/crawlers without JavaScript (no visual change otherwise); the loader's "loading..." text stays out of search snippets.
+if (!PREVIEW) { const seoBody = fs.readFileSync(path.join(here, 'seo-body.html'), 'utf8').trim(); html = html.replace(/<body[^>]*>/, (m) => m + seoBody); }
+html = html.replace('<div id="load">', '<div id="load" data-nosnippet>');
 html = html.replace('</head>', () => (PREVIEW ? '' : '<script>' + tracker + '</script>') + extTags.join('') + '</head>');
 // installable app (opt-in: --pwa): manifest + service worker + icons + install/full-screen buttons. Hashed file names, because serve.js
 // gives every non-HTML file a 1-year immutable cache (also at the Vercel edge), so a fixed /sw.js could never be updated.
