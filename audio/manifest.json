@@ -1607,5 +1607,779 @@
   "kid": 0,
   "ext": 1,
   "file": "yom-kippur-121-05dadcb2b1.mp3"
+ },
+ "chan-a-before-0": {
+  "hash": "4bb273cb70",
+  "dur": 11.907958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-0-4bb273cb70.mp3"
+ },
+ "chan-a-before-1": {
+  "hash": "e545a34cec",
+  "dur": 11.648958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-1-e545a34cec.mp3"
+ },
+ "chan-a-before-2": {
+  "hash": "62bf7da7af",
+  "dur": 6.385958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-2-62bf7da7af.mp3"
+ },
+ "chan-a-before-3": {
+  "hash": "f6e41004f7",
+  "dur": 16.042042,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-3-f6e41004f7.mp3"
+ },
+ "chan-a-before-4": {
+  "hash": "0664c83cee",
+  "dur": 21.166667,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-4-0664c83cee.mp3"
+ },
+ "chan-a-before-5": {
+  "hash": "2edba79275",
+  "dur": 18.623125,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-5-2edba79275.mp3"
+ },
+ "chan-a-before-6": {
+  "hash": "8bfe3787f4",
+  "dur": 18.054583,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-6-8bfe3787f4.mp3"
+ },
+ "chan-a-before-7": {
+  "hash": "a9c47226d6",
+  "dur": 18.664333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-7-a9c47226d6.mp3"
+ },
+ "chan-a-before-8": {
+  "hash": "6c91965c57",
+  "dur": 16.519583,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-8-6c91965c57.mp3"
+ },
+ "chan-a-before-9": {
+  "hash": "6c2c4d7da4",
+  "dur": 10.177958,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-9-6c2c4d7da4.mp3"
+ },
+ "chan-a-before-10": {
+  "hash": "66c09bb4e7",
+  "dur": 9.674542,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-10-66c09bb4e7.mp3"
+ },
+ "chan-a-before-11": {
+  "hash": "b9d5215828",
+  "dur": 6.518333,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-11-b9d5215828.mp3"
+ },
+ "chan-a-before-12": {
+  "hash": "d639cd1681",
+  "dur": 6.700458,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-12-d639cd1681.mp3"
+ },
+ "chan-a-before-13": {
+  "hash": "248de664bb",
+  "dur": 17.459,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-13-248de664bb.mp3"
+ },
+ "chan-a-before-14": {
+  "hash": "3a250bdbcf",
+  "dur": 13.693583,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-a-before-14-3a250bdbcf.mp3"
+ },
+ "chan-b-gzera-0": {
+  "hash": "6e190ede64",
+  "dur": 6.438042,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-0-6e190ede64.mp3"
+ },
+ "chan-b-gzera-1": {
+  "hash": "73c0b0777c",
+  "dur": 10.4205,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-1-73c0b0777c.mp3"
+ },
+ "chan-b-gzera-2": {
+  "hash": "343406c5c0",
+  "dur": 18.975958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-2-343406c5c0.mp3"
+ },
+ "chan-b-gzera-3": {
+  "hash": "fb47009be7",
+  "dur": 14.492708,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-3-fb47009be7.mp3"
+ },
+ "chan-b-gzera-4": {
+  "hash": "69391d27f6",
+  "dur": 6.976417,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-4-69391d27f6.mp3"
+ },
+ "chan-b-gzera-5": {
+  "hash": "c34e00a4d9",
+  "dur": 7.111333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-5-c34e00a4d9.mp3"
+ },
+ "chan-b-gzera-6": {
+  "hash": "79ba9682c6",
+  "dur": 7.506375,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-6-79ba9682c6.mp3"
+ },
+ "chan-b-gzera-7": {
+  "hash": "b915d70ead",
+  "dur": 13.015875,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-b-gzera-7-b915d70ead.mp3"
+ },
+ "chan-c-gvura-0": {
+  "hash": "bb12dbbd92",
+  "dur": 13.31125,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-0-bb12dbbd92.mp3"
+ },
+ "chan-c-gvura-1": {
+  "hash": "e2b7646604",
+  "dur": 17.733042,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-1-e2b7646604.mp3"
+ },
+ "chan-c-gvura-2": {
+  "hash": "473b7c6817",
+  "dur": 9.656375,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-2-473b7c6817.mp3"
+ },
+ "chan-c-gvura-3": {
+  "hash": "223307c09c",
+  "dur": 11.5605,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-3-223307c09c.mp3"
+ },
+ "chan-c-gvura-4": {
+  "hash": "bab636efb4",
+  "dur": 13.260583,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-4-bab636efb4.mp3"
+ },
+ "chan-c-gvura-5": {
+  "hash": "eff83742e3",
+  "dur": 8.570125,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-5-eff83742e3.mp3"
+ },
+ "chan-c-gvura-6": {
+  "hash": "37fcef4ec7",
+  "dur": 16.797833,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-6-37fcef4ec7.mp3"
+ },
+ "chan-c-gvura-7": {
+  "hash": "d9cf094777",
+  "dur": 15.313958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-7-d9cf094777.mp3"
+ },
+ "chan-c-gvura-8": {
+  "hash": "1a3a5d28f9",
+  "dur": 15.282167,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-c-gvura-8-1a3a5d28f9.mp3"
+ },
+ "chan-e-after-0": {
+  "hash": "a1a53c6520",
+  "dur": 7.1995,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-0-a1a53c6520.mp3"
+ },
+ "chan-e-after-1": {
+  "hash": "6fc8a97fb4",
+  "dur": 8.962333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-1-6fc8a97fb4.mp3"
+ },
+ "chan-e-after-2": {
+  "hash": "b7ec2665eb",
+  "dur": 10.765167,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-2-b7ec2665eb.mp3"
+ },
+ "chan-e-after-3": {
+  "hash": "cdd0d90390",
+  "dur": 5.55275,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-3-cdd0d90390.mp3"
+ },
+ "chan-e-after-4": {
+  "hash": "f0af730a99",
+  "dur": 5.056458,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-4-f0af730a99.mp3"
+ },
+ "chan-e-after-5": {
+  "hash": "a70c1e2bd2",
+  "dur": 5.868625,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-5-a70c1e2bd2.mp3"
+ },
+ "chan-e-after-6": {
+  "hash": "e5617956c5",
+  "dur": 10.57175,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-6-e5617956c5.mp3"
+ },
+ "chan-e-after-7": {
+  "hash": "db991894de",
+  "dur": 2.980917,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-7-db991894de.mp3"
+ },
+ "chan-e-after-8": {
+  "hash": "a95aacf5df",
+  "dur": 8.347,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-e-after-8-a95aacf5df.mp3"
+ },
+ "chan-f-mesirut-0": {
+  "hash": "c159e1b3bb",
+  "dur": 20.44525,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-0-c159e1b3bb.mp3"
+ },
+ "chan-f-mesirut-1": {
+  "hash": "5c7bf42bb0",
+  "dur": 19.960833,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-1-5c7bf42bb0.mp3"
+ },
+ "chan-f-mesirut-2": {
+  "hash": "fa42036652",
+  "dur": 27.4005,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-2-fa42036652.mp3"
+ },
+ "chan-f-mesirut-3": {
+  "hash": "349c08cb26",
+  "dur": 23.0025,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-3-349c08cb26.mp3"
+ },
+ "chan-f-mesirut-4": {
+  "hash": "f1e2825928",
+  "dur": 19.782708,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-4-f1e2825928.mp3"
+ },
+ "chan-f-mesirut-5": {
+  "hash": "0b24e9aca2",
+  "dur": 18.056542,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-5-0b24e9aca2.mp3"
+ },
+ "chan-f-mesirut-6": {
+  "hash": "3b53eb3b98",
+  "dur": 19.4455,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-6-3b53eb3b98.mp3"
+ },
+ "chan-f-mesirut-7": {
+  "hash": "6f25a21002",
+  "dur": 22.423542,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-7-6f25a21002.mp3"
+ },
+ "chan-f-mesirut-8": {
+  "hash": "a233b23077",
+  "dur": 18.147417,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-8-a233b23077.mp3"
+ },
+ "chan-f-mesirut-9": {
+  "hash": "3f9fa932d8",
+  "dur": 16.306417,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-9-3f9fa932d8.mp3"
+ },
+ "chan-f-mesirut-10": {
+  "hash": "36461a62f3",
+  "dur": 20.3565,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-10-36461a62f3.mp3"
+ },
+ "chan-f-mesirut-11": {
+  "hash": "73c6c4c938",
+  "dur": 9.734333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-11-73c6c4c938.mp3"
+ },
+ "chan-f-mesirut-12": {
+  "hash": "53eda81a94",
+  "dur": 27.238625,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-12-53eda81a94.mp3"
+ },
+ "chan-f-mesirut-13": {
+  "hash": "68dbdab93c",
+  "dur": 18.85125,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-f-mesirut-13-68dbdab93c.mp3"
+ },
+ "chan-g-sippurim-0": {
+  "hash": "23729ca414",
+  "dur": 28.777958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-0-23729ca414.mp3"
+ },
+ "chan-g-sippurim-1": {
+  "hash": "60ea675f86",
+  "dur": 32.034542,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-1-60ea675f86.mp3"
+ },
+ "chan-g-sippurim-2": {
+  "hash": "74c780cf82",
+  "dur": 19.244583,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-2-74c780cf82.mp3"
+ },
+ "chan-g-sippurim-3": {
+  "hash": "37a3a643fe",
+  "dur": 22.497625,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-3-37a3a643fe.mp3"
+ },
+ "chan-g-sippurim-4": {
+  "hash": "62de51502e",
+  "dur": 26.895667,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-4-62de51502e.mp3"
+ },
+ "chan-g-sippurim-5": {
+  "hash": "d7a060b772",
+  "dur": 15.553958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-5-d7a060b772.mp3"
+ },
+ "chan-g-sippurim-6": {
+  "hash": "2ff5288341",
+  "dur": 25.756583,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-6-2ff5288341.mp3"
+ },
+ "chan-g-sippurim-7": {
+  "hash": "4703c89e20",
+  "dur": 26.659667,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-7-4703c89e20.mp3"
+ },
+ "chan-g-sippurim-8": {
+  "hash": "00cf6ccd66",
+  "dur": 22.174125,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-8-00cf6ccd66.mp3"
+ },
+ "chan-g-sippurim-9": {
+  "hash": "326f493c3e",
+  "dur": 19.331333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-9-326f493c3e.mp3"
+ },
+ "chan-g-sippurim-10": {
+  "hash": "cb52df1605",
+  "dur": 24.358917,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-10-cb52df1605.mp3"
+ },
+ "chan-g-sippurim-11": {
+  "hash": "62d70bb47a",
+  "dur": 29.589958,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-11-62d70bb47a.mp3"
+ },
+ "chan-g-sippurim-12": {
+  "hash": "cdc0391791",
+  "dur": 13.875208,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-12-cdc0391791.mp3"
+ },
+ "chan-g-sippurim-13": {
+  "hash": "ca7c398cd7",
+  "dur": 19.793333,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-13-ca7c398cd7.mp3"
+ },
+ "chan-g-sippurim-14": {
+  "hash": "2977aaabe3",
+  "dur": 21.164375,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-14-2977aaabe3.mp3"
+ },
+ "chan-g-sippurim-15": {
+  "hash": "e32243e77d",
+  "dur": 26.306708,
+  "model": "gemini-3.8-flash-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-15-e32243e77d.mp3"
+ },
+ "chan-g-sippurim-16": {
+  "hash": "72e1ac9205",
+  "dur": 28.228833,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-16-72e1ac9205.mp3"
+ },
+ "chan-g-sippurim-17": {
+  "hash": "a9acf69c27",
+  "dur": 26.824375,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chan-g-sippurim-17-a9acf69c27.mp3"
+ },
+ "chanukah-taharah-0": {
+  "hash": "981897e3dc",
+  "dur": 15.378792,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-0-981897e3dc.mp3"
+ },
+ "chanukah-taharah-1": {
+  "hash": "fe13c9aeea",
+  "dur": 4.977,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-1-fe13c9aeea.mp3"
+ },
+ "chanukah-taharah-2": {
+  "hash": "70cbf36c11",
+  "dur": 9.684333,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-2-70cbf36c11.mp3"
+ },
+ "chanukah-taharah-3": {
+  "hash": "6a567191a3",
+  "dur": 11.89225,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-3-6a567191a3.mp3"
+ },
+ "chanukah-taharah-4": {
+  "hash": "a405faa56b",
+  "dur": 5.909083,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-4-a405faa56b.mp3"
+ },
+ "chanukah-taharah-5": {
+  "hash": "a1f8d2235e",
+  "dur": 11.847833,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-5-a1f8d2235e.mp3"
+ },
+ "chanukah-taharah-6": {
+  "hash": "fbbb12f98f",
+  "dur": 10.074375,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-6-fbbb12f98f.mp3"
+ },
+ "chanukah-taharah-7": {
+  "hash": "6f105811ea",
+  "dur": 16.498292,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-7-6f105811ea.mp3"
+ },
+ "chanukah-taharah-8": {
+  "hash": "4a03d25d71",
+  "dur": 17.9395,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-8-4a03d25d71.mp3"
+ },
+ "chanukah-taharah-9": {
+  "hash": "487bce153a",
+  "dur": 11.95175,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-9-487bce153a.mp3"
+ },
+ "chanukah-taharah-10": {
+  "hash": "1bf91fea93",
+  "dur": 5.992,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-10-1bf91fea93.mp3"
+ },
+ "chanukah-taharah-11": {
+  "hash": "1bb9930b85",
+  "dur": 14.261458,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-11-1bb9930b85.mp3"
+ },
+ "chanukah-taharah-12": {
+  "hash": "0618f3658a",
+  "dur": 5.755458,
+  "model": "gemini-3.8-flash-lite-tts",
+  "faded": 1,
+  "kid": 0,
+  "ext": 1,
+  "file": "chanukah-taharah-12-0618f3658a.mp3"
  }
 }

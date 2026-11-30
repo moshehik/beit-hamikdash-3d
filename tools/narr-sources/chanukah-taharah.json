@@ -1,7 +1,7 @@
 {
  "id": "chanukah-taharah",
  "ext": true,
- "hold": true,
+ "hold": false,
  "steps": [
   {
    "idx": 0,

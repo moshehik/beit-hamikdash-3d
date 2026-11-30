@@ -1,7 +1,7 @@
 {
  "id": "chan-b-gzera",
  "ext": true,
- "hold": true,
+ "hold": false,
  "steps": [
   {
    "idx": 0,

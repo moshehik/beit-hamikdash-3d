@@ -1,7 +1,7 @@
 {
  "id": "chan-f-mesirut",
  "ext": true,
- "hold": true,
+ "hold": false,
  "steps": [
   {
    "idx": 0,

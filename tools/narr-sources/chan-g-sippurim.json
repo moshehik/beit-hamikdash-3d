@@ -1,7 +1,7 @@
 {
  "id": "chan-g-sippurim",
  "ext": true,
- "hold": true,
+ "hold": false,
  "steps": [
   {
    "idx": 0,

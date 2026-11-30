@@ -13,7 +13,11 @@ const TPL=r('src/template.html')
  .replace('</title>',()=>'</title><meta name="bh-version" content="'+VER.h+'|'+VER.t+'|'+(VER.dirty?1:0)+'">')
  .replace('<div id="landing">',()=>'<div id="landing"><div id="bhVer" style="position:absolute;left:10px;bottom:6px;z-index:5;font:11px Arial,sans-serif;color:#f6e6bd;opacity:.7;direction:rtl;pointer-events:none">גרסה '+VER.t+' · '+VER.h+(VER.dirty?' · כולל שינויים לא שמורים':'')+'</div>');
 if(!TPL.includes('name="bh-version"')||!TPL.includes('id="bhVer"')){console.log('version stamp: template markers not found');process.exit(1)}
-const html=TPL.replace('{{THREE}}',()=>r('lib/three.min.js')).replace('{{ORBIT}}',()=>r('lib/orbit.js')).replace('{{APP}}',()=>app);
+// קובץ יחיד שנפתח מהדיסק: גם ההקראות החיצוניות ("a/<שם>.mp3" ← audio/ext) מוטמעות בו כ-base64 (הנגן הופך אותן ל-Blob). בפרסום (CHUNKS_OUT) הן נשארות קבצים נפרדים.
+let extIn=0;const extMissing=[];
+const embedExt=s=>s.replace(/(["'])a\/([\w.-]+\.mp3)\1/g,(m,q,f)=>{const src=p.join(d,'audio','ext',f);if(!fs.existsSync(src)){extMissing.push(f);return m}extIn++;return q+'data:audio/mpeg;base64,'+fs.readFileSync(src).toString('base64')+q});
+const html=TPL.replace('{{THREE}}',()=>r('lib/three.min.js')).replace('{{ORBIT}}',()=>r('lib/orbit.js')).replace('{{APP}}',()=>process.env.CHUNKS_OUT?app:embedExt(app));
+if(!process.env.CHUNKS_OUT){console.log('embedded external clips:',extIn);if(extMissing.length)console.log('MISSING external clips (not embedded):',extMissing.length,extMissing.slice(0,5).join(', '))}
 // CHUNKS_OUT=<file.json> node build.js -> (לפרסום באתר החי) מפצל לקבצי JS נפרדים שנשמרים במטמון הדפדפן: vendor / img / data / app, ו-html בלי סקריפטים (<!--@CHUNKS@-->)
 if(process.env.CHUNKS_OUT){
  const STAGE=process.env.STAGE==null?3:+process.env.STAGE;   // שלבי בדיקה מול הסינון (20.11.2026)

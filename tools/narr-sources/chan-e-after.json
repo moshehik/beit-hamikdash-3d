@@ -1,7 +1,7 @@
 {
  "id": "chan-e-after",
  "ext": true,
- "hold": true,
+ "hold": false,
  "steps": [
   {
    "idx": 0,
