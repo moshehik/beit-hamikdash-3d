@@ -17,13 +17,14 @@ self.addEventListener('fetch', e => {
   const u = new URL(q.url);
   if (u.origin !== self.location.origin) return;
   if (q.mode === 'navigate') {
-    if (u.pathname !== '/') return;   // other pages (/x/... previews, full.html) go straight to the network and never replace the offline copy
+    if (u.pathname !== '/' && u.pathname !== '/model') return;   // other pages (/x/... previews, full.html) go straight to the network and never replace the offline copy; '/' = landing page, '/model' = the 3D model (2.12.2026)
+    const KEY = u.pathname;
     const cacheP = caches.open(SHELL);
     // the download keeps going even when we already answered from the cache, so a slow network still updates the saved copy (25.11.2026: before this, a page slower than 4s stayed old forever)
     const net = (async () => {
       const pre = e.preloadResponse ? await e.preloadResponse : null;
       const r = pre || await fetch(q);
-      if (r && r.ok) await (await cacheP).put('/', r.clone()).catch(() => {});
+      if (r && r.ok) await (await cacheP).put(KEY, r.clone()).catch(() => {});
       return r;
     })();
     e.waitUntil(net.catch(() => {}));
@@ -31,7 +32,7 @@ self.addEventListener('fetch', e => {
       try {
         return await Promise.race([net, timeout(10000)]);
       } catch (_) {
-        return (await (await cacheP).match('/')) || net;
+        return (await (await cacheP).match(KEY)) || net;
       }
     })());
     return;

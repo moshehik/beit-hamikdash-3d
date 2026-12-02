@@ -117,7 +117,8 @@ const tracker = fs.readFileSync(path.join(here, 'tracker.js'), 'utf8');
 if (!html.includes('</head>') || !html.includes('<!--@CHUNKS@-->')) { console.error('no </head> or chunk marker in built html'); process.exit(1); }
 // SEO tags for Google (22.11.2026, the site is indexable now). A one-time patch of the live row used the same text (site/seo-head.html).
 const seoHead = fs.readFileSync(path.join(here, 'seo-head.html'), 'utf8');
-html = html.replace('</title>', () => '</title>' + (PREVIEW ? '<meta name="robots" content="noindex,nofollow">' : seoHead));
+// 2.12.2026: '/' is now a light landing page (site/landing.html, carries seoHead = the only page in Google); the model itself is published as /model and is noindex.
+html = html.replace('</title>', () => '</title>' + (PREVIEW ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="robots" content="noindex,follow">'));
 // 1.12.2026: readable Hebrew text for visitors/crawlers without JavaScript (no visual change otherwise); the loader's "loading..." text stays out of search snippets.
 if (!PREVIEW) { const seoBody = fs.readFileSync(path.join(here, 'seo-body.html'), 'utf8').trim(); html = html.replace(/<body[^>]*>/, (m) => m + seoBody); }
 html = html.replace('<div id="load">', '<div id="load" data-nosnippet>');
@@ -157,7 +158,11 @@ if (BOOT) {
   html = html.replace('<!--@BOOT@-->', '').replace('<!--@CHUNKS@-->', () => tags.join(NL));
 }
 const gz = zlib.gzipSync(Buffer.from(html), { level: 9 });
-files.set(PREVIEW ? pvBase + '.html' : 'index.html', { type: 'text/html; charset=utf-8', gzip: true, body: gz });
+files.set(PREVIEW ? pvBase + '.html' : 'model', { type: 'text/html; charset=utf-8', gzip: true, body: gz });
+if (!PREVIEW) {   // the landing page at '/': plain HTML + CSS, no model code
+  const landing = fs.readFileSync(path.join(here, 'landing.html'), 'utf8').replace('<!--@SEOHEAD@-->', () => seoHead);
+  files.set('index.html', { type: 'text/html; charset=utf-8', gzip: true, body: zlib.gzipSync(Buffer.from(landing), { level: 9 }) });
+}
 if (fullHtml) files.set(PREVIEW ? pvBase + '.full.html' : 'full.html', { type: 'text/html; charset=utf-8', gzip: true, body: zlib.gzipSync(Buffer.from(fullHtml), { level: 9 }) });
 
 const outIdx = process.argv.indexOf('--out');   // local test: write the files to a directory instead of Neon

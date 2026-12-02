@@ -6,6 +6,7 @@
    Any failure (network, size, CRC, SyntaxError) falls back to /full.html = the old single-document build. The manifest object below is filled in by publish.mjs. */
 (function () {
   var M = __MANIFEST__;
+  if (window.__bhBot) return;   // crawlers (set in seo-body.html) get the text page and never start the 3D model
   var T0 = performance.now(), D = document;
   function $(i) { return D.getElementById(i); }
   var FB = '/full.html';

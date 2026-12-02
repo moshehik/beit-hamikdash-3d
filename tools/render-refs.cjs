@@ -16,7 +16,20 @@ const VIEWS = JSON.parse(process.env.VIEWS || JSON.stringify([
   { name: 'menorah', cut: { cut: 'x', v: -72, roofs: false }, cam: [-80, 31, -57.5], tgt: [-125, 25, -57.5] },       // חתך רוחב: מנורה (שמאל), שולחן (ימין), מזבח הזהב והפרוכת
   { name: 'goldenaltar', cut: { cut: 'x', v: -72, roofs: false }, cam: [-98, 26.5, -65], tgt: [-116, 24, -57.5] },
   { name: 'priest', actor: true },
+  // --- תחנות חדשות (2.12.2026) לדפי משנה יומא ג:ד; אותו מבנה בדיוק. הרצה של אלה בלבד: ONLY=parva,menorah-close,ketoret-close ---
+  // בית הטבילה לכהן גדול על גג לשכת הפרווה (lishkhot.js שורות 287-292): בריכה מוגבהת ב-(-170, y=YA+17, 5), מדרגות, פרגוד בוץ בצפון (z=-0.4)
+  { name: 'parva', cam: [-158, 50, -4], tgt: [-170, 34.5, 5] },       // מצפון (מתוך העזרה, ההיכל מעל): הלשכה בפינה הדרום־מערבית z=5, והחומה הדרומית בגב; מדרום ראו רק חומה
+  // המנורה (-119, YH, ZC+6.5) מקרוב, מבט ממזרח; חתך רוחב כמו בתחנת המנורה הקיימת
+  { name: 'menorah-close', cut: { cut: 'x', v: -72, roofs: false }, cam: [-102, 26.5, -58], tgt: [-119, 25, -51] },
+  // מזבח הזהב (-114.5, YH, ZC) מקרוב, מבט ממזרח־דרום
+  { name: 'ketoret-close', cut: { cut: 'x', v: -72, roofs: false }, cam: [-101, 27.5, -52], tgt: [-114.5, 24.5, -57.5] },
+  // --- המזבח מקרוב, ארבע תחנות (2.12.2026, אחרי "המזבח הוא לא צילום ממש מהמודל"): מרכז המזבח כ-(-26, YA, -43) לפי SV.SVL; הקואורדינטות מחושבות מהקוד ולא נבדקו ויזואלית ---
+  { name: 'altar-se-close', cam: [-2, 30, -20], tgt: [-26, 19, -43] },        // דרום־מזרח מקרוב: שתי המדרגות, הקרנות, המדורות
+  { name: 'altar-south-ramp', cam: [-26, 25, 6], tgt: [-26, 19, -38] },       // מדרום: הכבש הגדול ושני הכבשים הקטנים
+  { name: 'altar-north-rings', cam: [-26, 25, -84], tgt: [-26, 17, -62] },    // מצפון: בית המטבחיים והטבעות (קרצו, קיבל את הדם)
+  { name: 'altar-sw-corner', cam: [-56, 26, -22], tgt: [-38, 19, -34] },      // פינה דרומית־מערבית: שני נסכים/שיתין (היין)
 ]));
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 (async () => {
   const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new',
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--window-size=1000,780'], defaultViewport: { width: 1000, height: 780 }, protocolTimeout: 400000 });
@@ -24,9 +37,12 @@ const VIEWS = JSON.parse(process.env.VIEWS || JSON.stringify([
   page.on('pageerror', (e) => console.log('pageerror', e.message));
   await page.goto(pathToFileURL(HTML).href + '?lite=1', { waitUntil: 'load', timeout: 240000 });
   await sleep(3000);
-  await page.evaluate(() => { document.querySelector('[data-go="model"]').click(); const a = document.getElementById('autoDay'); a.checked = false; LIFE.setHour(12); });
+  // 2.12.2026: בבנייה הנוכחית אין כפתור data-go="model" (act.model ריק; מצב הדגם הוא ברירת המחדל), ולכן ממתינים לטעינת האובייקטים
+  await page.waitForFunction(() => typeof P !== 'undefined' && typeof renderer !== 'undefined' && typeof LIFE !== 'undefined' && typeof SV !== 'undefined', { timeout: 360000 });
+  await page.evaluate(() => { const b = document.querySelector('[data-go="model"]'); if (b) b.click(); const a = document.getElementById('autoDay'); a.checked = false; LIFE.setHour(12); });
   await page.addStyleTag({ content: '#ktop,#kdock,#ktime,#kidbar,#card,#svCap,.lbl,#ktpop{display:none!important}' });
   for (const v of VIEWS) {
+    if (ONLY && !ONLY.includes(v.name)) continue;
     if (v.actor) {
       await page.evaluate(() => { SV.show(true); SV.open('tamid-shachar'); LIFE.tour(null); LIFE.setHour(12); });
       await sleep(9000);

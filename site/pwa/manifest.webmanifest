@@ -5,7 +5,7 @@
   "description": "מודל תלת־ממדי של בית המקדש השני: סיורים, טיול ברגל, מפות",
   "lang": "he",
   "dir": "rtl",
-  "start_url": "/",
+  "start_url": "/model",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone"],
